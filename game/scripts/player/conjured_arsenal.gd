@@ -30,7 +30,7 @@ const GLIDE := 14.0          ## extra step toward an enemy just out of reach
 const SPACING := 20.0        ## and never closer than this
 const ASSIST := [0.75, 0.75, 1.05]   ## how far (radians) each strike may turn toward an enemy
 const OPEN := 0.4            ## seconds the combo stays open
-const STOP := [0.030, 0.035, 0.060]   ## hit-stop per strike, at a tenth of normal speed
+const STOP := [0.035, 0.045, 0.080]   ## hit-stop per strike, at a tenth of normal speed
 const SUMMON := 0.18
 const CONTACT := 0.45
 const CANCEL := 0.62
@@ -118,7 +118,8 @@ func _notification(what: int) -> void:
 
 
 func tick(delta: float) -> void:
-	_combo_left = maxf(0, _combo_left - delta)
+	if hero.state != hero.State.DASH or not floating():   # a dodge never costs her the combo
+		_combo_left = maxf(0, _combo_left - delta)
 	_stop_wait = maxf(0, _stop_wait - delta)
 	if hero.state != hero.State.DASH:
 		_dash_queued = false
@@ -168,7 +169,7 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		_travel += delta
 		_motion += hero.get_position_delta().length()
 		clip = &"run" if hero.running else &"walk"
-		if hero.running and _travel > 0.28 and weapon == "" and hero._has_action(&"sprint"):
+		if hero.running and _travel > 0.28 and (weapon == "" or floating()) and hero._has_action(&"sprint"):
 			clip = &"sprint"
 	elif _travel > 0:
 		_transition = "stop"
@@ -179,7 +180,7 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		hero._play(pose(&"summon"))
 		_frame(progress)
 		return
-	if weapon == "" and _transition_left > 0 and hero._has_action(_transition) and (moving or clip == &"idle"):
+	if (weapon == "" or floating()) and _transition_left > 0 and hero._has_action(_transition) and (moving or clip == &"idle"):
 		clip = _transition
 	hero.sprite.speed_scale = 1.0
 	hero._play(clip)
@@ -326,7 +327,9 @@ func attack(special := false, forced_stage := -1, from_dash := false) -> void:
 ## Turn a little toward the enemy she means, decide how far she steps, and send the weapon.
 func _direct(clip: String, special: bool) -> void:
 	_clip = clip
-	_step = FLOW[weapon][clip][2]
+	# Holding a direction steps in. Standing still she mostly keeps her ground.
+	var pressing: bool = hero._input_dir().length() > 0.1 or clip == "dash_strike"
+	_step = FLOW[weapon][clip][2] * (1.0 if pressing else 0.5)
 	var target: Node2D = null
 	if not hero.elements.has_meta(&"lab_aim") and hero.elements.explicit_aim().is_zero_approx():
 		target = _seek(ASSIST[2] if clip == "dash_strike" else 0.4 if special else ASSIST[stage])
@@ -334,7 +337,7 @@ func _direct(clip: String, special: bool) -> void:
 		var gap := target.global_position - global_position
 		aim = gap.normalized()
 		hero.facing = hero._snap8(aim)
-		_step = clampf(gap.length() - SPACING, 0.0, _step + GLIDE)
+		_step = clampf(gap.length() - SPACING, 0.0, _step + (GLIDE if pressing else 0.0))
 	var heavy: bool = special or clip == "strike3"
 	blade.begin(weapon, clip, aim, {
 		"clip":clip, "special":special, "heavy":heavy, "power":int(_move[1]) + _bonus, "reach":float(_move[2]),
@@ -447,7 +450,7 @@ func _flow(delta: float) -> void:
 	hero.move_and_slide()
 	if hero._buffered(&"dash"):
 		hero._take(&"dash")
-		_combo_left = OPEN + 0.35
+		_combo_left = OPEN
 		_finish()
 		hero._start_dash(hero._input_dir())
 		return

@@ -10,7 +10,7 @@ const TONES := {"F": ["a8233a", "ee4a22", "ff9430", "ffd85a", "fffbdc"]}
 const LENGTH := {"F": 46.0}
 const FLAT := Vector2(1, 0.9)        ## the ground is seen at a slight angle
 const STEPS := 4                     ## trail samples per frame
-const TAIL := 7.0                    ## frames of trail
+const TAIL := 11.0                   ## frames of trail
 
 ## Each key: frame, turn from her aim (radians, + is her right), distance of the grip, height of the grip,
 ## and rise (1 points up, -1 points down, 0 lies along the turn).

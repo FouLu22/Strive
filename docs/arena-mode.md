@@ -78,7 +78,7 @@ starts in the mode the setting says. It still contains the world's files.
 
 ## Testing
 
-`bash scripts/check.sh` follows the setting. Arena coverage includes `conjured_arsenal`, `arena_elements`, `spell_matrix`, `spell_environment`, `fury`, `arena_mode` (start, no way out, menus, encounters, death, restarts and saves),
+`bash scripts/check.sh` follows the setting. Arena coverage includes `conjured_arsenal`, `conjured_flow` (dodging out of a swing, thrusts, remembered presses and aim help with real keys), `arena_elements`, `spell_matrix`, `spell_environment`, `fury`, `arena_mode` (start, no way out, menus, encounters, death, restarts and saves),
 `arena_controls` (every control on keyboard, gamepad and touch), `animation_inspector`,
 `arena_visual_swap`, and `arena_perf` (1, 5, 10 and 20 enemies).
 World suites are listed as skipped.
