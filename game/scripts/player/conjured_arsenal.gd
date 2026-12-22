@@ -131,7 +131,7 @@ func locomotion(delta: float, dir: Vector2) -> void:
 	hero.sprite.speed_scale = 1.0
 	hero._play(clip)
 	if clip in [&"walk",&"run",&"sprint"]:
-		var length := 56.0 if hero.running else 42.0
+		var length := 48.0 if hero.running else 36.0  # ground covered by one cycle of the drawn stride
 		_frame(fposmod(_motion / length, 1.0))
 	aim = hero.facing
 

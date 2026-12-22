@@ -30,10 +30,15 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
   draw frames. Per-frame hand sockets position steel, shield and bow in
   gameplay and both preview tools. The original effect sheets, damage geometry
   and projectile collision lines remain independent of the visible gear.
-- The builder reuses the supplied turnaround, with articulated arms, stepped
-  leg poses, scarf and hair motion. These are rigged variations of eight
-  approved base views. Sprint uses the run cycle. Several transitional poses
-  use existing state timing. Shield gameplay retains its cardinal guard rule.
+- The mage is drawn from the Lead Designer's eight-direction character sheet.
+  `characters/mage/` holds the eight drawings and one rig that poses each of
+  them at four times game size: legs and arms with real joints, coat, scarf and
+  hair that follow. Frames are reduced four to one onto one palette. Every clip
+  in `assets/rebirth/hero` comes from it, so no older art is mixed in. Bow
+  infusion reuses draw frames and shield gameplay keeps its cardinal guard rule.
+- Walking and running frames follow the ground she covers. One drawn cycle is
+  36 units walking and 48 running (`conjured_arsenal.gd`). Change those numbers
+  together with `STRIDE` and `RZ` in `characters/mage/clips.py`.
 - The courtyard uses separate paving, compass, borders, architecture, animated
   fire, foliage, posts, signs and shadows. The original ground layer supplies
   collision and navigation. Enemy sprites retain their authored poses and
@@ -44,15 +49,18 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
 
 ## Rebuild visual assets
 
-With Pillow installed, from `game/tools/vfx/elemental_mayhem/source` run
+With Pillow, numpy and scipy installed, from `game/tools/vfx/elemental_mayhem/source` run
 
 ```sh
-python characters/rebirth.py
+python characters/mage/render.py            # every mage clip and hand socket, about ten minutes
+python characters/mage/render.py walk run   # only some clips
 python courtyard.py courtyard_master.png ../../../../assets/rebirth/courtyard
 ```
 
-The editable sources include `characters/rebirth_base.png` and
-`courtyard_master.png`. Both stay in the builder outside exports. Reimport
+The editable sources are `characters/mage/views/`, `characters/mage/palette.png`
+and `courtyard_master.png`. They stay in the builder outside exports. The
+previous mage can be drawn again with `python characters/rebirth.py`, which
+overwrites the same sheets. Reimport
 the game and check the new sheets, sockets and all eight views together.
 The repository builder includes the character tools added by PR 44.
 

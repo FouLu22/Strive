@@ -7,6 +7,7 @@
 | Visual Rebirth II makes the Arena Mage a conjurer | Start unarmed. One element plus Imbue summons one of five persistent weapons. Replace physical item slots, ammunition, guard and timed infusions in Arena only. Casting keeps the weapon. Equipment, progression and saves outside Arena stay separate. |
 | Arena elemental roles and reactions | Fire burns, Ice controls, Lightning chains, Earth staggers and protects, Water heals and primes. Double Area targets self. Keep the 38 spell recipes. Combination weapons are deferred. |
 | Arena First uses Version C and one unnamed female mage | Replace the Arena visual reference with the 960×540 courtyard and 128×128 mage cells. Review each new asset beside her at gameplay scale. No story change. |
+| The Arena mage is the Lead Designer's eight-direction character sheet (2026-12-22, replaces the first Version C mage artwork) | Arena only. All her clips are posed from those eight drawings at her existing size, ground point and hand reach. Combat timing and damage are unchanged. Version C stays the reference for everything beside her. |
 | Kiana v2 sets the visual style outside Arena mode | The Art Lead reviews all changed visuals in context. |
 | Kiana begins at her Willowbrook home and can return to rest | New games start there. Keep existing checkpoints playable. |
 | Kiana begins as an apprentice training to become a village guardian (Option B) | No mentor or plot details have been approved yet. |

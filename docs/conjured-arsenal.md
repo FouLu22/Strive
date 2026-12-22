@@ -30,6 +30,6 @@ In the Animation Inspector, use Layer for onion skin, idle reference, body only,
 
 ## Implementation and review
 
-The gameplay definitions are in `scripts/player/conjured_arsenal.gd` under `game/`. The builder sources are `characters/rebirth.py`, `arsenal.py` and `beasts.py` in `game/tools/vfx/elemental_mayhem/source/`. Regenerate the weapon sheets and weapon_grips.json together. Each shape has 32 projected angles and four material frames. Summoning effects are drawn at the pose sockets.
+The gameplay definitions are in `scripts/player/conjured_arsenal.gd` under `game/`. The builder sources are `characters/mage/`, `arsenal.py` and `beasts.py` in `game/tools/vfx/elemental_mayhem/source/`. Regenerate the weapon sheets and weapon_grips.json together. Each shape has 32 projected angles and four material frames. Summoning effects are drawn at the pose sockets.
 
 This local pass covers the five single-element weapons. It uses existing custom directional spell and reaction artwork with upgraded sigils, weapon effects and combat timing. The slime, wolf, boar and target dummies received a detail pass. The remaining enemies use existing art. Some north-facing grips hide behind the ponytail, and the opening run and sprint silhouettes are similar. The inspector compares against idle, with socket guides rather than a complete skeleton. Physical controller, phone, audio mix and prolonged play still need hands-on review.
