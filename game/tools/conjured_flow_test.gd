@@ -176,7 +176,7 @@ func _run() -> void:
 			stops += 1
 		slow = Engine.time_scale < 0.5
 	_check(foe.hp <= 95 and stops == 1, "one stop per finisher (%d)" % stops)
-	ElementHit.new("L").strike(foe, 1, hero)
+	load("res://scripts/items/element_hit.gd").new("L").strike(foe, 1, hero)
 	_check(Engine.time_scale < 0.5, "a spell on a burning enemy still stops")
 
 	# A hit taken mid wind-up dissolves the weapon.
