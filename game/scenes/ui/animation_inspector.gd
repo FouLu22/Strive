@@ -21,6 +21,7 @@ var zoom := 2
 var playing := true
 var guide := true
 var layer := 0
+const ARSENAL := preload("res://scripts/player/conjured_arsenal.gd")
 const LAYERS := ["All", "Onion", "Reference", "Body", "Weapon", "No trail"]
 var frame := 0                  ## frame of the clip on show
 var second := false             ## showing the clip after the transition
@@ -310,7 +311,10 @@ func _draw_clip(direction: int, feet: Vector2, scale_by: int) -> void:
 				if GEAR.sockets.has(key):
 					var at := GEAR.grip(key,row,column)
 					_stage.draw_circle(at,1.5,Color.CYAN if key==track else Color.GOLD)
-			if column == 5 and ("strike" in track or "release" in track):
+			var lands: int = ARSENAL.contact_frame(track, _frames.get_frame_count(clip))
+			if lands < 0 and ("strike" in track or "release" in track):
+				lands = 5
+			if column == lands:
 				_stage.draw_arc(Vector2.ZERO,6,0,TAU,16,Color.RED,1)
 		var edge := weapon(clip, i)
 		if edge != Vector4.ZERO:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5n8wn3vvx6vw"
-path="res://.godot/imported/arsenal_fire_run.png-c0ac8441b4d94d1412858da98add8107.ctex"
+uid="uid://btwt6lhfdyf7d"
+path="res://.godot/imported/arsenal_fire_charge.png-8371657ee542fa798f3ae7c2ba997f50.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rebirth/hero/arsenal_fire_run.png"
-dest_files=["res://.godot/imported/arsenal_fire_run.png-c0ac8441b4d94d1412858da98add8107.ctex"]
+source_file="res://assets/rebirth/hero_full/arsenal_fire_charge.png"
+dest_files=["res://.godot/imported/arsenal_fire_charge.png-8371657ee542fa798f3ae7c2ba997f50.ctex"]
 
 [params]
 

@@ -271,8 +271,7 @@ func _physics_process(delta: float) -> void:
 		if frames and a.phase in ["attack","special","charge","summon","dismiss"]:
 			var timing: String = a.phase.capitalize()
 			if a.phase in ["attack","special"]:
-				var contact := 0.23 if a.phase == "special" and a.weapon == "L" else a.CONTACT
-				var hit := roundi(contact*a.duration*60)
+				var hit := a.contact_tick()
 				var tick_now := roundi(a.progress*a.duration*60)
 				timing = "Windup" if tick_now < hit else ("Contact" if tick_now == hit else "Recover")
 			_readout.text = "%s %s  %s  f%d" % [a.weapon, "Special" if a.phase == "special" else str(a.stage+1), timing, hero.sprite.frame+1]

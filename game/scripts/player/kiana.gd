@@ -661,6 +661,8 @@ func _start_dash(dir: Vector2) -> void:
 func _state_dash(delta: float) -> void:
 	_t += delta
 	var frame := snappedf(_t / F, 0.00001)
+	if arsenal and arsenal.dash_link(frame):
+		return
 	var rolling := frame < DODGE.start + DODGE.iframes
 	if rolling:
 		if frame >= DODGE.start:

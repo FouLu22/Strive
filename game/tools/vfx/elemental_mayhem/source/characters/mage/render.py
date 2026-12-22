@@ -26,6 +26,7 @@ def draw(clip, i, f, full=False):
     if kind == 'body': pose = clips.body(i, f, n, clip)
     elif kind == 'held': pose, view, main = clips.weapon(i, f, n, clip)
     elif kind == 'gesture': pose, view, main = clips.gesture(i, f, n, clip)
+    elif kind == 'floating': pose, view, main = clips.floating(i, f, n, clip.split('_', 2)[2])
     else: _, e, c = clip.split('_', 2); pose, main = clips.armed(i, f, n, e, c)
     blink = pose.pop('blink', False); R = rig(view, full and blink); a = pose.get('arms')
     if a and isinstance(a[1-main], tuple) and a[1-main][0] == 'shaft':
@@ -88,8 +89,8 @@ def main():
             r = got.setdefault(clip, {}); r[i] = (strip, h, o)
             if len(r) < 8: continue
             store(np.vstack([r[k][0] for k in range(8)]), out/(clip+'.png')); kind = clips.CLIPS[clip][0]
-            if kind in ('held', 'armed'): S[clip] = [r[k][1] for k in range(8)]
-            if kind == 'armed': S[clip+'_off'] = [r[k][2] for k in range(8)]
+            if kind in ('held', 'armed', 'floating'): S[clip] = [r[k][1] for k in range(8)]
+            if kind in ('armed', 'floating'): S[clip+'_off'] = [r[k][2] for k in range(8)]
     path.write_text(json.dumps(dict(sorted(S.items())), separators=(',', ':'))+'\n')
 
 

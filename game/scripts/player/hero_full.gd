@@ -1,6 +1,6 @@
 extends RefCounted
 ## The mage at full detail in the arena. The 128 px sheets stay the reference for frames, hands and timing; a clip with
-## a page in ROOT is drawn from it at the same size. Clips without one (a weapon in her hand) use the small sheet.
+## a page in ROOT is drawn from it at the same size. Clips without one (a weapon held in her hand) use the small sheet.
 const ROOT := "res://assets/rebirth/hero_full/"
 const BODY := preload("res://assets/vfx/shaders/hero_full.gdshader")
 const GHOST := preload("res://assets/vfx/shaders/hero_ghost.gdshader")
@@ -24,7 +24,7 @@ static func mount(sprite: AnimatedSprite2D) -> void:
 		dress(material, tex)
 	sprite.animation_changed.connect(sync)
 	sync.call()
-	# Every page now, side by side, so that no first cast waits for one.
+	# Every page side by side, so that no first cast waits for one.
 	var waiting: Array = _layout.keys().filter(func(action): return _layout[action] is Array)
 	for action: String in waiting:
 		ResourceLoader.load_threaded_request(ROOT + action + ".png")

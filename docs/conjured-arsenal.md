@@ -22,6 +22,28 @@ These are base values before status, armor, reaction and difficulty modifiers. R
 
 See the [38 recipes and elemental reactions](arena-elements.md). The bow does not consume arrows. It restores health only on eligible living targets. The five weapons require no mana or durability.
 
+## Floating weapons
+
+The Inferno Greatsword is the first weapon nobody holds. It burns into shape when she attacks, swings by itself while she directs it, and breaks into embers. The other four are still held.
+
+| Move | Hit lands | Next hit after | Step | Freeze |
+|---|---|---|---|---|
+| Strike 1 | 6 frames | 19 | 8 units | 35 ms |
+| Strike 2 | 8 frames | 20 | 8 units | 45 ms |
+| Strike 3 | 14 frames | 30 | 13 units | 80 ms |
+| Thrust out of a dodge | 5 frames | 17 | 6 units | 35 ms |
+
+Frames are at 60 per second. The held greatsword landed its hits after 12, 13 and 15 frames, with the same time between them. The finisher and the charged release push enemies harder than before (150 instead of 60).
+
+- **Dodge** at any time. Before the strike the weapon dissolves. After it the weapon finishes alone.
+- **Attack during a dodge** for a thrust that counts as strike 1. The combo survives every dodge.
+- **One early press** is remembered for the whole swing.
+- **Steps** are full when a direction is held and half when standing still.
+- **Aim help** turns her once, as the swing starts, toward an enemy near her aim. It never overrides the right stick.
+- **Freezes** come once per swing at most, however many enemies it hits, and the burn or burst that follows does not freeze again. The struck enemy shakes instead.
+
+To convert another weapon: draw its headings with `floating.py`, its gestures as `floating` clips in `characters/mage/clips.py`, then add its entry to `PAGES` and `MOTION` in `conjured_blade.gd` and to `FLOW` in `conjured_arsenal.gd`.
+
 ## Inspecting
 
 The Magic tab opens Combat Lab. Pick a single element for weapon actions. Twin finisher needs Lightning. The spell modes support all 38 recipes. F6 pauses, F7 steps and F8 reopens the lab. Combat metrics include the last and peak damage, attack duration, switch delay, status damage, healing, prevention and control. Strike count includes misses.

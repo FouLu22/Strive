@@ -3,7 +3,7 @@
 The poses are the ones render.py reduces to the 128 px sheets, kept at their drawn size (512 px cells, four pixels to one).
 Each clip becomes one page of palette numbers (0 is clear), with every frame trimmed and packed, so a page takes a
 twentieth of the memory of a plain sheet. hero_full.gdshader puts the picture back together. Run render.py first when a
-pose changes: both must show the same frame. Clips where she holds a weapon keep the small sheets."""
+pose changes: both must show the same frame. Clips where she holds a weapon keep the small sheets; floating weapons ('floating') leave her hands free."""
 import argparse, json, sys
 from multiprocessing import Pool
 from pathlib import Path
