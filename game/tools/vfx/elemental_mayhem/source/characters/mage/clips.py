@@ -297,7 +297,7 @@ def floating(i, f, n, element, clip):
         if spun:                                                       # mid-turn her arms stay out to either side, whichever way she faces
             out = side*(-np.sign(SIN[view]) if abs(SIN[view]) > .3 else COS[view])*28; return (64+out, 61+h*.7+(3 if side < 0 else -3)*abs(COS[view]))
         px, py = 64+x*d-y*l, 62+y*.42*d+(abs(x) if i == 4 else x)*.40*l+h
-        if i in (1, 2, 3) and element != 'fire':                       # never in front of her face: past it to the side, or below it, whichever is nearer
+        if i in (1, 2, 3) and (element != 'fire' or clip in ('charge', 'charge_walk', 'dash_strike')):                       # never in front of her face: past it to the side, or below it, whichever is nearer
             fx = 72-4*i; aside, below = 15-abs(px-fx), 60-py
             if aside > 0 and below > 0:
                 if below <= 1.3*aside: py = 60
