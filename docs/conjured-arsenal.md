@@ -40,7 +40,7 @@ Frames are at 60 per second. The held greatsword landed its hits after 12, 13 an
 - **One early press** is remembered for the whole swing.
 - **Steps** are full when a direction is held and half when standing still.
 - **Aim help** turns her once, as the swing starts, toward an enemy near her aim. It never overrides the right stick.
-- **Freezes** come once per swing at most, however many enemies it hits. The struck enemy shakes instead.
+- **Freezes** come once per swing at most, however many enemies it hits, and the burn or burst that follows does not freeze again. The struck enemy shakes instead.
 
 To convert another weapon: draw its headings with `floating.py`, its gestures as `floating` clips in `characters/mage/clips.py`, then add its entry to `PAGES` and `MOTION` in `conjured_blade.gd` and to `FLOW` in `conjured_arsenal.gd`.
 

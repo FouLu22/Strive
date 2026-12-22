@@ -90,7 +90,7 @@ static func _accent(element: int, tier: int, key: String) -> void:
 	if tier == 3:
 		Audio.sfx(&"boss_crash" if key.contains("E") else &"hit_heavy", 0.83, -10.0)
 	if tier > 1:
-		VFX.hitstop(0.045 if tier == 3 else 0.022)
+		VFX.hit_stop(0.045 if tier == 3 else 0.022)
 
 
 static func _show(parent: Node, effect: StringName, pos: Vector2, scale: float, glow: float, speed: float, angle := 0.0) -> AnimatedSprite2D:

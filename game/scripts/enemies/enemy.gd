@@ -422,7 +422,7 @@ func _on_hurt(hb: Hitbox) -> void:
 			spark.offset = Vector2(-87, -80) if dmg >= 4 else Vector2(-45, -45)
 	else:
 		_fx(effect, global_position + Vector2(0, -8) - away * 6.0, away.angle() + PI)
-	VFX.hitstop(0.1 if heavy else 0.05)
+	VFX.hit_stop(0.1 if heavy else 0.05)
 	if heavy:
 		VFX.shake(1.5, 0.12)
 	if hp <= 0:

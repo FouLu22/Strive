@@ -163,6 +163,20 @@ func _run() -> void:
 		_check(rack.aim.is_equal_approx(Vector2.RIGHT), "her own aim is kept")
 	_key(&"spell_right", false)
 
+	# The finisher stops the game once. Its burn and burst do not stop it again.
+	await _reset()
+	foe = _foe(Vector2(34, 0))
+	await _frames(2)
+	rack.attack(false, 2)
+	var stops := 0
+	var slow := false
+	for i in 60:
+		await physics_frame
+		if Engine.time_scale < 0.5 and not slow:
+			stops += 1
+		slow = Engine.time_scale < 0.5
+	_check(foe.hp <= 95 and stops == 1, "one stop per finisher (%d)" % stops)
+
 	# A hit taken mid wind-up dissolves the weapon.
 	await _reset()
 	rack.attack()

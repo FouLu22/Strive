@@ -41,7 +41,7 @@ var _hover := 0.0
 var _from: Array = []        ## the pose it was in when this move began
 var _pose: Array = [0.0, 0.0, 10.0, 12.0, 0.0]
 var _anchor := Vector2.ZERO
-var _ribbon: Array = []      ## [age, tip, inner]
+var _ribbon: Array = []      ## [age, tip, inner], and the way its wake opens for a thrust
 var _embers: Array = []
 var _clock := 0.0
 var _dice := RandomNumberGenerator.new()   ## never the game's own randomness
@@ -144,11 +144,13 @@ func turn() -> float:
 
 
 func _at(f: float) -> Array:
-	return pose_of(move, f, _from)
+	return pose_of(move, f, _from, aim)
 
 
-static func pose_of(clip: String, f: float, from := []) -> Array:
+static func pose_of(clip: String, f: float, from := [], toward := Vector2.ZERO) -> Array:
 	var keys: Array = MOTION[clip]
+	if clip == "summon" and toward.x > 0.1 and toward.y > -0.5:   # it rises on her far side here, not across her face
+		keys = keys.map(func(k): return [k[0], -k[1], k[2], k[3], k[4]])
 	var first: Array = keys[0]
 	if not from.is_empty():
 		first = [0.0, from[1], from[2], from[3], from[4]]
@@ -193,6 +195,8 @@ static func place(p: Array, toward: Vector2) -> Array:
 		if lift > 0:   # raised beside her, never across her face: her right when she looks at us, ahead of her otherwise
 			var beside := -1.0 if toward.x < 0.1 and toward.y > -0.9 else 1.0
 			grip.x += beside * 15.0 * minf(lift, 1.0) * (1.0 if absf(toward.x) < 0.8 else 0.6)
+	if toward.y > 0.5 and absf(toward.x) < 0.5 and lift < 1.0:   # coming down toward us, it stays clear of her until it is below her chest
+		grip.x -= 15.0 * maxf(0.0, clampf((float(p[3])-38.0)/12.0, 0, 1) - maxf(lift, 0.0))
 	return [grip, heading]
 
 
@@ -230,12 +234,12 @@ func _advance(delta: float, step: float) -> void:
 	for i in STEPS:
 		frame = last + step * (i+1) / STEPS
 		_pose = _at(frame)
-		if fast and frame >= LIVE[move][0] - 1.0 and frame <= LIVE[move][1] + 3.0:
+		if fast and frame >= LIVE[move][0] - (2.0 if move == "dash_strike" else 1.0) and frame <= LIVE[move][1] + 3.0:
 			var spot := place(_pose, aim)
 			var axis := Vector2.from_angle(spot[1])
 			var at: Vector2 = _anchor + spot[0]
 			if move == "dash_strike":
-				_ribbon.append([step*(STEPS-1-i)/STEPS - step, at + axis*30 + axis.orthogonal()*7, at + axis*30 - axis.orthogonal()*7])
+				_ribbon.append([step*(STEPS-1-i)/STEPS - step, at + axis*(LENGTH[key]+3), at + axis*20, axis.orthogonal()])
 			else:
 				_ribbon.append([step*(STEPS-1-i)/STEPS - step, at + axis*(LENGTH[key]+1), at + axis*20])
 	if move == "charge":
@@ -287,6 +291,8 @@ func _draw_steel() -> void:
 		return
 	var spot := place(_pose, aim)
 	var away: bool = (spot[0] as Vector2).y + 11.0 < -2.0 and Vector2.from_angle(spot[1]).y < 0.25 and absf(_pose[4]) < 0.5
+	if _pose[4] < -0.5:   # standing in the ground: is that spot behind her?
+		away = (spot[0] as Vector2).y + float(_pose[3]) < -3.0
 	z_index = -1 if away else 1
 	var data := book(key)
 	var mat := _steel.material as ShaderMaterial
@@ -319,7 +325,7 @@ static func sketch(c: CanvasItem, id: String, clip: String, row: int, f: int, fr
 	if not MOTION.has(clip):
 		return
 	var data := book(id)
-	var spot := place(pose_of(clip, seconds*60.0*f/maxi(frames-1, 1)), Vector2.from_angle(row*PI/4))
+	var spot := place(pose_of(clip, seconds*60.0*f/maxi(frames-1, 1), [], Vector2.from_angle(row*PI/4)), Vector2.from_angle(row*PI/4))
 	_stamp(c, data, _cell(data, spot[1], f), feet + spot[0])
 
 
@@ -335,11 +341,13 @@ func _draw_flame() -> void:
 		var v := clampf(b[0]/TAIL, 0, 1)
 		if (a[1] as Vector2).distance_squared_to(b[1]) > 1600.0:
 			continue
-		if move == "dash_strike":   # two edges of a lance, meeting where the trail cools
-			var mid: Vector2 = (a[1]+a[2])/2
-			var near: Vector2 = (b[1]+b[2])/2
-			for side in [1, 2]:
-				_flame.draw_primitive(PackedVector2Array([mid, near, near.lerp(b[side], 1.0-v), mid.lerp(a[side], 1.0-u)]), white,
+		if a.size() != b.size():
+			continue
+		if a.size() > 3:   # a thrust parts the air: a wake opens on both sides of the blade
+			for side in [-1.0, 1.0]:
+				var wide: Vector2 = a[3] * side * (3.0 + 15.0*sqrt(u))
+				var tight: Vector2 = b[3] * side * (3.0 + 15.0*sqrt(v))
+				_flame.draw_primitive(PackedVector2Array([a[1] + wide, b[1] + tight, b[1] + tight*0.35, a[1] + wide*0.35]), white,
 					PackedVector2Array([Vector2(u,0), Vector2(v,0), Vector2(v,1), Vector2(u,1)]))
 			continue
 		_flame.draw_primitive(PackedVector2Array([a[1], b[1], b[2], a[2]]), white,

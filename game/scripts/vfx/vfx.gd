@@ -249,6 +249,20 @@ func jolt(sprite: Node2D, strength := 1.0, time := 0.13) -> void:
 ## While a strike that times its own stop resolves, the usual one per hit is skipped.
 var stops_muted := false
 
+var _quiet_until := 0
+
+
+## The burn and burst that follow such a strike do not freeze the game again.
+func quiet_echoes(seconds: float) -> void:
+	_quiet_until = Engine.get_physics_frames() + roundi(seconds * 60.0)
+
+
+## The stop of a single hit. Skipped while the strike that caused it has already had one.
+func hit_stop(time: float) -> void:
+	if Engine.get_physics_frames() >= _quiet_until:
+		hitstop(time)
+
+
 ## Freezes the game for a few frames on big hits. Real time, unaffected by time_scale.
 func hitstop(time := 0.06, slow := 0.02) -> void:
 	if _hitstop_active or stops_muted:

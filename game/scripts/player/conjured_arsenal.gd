@@ -93,6 +93,23 @@ func _loose_now() -> bool:
 	return _elapsed() >= FLOW[weapon][_clip][0] + 2 if floating() and _clip != "" else progress >= CANCEL
 
 
+## The tick on which the current attack lands.
+func contact_tick() -> int:
+	if floating() and _clip != "":
+		return FLOW[weapon][_clip][0]
+	return roundi((0.23 if phase == "special" and weapon == "L" else CONTACT) * duration * 60.0)
+
+
+## The drawn frame of a weapon clip on which it lands, or -1. `name` is like "arsenal_fire_strike1".
+static func contact_frame(name: String, count: int) -> int:
+	for id in FLOW:
+		var clip := name.trim_prefix("arsenal_%s_" % NAMES[id])
+		if FLOW[id].has(clip):
+			var move: Array = SPECIAL[id] if clip == "release" else DASH_STRIKE[id] if clip == "dash_strike" else MOVES[id][int(clip.right(1)) - 1]
+			return roundi((count - 1) * float(FLOW[id][clip][0]) / float(move[0]))
+	return -1
+
+
 ## Her leading palm in world space. Sockets are stored in cell pixels; arena_gear.gd converts them.
 func hand_at() -> Vector2:
 	const GEAR := preload("res://scripts/player/arena_gear.gd")
@@ -426,6 +443,7 @@ func _cut(hit: ElementHit, foe: Enemy, s: Dictionary) -> void:
 	var fell := foe.hp <= 0
 	if _stop_wait <= 0.0 or fell:
 		_stop_wait = 0.2
+		VFX.quiet_echoes(0.8)
 		VFX.hitstop(STOP[2 if s.heavy else mini(stage, 1)] + (0.03 if fell else 0.0), 0.1)
 	if not fell:
 		VFX.jolt(foe.sprite, 1.5 if s.heavy else 1.0)
