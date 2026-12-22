@@ -1,4 +1,5 @@
-"""The sheet's front-left drawing has a left-facing head on a body that is turned right. Turn that body to face left with its own pixels."""
+"""The sheet's front-left drawing has a left-facing head on a body that is turned right. Turn that body to face left with its own pixels.
+Its scarf comes off here too: turned() returns the figure, the scarf on her other side where her hair blows, and what covers the scarf."""
 from rig import *
 from scipy import ndimage as nd
 AX=382                                                               # mirror line through the middle of the neck
@@ -14,14 +15,15 @@ def turned(S):
     b=cut(S,body); hole=(Rr|L|grey)&BP&~body&A; q=near(body&(S[...,:3].max(2)>60)); b[hole]=b[q[0][hole],q[1][hole]]; m=b[...,3]>0
     ed=m&~nd.binary_erosion(m)&(Y<200)&((X<156)|(X>204)); b[ed]=(6,5,12,255)
     f=np.zeros_like(b); xs=np.arange(max(AX-W+1,0),min(W,AX+1)); f[:,xs]=b[:,AX-xs]
-    tail=A&~BP&~L&~Rr&(X<152)&(Y>140); tail=big(tail,200); q=near(tail&(S[...,:3].max(2)>60)); t=cut(S,tail)
+    tail=A&~BP&~L&~Rr&(X<152)&((Y>140)|(X<122)&(Y>122)); tail=big(tail,200); q=near(tail&(S[...,:3].max(2)>60)); t=cut(S,tail)
     g=poly([(134,155),(148,156),(164,166),(166,180),(152,191),(141,190),(134,186)])&~tail; t[g]=(122,30,42,255); t[g&(X>151)]=(82,20,32,255); outline(t,where=(X>139)&(X<170)&(Y>150)&(Y<194))
     rest=A&~BP&~L&~Rr&~tail; rest=big(rest,30); neck=A&~BP&(Y>138)&(Y<160)&(X>180)&(X<199)&(R>150)&(G>90)
     h=cut(S,rest); q=near(neck); g=poly([(183,142),(197,142),(197,150),(195,159),(187,159),(183,150)])&(h[...,3]==0); h[g]=S[q[0][g],q[1][g]]
-    out=np.zeros_like(S); over(out,t); over(out,h); over(out,f); over(out,cut(S,rest&(Y<144)|rest&(X>206)&(Y<175))); over(out,cut(S,L|Rr)); m=out[...,3]>0; out[~big(m,60)]=0; return out
+    out=np.zeros_like(S); over(out,h); over(out,f); over(out,cut(S,rest&(Y<144)|rest&(X>206)&(Y<175))); over(out,cut(S,L|Rr)); m=out[...,3]>0; out[~big(m,60)]=0
+    sc=np.zeros_like(t); sc[:,xs]=t[:,AX-xs]; return out,sc,(f[...,3]>0)|L|Rr
 if __name__=='__main__':
     from grid import *
-    S=load(P+'south-west.png'); T=turned(S); Image.fromarray(T).save('sw_turned.png')
+    S=load(P+'south-west.png'); T=turned(S)[0]; Image.fromarray(T).save('sw_turned.png')
     o=Image.new('RGB',(250*2,390),(99,137,154))
     for i,a in enumerate((S,T)): c=Image.fromarray(a).crop((60,10,310,400)); o.paste(c,(i*250,0),c)
     o.resize((1500,1170),0).save('tw.png'); grid(T,(125,110,265,240),9).save('tw2.png')
