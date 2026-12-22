@@ -233,9 +233,25 @@ func shake(strength := 3.0, time := 0.2) -> void:
 	_shake_tween.tween_property(cam, "offset", Vector2.ZERO, 0.03)
 
 
+## Rattles a sprite sideways after a blow. Its body and hurtbox stay put.
+func jolt(sprite: Node2D, strength := 1.0, time := 0.13) -> void:
+	if not is_instance_valid(sprite) or not "offset" in sprite:
+		return
+	if not sprite.has_meta(&"jolt_rest"):
+		sprite.set_meta(&"jolt_rest", sprite.offset)
+	var rest: Vector2 = sprite.get_meta(&"jolt_rest")
+	var reach := strength / maxf(absf(sprite.global_scale.x), 0.01)
+	var tw := sprite.create_tween()
+	tw.tween_method(func(t: float): sprite.offset = rest + Vector2(roundf(cos(t*TAU*2.5)*(1.0-t)*reach*2.0)*0.5, 0), 0.0, 1.0, time)
+	tw.tween_callback(func(): sprite.offset = rest)
+
+
+## While a strike that times its own stop resolves, the usual one per hit is skipped.
+var stops_muted := false
+
 ## Freezes the game for a few frames on big hits. Real time, unaffected by time_scale.
 func hitstop(time := 0.06, slow := 0.02) -> void:
-	if _hitstop_active:
+	if _hitstop_active or stops_muted:
 		return
 	_hitstop_active = true
 	Engine.time_scale = slow

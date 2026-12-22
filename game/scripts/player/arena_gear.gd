@@ -11,6 +11,7 @@ const TIPS := [Vector2(31,-29), Vector2(21,-14), Vector2(-1,-13), Vector2(-21,-1
 static var sockets: Dictionary
 static var offsets: Dictionary
 var body: AnimatedSprite2D
+const BLADE := preload("res://scripts/player/conjured_blade.gd")
 
 
 static func mount(sprite: AnimatedSprite2D) -> void:
@@ -51,7 +52,14 @@ static func behind(tex: Texture2D) -> bool:
 		"shield", "shield_walk", "shield_hit", "parry", "shield_lower", "bow", "magic_bow", "imbue_bow"]
 
 
+## In play a floating weapon is its own node. Previews draw a still of it.
+func _alive() -> bool:
+	return body.get_parent() is Kiana and body.animation.begins_with("arsenal_fire_")
+
+
 func _draw() -> void:
+	if _alive():
+		return
 	if body.sprite_frames.has_animation(body.animation):
 		paint(self, body.sprite_frames.get_frame_texture(body.animation, body.frame), STEEL.blade(body), int(_clock * 12))
 
@@ -155,6 +163,15 @@ static func _conjured(c: CanvasItem, action: String, row: int, frame: int, hand:
 		aim: Vector2, tick: int, trails: bool) -> void:
 	var kind := action.get_slice("_", 1)
 	var pose := action.get_slice("_", 2)
+	if kind == "fire":
+		pose = action.trim_prefix("arsenal_fire_")
+		var clip := "charge" if pose == "charge_walk" else pose
+		var count: int = (sockets[action][row] as Array).size()
+		var seconds: float = BLADE.MOTION[clip][-1][0] / 60.0
+		if pose == "charge_walk":
+			frame = count - 1
+		BLADE.sketch(c, "F", clip, row, frame, count, seconds)
+		return
 	var off := grip(action + "_off", row, frame) if sockets.has(action + "_off") else hand
 	var color: Color = GLOW[kind]
 	var striking := pose.begins_with("strike") or pose == "release"
