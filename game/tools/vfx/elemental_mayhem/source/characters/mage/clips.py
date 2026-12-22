@@ -80,7 +80,7 @@ def body(i, f, n, name):
     if name == 'sprint': return run(i, u, 1.1, lean=28, extra=5)
     if name == 'dash':
         # crouch, drive off the back foot, stay low and long in the air, land and rise
-        a = [.35, .8, 1, 1, 1, 1, .9, .65, .35, .12][f]; air = [0, 4, 12, 16, 15, 10, 4, 0, 0, 0][f]
+        a = [.35, .8, 1, 1, 1, 1, 1, .86, .7, .55][f]; air = [0, 4, 12, 16, 15, 10, 4, 0, 0, 0][f]
         arm = swing_arm(i, 0, -1.7*a, -1, 40, 10), swing_arm(i, 1, -1.7*a, -1, 40, 10)
         return dict(legs=((58*a, air+8*a, -8*a, 1), (-72*a, air+4, -64*a, .9)), stance=.25*(1-a), drop=30*a-air*.4, lean=38*a, w=1.2+f*.5, wave=1+.9*a, arms=arm)
     if name == 'start': return blend(dict(drop=6), run(i, .06+f*.035, .6, lean=14), (f+1)/4.5)
@@ -137,9 +137,9 @@ def gesture(i, f, n, name):
     if name in ("death", "respawn"):
         g = t if name == "death" else 1-t; hit = max(0, 1-abs(g-.12)/.16); one = float(np.clip((g-.18)/.27, 0, 1)); two = float(np.clip((g-.5)/.3, 0, 1)); s = lambda v: v*v*(3-2*v); one, two = s(one), s(two)
         legs = ((26*one-86*two, -3*two, -76*two, 1), (-20*hit-52*one-8*two, -2*one, -64*one-12*two, .8)); arms = tuple(swing_arm(i, q, .8*hit-.15*two, -.3, 60, 14+20*hit, 10*hit) for q in (0, 1))
-        return dict(legs=legs, stance=1-.45*one, drop=54*one+26*two, lean=-22*hit+12*one+30*s(float(np.clip((g-.6)/.4, 0, 1))), w=w*.6, wave=1+hit, arms=arms), i, k
+        return dict(legs=legs, stance=1-.45*one, drop=54*one+26*two, lean=-22*hit+12*one+30*s(float(np.clip((g-.6)/.4, 0, 1))), w=w*.6, wave=1+hit, blink=g > .05, arms=arms), i, k
     if name == "hurt":
-        a = [.6, 1, .55, .15][f]; return dict(legs=((14*a, 6*a, 16*a, 1), (-42*a, 0, -20*a, .5)), stance=1-.5*a, drop=14*a, lean=-34*a, w=1+f, wave=1.8, arms=(swing_arm(i, 0, 1.2*a, .4, 46, 34, 6), swing_arm(i, 1, .9*a, .4, 46, 48, 6))), i, k
+        a = [.6, 1, .55, .15][f]; return dict(legs=((14*a, 6*a, 16*a, 1), (-42*a, 0, -20*a, .5)), stance=1-.5*a, drop=14*a, lean=-34*a, w=1+f, wave=1.8, blink=f in (0, 1, 2), arms=(swing_arm(i, 0, 1.2*a, .4, 46, 34, 6), swing_arm(i, 1, .9*a, .4, 46, 48, 6))), i, k
     if name == "item_get": x, y = 64+sg*(17-5*t), 70-44*t; both = (128-x, y); pose = dict(breath=t, w=w)
     elif name == "self_shock": x, y = 64+sg*(22+4*(f % 2)), 52+8*(f % 2); both = (128-x, y+4); pose = dict(legs=((12, 0, 0, 1), (-14, 0, -10, .5)), drop=12+4*(f % 2), lean=12*(-1)**f, w=w*2, wave=2.)
     elif name == "cast_area":
@@ -147,7 +147,7 @@ def gesture(i, f, n, name):
     elif name in ("cast_raise", "cast_charge", "cast_queue"):
         r = t if name == "cast_raise" else .85+.15*math.sin(t*TAU); x, y = 64+sg*(16+7*r), 74-34*r; pose = dict(legs=lunge(i, 10*r, 12*r), stance=1-.15*r, drop=5*r, breath=r, w=w, wave=1.3)
     elif name in ("cast_forward", "cast_hold", "hook", "push"):
-        th = [.6, 1, 1, .84][f] if name in ("cast_forward", "hook") else .86+.08*math.cos(2.4*f); x = 64+dx*28*th+sg*8*abs(dy); y = 56+dy*15*th; opened = name != "hook"
+        th = [.6, 1, 1, .84][f] if name in ("cast_forward", "hook") else .86+.08*math.cos(2.4*f); x = 64+dx*28*th+sg*8*abs(dy); y = 56+dy*15*th; x, y = (64+sg*12, 54+11*th) if i == 2 else (x, y); opened = name != "hook"
         pose = dict(legs=lunge(i, 34*th, 34*th, heel=18*th), stance=.55, drop=15*th, lean=16*th, w=w, wave=1.5)
         if name == "push": pose = walk(i, f/n, .6, False, 14); pose['lean'] = 26; both = (x-sg*16*abs(dy), y-2) if abs(dy) > .1 else (x-2*dx, y-5)
     else: raise KeyError(name)
@@ -165,7 +165,7 @@ def armed(i, f, n, element, clip):
     ang = f*TAU/n; main = right(i) if element != "water" else 1-right(i); x, y = COS[i], SIN[i]; attack = clip.startswith("strike") or clip == "release"; wind, hit, follow = (WINDUP[f], IMPACT[f], FOLLOW[f]) if attack else (0, 0, 0)
     fast = element == "lightning"; heavy = element in ("fire", "earth"); smash = heavy and clip in ("strike3", "release"); charge = rising = 0; direction = -1 if clip == "strike2" else 1; lift = 0.
     if clip == "walk": pose = walk(i, f/n, .95, False)
-    elif clip == "charge_walk": pose = walk(i, f/n, .75, False, 12)
+    elif clip == "charge_walk": pose = walk(i, f/n, 1., False, 10)
     elif clip == "run": pose = run(i, f/n, 1., False)
     elif clip == "idle": pose = dict(legs=lunge(i, 14, 14), stance=.85, drop=7, w=ang, breath=[0, 0, 1, 1, 1, 1, 0, 0, 0, 0][f], wave=.8, blink=f == 8)
     elif clip == "dash": pose = body(i, f, n, "dash"); pose.pop('arms')
@@ -179,7 +179,7 @@ def armed(i, f, n, element, clip):
         if element == "water": pose['lean'] = 5*wind-(16 if clip in ("strike3", "release") else 8)*follow; pose['drop'] = 9+5*wind+5*follow; pose['legs'] = lunge(i, 26, 26, None, 8+8*follow); pose['stance'] = .6
     if clip in ("charge", "charge_walk"):
         charge = [0, .1, .32, .6, .81, .94, 1, 1][f] if clip == "charge" else 1; pose['drop'] = pose.get('drop', 0)+(8+12*charge if clip == "charge" else 0); pose['lean'] = -9*charge
-    def point(depth, lateral, height): return (64+x*depth-y*lateral, 63+y*.5*depth+x*.45*lateral+height-lift)
+    def point(depth, lateral, height): return (64+x*depth-y*lateral, 63+y*.5*depth+(abs(x) if i == 4 else x)*.45*lateral+height-lift)      # west mirrors east, so her arm stays below her face
     if heavy:
         across = direction*(1 if element == "fire" else -1); sw = wind-follow; rz = 12-9*wind+14*hit-5*follow-7*charge; side = 6*(1-hit)+across*17*sw+11*charge; up = (4 if element == "earth" else 1)-17*rising-11*charge
         if smash: up += -24*wind+7*follow; side = side*.4+11*wind

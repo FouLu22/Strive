@@ -282,7 +282,7 @@ func _charge_step(delta: float) -> void:
 	else:
 		_charge_travel += dist.length() * (-1 if dist.dot(aim) < 0 else 1)
 		hero._play(pose(&"charge_walk"))
-		_frame(fposmod(_charge_travel / 42, 1.0))
+		_frame(fposmod(_charge_travel / 36.0, 1.0))
 
 
 func step(delta: float) -> void:

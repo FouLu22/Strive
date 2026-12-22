@@ -55,7 +55,7 @@ class Arm:
         S = s.S+shift; T = s.reach(S, target); d = T-S; r = max(np.hypot(*d), 6.)
         if elbow is None:
             u = d/r if np.hypot(*d) > 1 else np.array([0, 1.]); a = np.clip((s.l1**2-s.l2**2+r*r)/(2*r), -s.l1*.6, s.l1); h = math.sqrt(max(s.l1**2-a*a, 0))
-            n = np.array([-u[1], u[0]]); n = n if n@s.out > 0 else -n; elbow = S+u*a+n*h*.8
+            n = np.array([-u[1], u[0]]); side = float(n@s.out); n = n if side > 0 else -n; elbow = S+u*a+n*h*.8*smooth(abs(side)/.4)      # straightens as it passes through, so the elbow never jumps sides
         up = bone(s.upper, s.S, s.E, S, elbow); lo = bone(s.fore, s.E, s.H, elbow, T, 15.)
         out = over(up, disk(elbow, 12.5, (58, 47, 55, 255))); over(out, lo)
         if opened:
