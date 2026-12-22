@@ -26,6 +26,7 @@ static func install(sprite: AnimatedSprite2D, timing: SpriteFrames, directions: 
 		for pose in ARMED_RATES:
 			rates["arsenal_" + element + "_" + pose] = ARMED_RATES[pose]
 	rates["arsenal_lightning_strike4"] = 36
+	rates["arsenal_fire_dash_strike"] = 35
 	for action in rates:
 		actions[action] = ""
 	for action: String in actions:
