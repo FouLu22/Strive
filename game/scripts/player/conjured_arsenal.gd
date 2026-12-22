@@ -440,10 +440,10 @@ func _cut(hit: ElementHit, foe: Enemy, s: Dictionary) -> void:
 		return
 	s.landed = true
 	_timing = 0.38
+	foe.settle_until = Engine.get_physics_frames() + 240   # as long as its burn can last
 	var fell := foe.hp <= 0
 	if _stop_wait <= 0.0 or fell:
 		_stop_wait = 0.2
-		VFX.quiet_echoes(0.8)
 		VFX.hitstop(STOP[2 if s.heavy else mini(stage, 1)] + (0.03 if fell else 0.0), 0.1)
 	if not fell:
 		VFX.jolt(foe.sprite, 1.5 if s.heavy else 1.0)

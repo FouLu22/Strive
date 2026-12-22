@@ -52,6 +52,8 @@ var _before_ice_contact: bool
 
 const MAX_ATTACKERS := 2
 static var _attackers: Array = []
+## Until this physics frame, burns and bursts on it do not stop the game: the floating weapon's strike already did.
+var settle_until := 0
 ## Arena tool: foes stand still and never attack, but still react to hits and statuses.
 static var ai_frozen := false
 var staggered := 0.0            ## > 0 after a parry: open, cannot attack
@@ -422,7 +424,9 @@ func _on_hurt(hb: Hitbox) -> void:
 			spark.offset = Vector2(-87, -80) if dmg >= 4 else Vector2(-45, -45)
 	else:
 		_fx(effect, global_position + Vector2(0, -8) - away * 6.0, away.angle() + PI)
-	VFX.hit_stop(0.1 if heavy else 0.05)
+	var echo: bool = not is_instance_valid(hb.source) or (hb.infusion is ElementHit and hb.infusion.secondary)
+	if not echo or Engine.get_physics_frames() >= settle_until:
+		VFX.hitstop(0.1 if heavy else 0.05)
 	if heavy:
 		VFX.shake(1.5, 0.12)
 	if hp <= 0:

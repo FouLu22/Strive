@@ -170,12 +170,14 @@ func _run() -> void:
 	rack.attack(false, 2)
 	var stops := 0
 	var slow := false
-	for i in 60:
+	for i in 200:
 		await physics_frame
 		if Engine.time_scale < 0.5 and not slow:
 			stops += 1
 		slow = Engine.time_scale < 0.5
 	_check(foe.hp <= 95 and stops == 1, "one stop per finisher (%d)" % stops)
+	ElementHit.new("L").strike(foe, 1, hero)
+	_check(Engine.time_scale < 0.5, "a spell on a burning enemy still stops")
 
 	# A hit taken mid wind-up dissolves the weapon.
 	await _reset()

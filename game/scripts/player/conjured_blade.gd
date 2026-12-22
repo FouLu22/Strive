@@ -149,7 +149,7 @@ func _at(f: float) -> Array:
 
 static func pose_of(clip: String, f: float, from := [], toward := Vector2.ZERO) -> Array:
 	var keys: Array = MOTION[clip]
-	if clip == "summon" and toward.x > 0.1 and toward.y > -0.5:   # it rises on her far side here, not across her face
+	if clip == "summon" and ((toward.x > 0.1 and toward.y > -0.5) or (toward.x < -0.1 and toward.y < -0.1)):   # else it would rise across her face
 		keys = keys.map(func(k): return [k[0], -k[1], k[2], k[3], k[4]])
 	var first: Array = keys[0]
 	if not from.is_empty():
