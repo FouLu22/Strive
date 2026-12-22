@@ -33,11 +33,11 @@ def draw(clip, i, f):
 
 
 def eyes_shut(c):
-    R, G, B = (c[..., i].astype(int) for i in range(3)); y, x = np.mgrid[0:128, 0:128]; top = np.nonzero(c[..., 3].any(1))[0][0]; e = (c[..., 3] > 0) & (y > top+11) & (y < top+35) & (((B > G+42) & (B > 95) & (R > G+15)) | ((R > 195) & (B > 185)))
+    R, G, B = (c[..., i].astype(int) for i in range(3)); y, x = np.mgrid[0:128, 0:128]; top = np.nonzero(c[..., 3].any(1))[0][0]; e = (c[..., 3] > 0) & (y > top+11) & (y < top+35) & (((B > G+42) & (B > 95) & (R > G+15)) | ((B > G+25) & (R > G+9) & (B > 100) & (y < top+28)) | ((R > 195) & (B > 185)))
     l, k = nd.label(nd.binary_dilation(e, np.ones((3, 3)))); skin = np.array([250, 180, 128, 255], np.uint8)
     for j in range(1, k+1):
         yy, xx = np.nonzero((l == j) & e)
-        if len(yy) < 3: continue
+        if len(yy) < 2: continue
         c[yy.min():yy.max()+1, xx.min():xx.max()+1] = skin; c[yy.max(), xx.min():xx.max()+1] = (30, 18, 38, 255)
     return c
 

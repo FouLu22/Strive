@@ -182,7 +182,7 @@ def armed(i, f, n, element, clip):
     def point(depth, lateral, height): return (64+x*depth-y*lateral, 63+y*.5*depth+(abs(x) if i == 4 else x)*.45*lateral+height-lift)      # west mirrors east, so her arm stays below her face
     if heavy:
         across = direction*(1 if element == "fire" else -1); sw = wind-follow; rz = 12-9*wind+14*hit-5*follow-7*charge; side = 6*(1-hit)+across*17*sw+11*charge; up = (4 if element == "earth" else 1)-17*rising-11*charge
-        if smash: up += -24*wind+7*follow; side = side*.4+11*wind
+        if smash: up += -24*wind+7*follow; side = side*.4+(11 if i in (0, 4) else 21)*wind
         else: up += (-10 if direction == 1 else 6)*sw
         hand = point(rz, side, up)
     elif element == "ice":
