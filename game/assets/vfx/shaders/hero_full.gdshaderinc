@@ -1,11 +1,13 @@
-// Draws the mage at full detail. Her sprite still shows a frame of the 128 px sheet; when that clip has a page (written by
-// characters/mage/full.py), its pixels come from the page instead: four times finer, in palette numbers, trimmed and packed.
+// Draws the mage at full detail. Her sprite's frames hold a stand-in laid out like the 128 px sheet. The picture comes from
+// the clip's page (written by characters/mage/full.py): four times finer, in palette numbers, trimmed and packed. A clip
+// without a page is drawn from its 128 px sheet.
 // Each screen pixel averages the drawn pixels it covers, so she is exact at 4K and even at every other window size.
 const float CELL = 512.0;
 
 uniform sampler2D page : filter_nearest, repeat_disable;
 uniform sampler2D palette : filter_nearest, repeat_disable;
 uniform sampler2D places : filter_nearest, repeat_disable;   // two texels a frame: page x, y, width, height; cell x, y
+uniform sampler2D small : filter_nearest, repeat_disable;
 uniform vec2 grid = vec2(0.0);                               // frames and headings on the sheet; zero without a page
 uniform vec4 flash_color = vec4(1.0);
 uniform float flash_amount = 0.0;
@@ -39,7 +41,7 @@ vec4 full(vec2 uv, vec2 span) {
 void fragment() {
 	vec2 span = fwidth(UV);
 	// Anything else drawn with this material (a weapon, a guide line) keeps its own picture.
-	bool hers = grid.x > 0.0 && textureSize(TEXTURE, 0) == ivec2(grid) * 128;
-	vec4 c = (hers ? full(UV, span) : texture(TEXTURE, UV)) * tint;
+	bool hers = textureSize(TEXTURE, 0) == ivec2(3, 5);   // BLANK in hero_full.gd
+	vec4 c = (!hers ? texture(TEXTURE, UV) : grid.x > 0.0 ? full(UV, span) : texture(small, UV)) * tint;
 	COLOR = vec4(mix(c.rgb, flash_color.rgb, flash_amount), c.a);
 }

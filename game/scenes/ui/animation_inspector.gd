@@ -262,8 +262,7 @@ func _draw_stage() -> void:
 		return
 	if subject == 0 and _stage.material:
 		var clip := clip_for(current(), aim % ALL)
-		# One page at a time: the small sheets when her idle pose is drawn behind another clip.
-		HERO_FULL.dress(_stage.material, null if layer == 2 or clip == &"" else _frames.get_frame_texture(clip, 0))
+		HERO_FULL.dress(_stage.material, _frames.get_frame_texture(clip, 0) if clip != &"" else null)
 	if aim == ALL:
 		for i in 8:
 			var cell := Vector2(27 + 53 * (i % 4), 84 + 96 * (i / 4))
@@ -293,7 +292,9 @@ func _draw_clip(direction: int, feet: Vector2, scale_by: int) -> void:
 	if layer == 2 and subject == 0:
 		var base := clip_for("idle",direction)
 		if base != &"":
-			_stage.draw_texture_rect(_frames.get_frame_texture(base,0),pos,false,Color(1,0.72,0.5,0.6))
+			var still := _frames.get_frame_texture(base,0) as AtlasTexture
+			# From the small sheet itself, since the material holds one clip at a time.
+			_stage.draw_texture_rect_region(HERO_FULL.sheet("idle") if _stage.material else still.atlas,pos,still.region,Color(1,0.72,0.5,0.6))
 	if subject == 0 and layer != 3 and GEAR.behind(art):
 		GEAR.paint(_stage, art, weapon(clip, i),i,layer != 5)
 	if layer != 4 or subject != 0:

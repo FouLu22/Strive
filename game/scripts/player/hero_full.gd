@@ -1,13 +1,19 @@
 extends Node
 ## The mage at full detail in the arena. The 128 px sheets stay the reference for frames, hands and timing; a clip with
 ## a page in ROOT is drawn from it at the same size. Clips without one (a weapon held in her hand) use the small sheet.
+## Her frames hold a stand-in of a few pixels, and her material brings the picture, so only the art on show is in memory.
 const ROOT := "res://assets/rebirth/hero_full/"
+const SMALL := "res://assets/rebirth/hero/"
+const CELL := 128
+const BLANK := Vector2i(3, 5)   ## the stand-in's true size, which is how the shader knows it
 const BODY := preload("res://assets/vfx/shaders/hero_full.gdshader")
 const GHOST := preload("res://assets/vfx/shaders/hero_ghost.gdshader")
 const KEPT := 2   ## weapons whose pages stay loaded: the one in use and the one before it
 
 static var _layout := {}    # clip -> its places as an array, or a dictionary once its page is loaded
 static var _weapons := []   # weapons with pages loaded or on their way, latest last
+static var _sheets := {}    # clip -> its small sheet, for the few shown last
+static var _hands := {}     # sockets.json, which lists the frames of the clips without a page
 static var _ghosts := {}    # clip -> one shared material: a new one for each ghost breaks batching
 
 var sprite: AnimatedSprite2D
@@ -48,9 +54,7 @@ func sync() -> void:
 	_playing = action
 	if live and weapon(action) != "":
 		hold(weapon(action))
-		if not _layout.get(action) is Dictionary:
-			tex = null
-	dress(sprite.material, tex)
+	dress(sprite.material, tex, not live)
 
 
 func _process(_delta: float) -> void:
@@ -59,8 +63,7 @@ func _process(_delta: float) -> void:
 	if _coming != "":
 		if ResourceLoader.load_threaded_get_status(ROOT + _coming + ".png") == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return
-		_page(_coming)
-		_coming = ""
+		_claim()
 		sync()
 	for action: String in [_playing] + _layout.keys():   # the clip on screen first
 		if _layout.get(action) is Array and weapon(action) == _weapons[-1]:
@@ -71,8 +74,16 @@ func _process(_delta: float) -> void:
 
 func _exit_tree() -> void:
 	if _coming != "":
-		_page(_coming)   # an unclaimed page would leak
-		_coming = ""
+		_claim()   # an unclaimed page would leak
+
+
+## Takes the page that was on its way. Its weapon may have been let go meanwhile.
+func _claim() -> void:
+	if weapon(_coming) in _weapons:
+		_page(_coming)
+	else:
+		_load(ROOT + _coming + ".png")
+	_coming = ""
 
 
 ## The weapon that a clip belongs to, such as "fire", or "" for her own clips.
@@ -101,34 +112,70 @@ static func surface(shader := BODY) -> ShaderMaterial:
 	return material
 
 
-## Sets the material up for the clip that a frame belongs to.
-static func dress(material: ShaderMaterial, frame: Texture2D) -> void:
+## What the frames of a clip hold: a stand-in with the size of the small sheet, or the sheet itself when this is off.
+static func atlas(action: String) -> Texture2D:
+	if not enabled():
+		return load(SMALL + action + ".png")
+	var blank := ImageTexture.create_from_image(Image.create_empty(BLANK.x, BLANK.y, false, Image.FORMAT_RGBA8))
+	blank.set_size_override(Vector2i(_frames(action), 8) * CELL)
+	return blank
+
+
+## The small sheet of a clip.
+static func sheet(action: String) -> Texture2D:
+	var found: Texture2D = _sheets.get(action)
+	_sheets.erase(action)
+	_sheets[action] = found if found else load(SMALL + action + ".png")
+	if _sheets.size() > 6:
+		_sheets.erase(_sheets.keys()[0])
+	return _sheets[action]
+
+
+## Sets the material up for the clip that a frame belongs to. Without `wait`, a weapon's page that is still on its way
+## is not waited for.
+static func dress(material: ShaderMaterial, frame: Texture2D, wait := true) -> void:
 	var action := str(frame.get_meta(&"gear", "")) if frame else ""
-	var page := _page(action)
-	if page and weapon(action) != "":
+	var page := _page(action) if wait or weapon(action) == "" or _layout.get(action) is Dictionary else {}
+	if wait and page and weapon(action) != "":
 		hold(weapon(action))
 	material.set_shader_parameter(&"grid", page.get("grid", Vector2.ZERO))
 	for key: String in ["page", "places", "palette"]:
 		if page:
 			material.set_shader_parameter(key, page[key])
+	material.set_shader_parameter(&"small", sheet(action) if action != "" and not page else null)
 
 
-## The material for a fading copy of this frame, or null when it has no page.
+## The material for a fading copy of this frame, or null when her sprite is drawn from the sheets themselves.
 static func ghost(source: CanvasItem, frame: Texture2D) -> ShaderMaterial:
 	var action := str(frame.get_meta(&"gear", "")) if frame else ""
 	var material := source.material as ShaderMaterial
-	if material == null or material.shader != BODY or not _layout.get(action) is Dictionary:
+	if material == null or material.shader != BODY:
 		return null
-	if not _ghosts.has(action):
-		_ghosts[action] = surface(GHOST)
-		dress(_ghosts[action], frame)
-	return _ghosts[action]
+	if _ghosts.has(action):
+		return _ghosts[action]
+	var copy := surface(GHOST)
+	dress(copy, frame, false)
+	if _layout.get(action) is Dictionary:
+		_ghosts[action] = copy
+	return copy
+
+
+static func _frames(action: String) -> int:
+	if _places().has(action):
+		return (_layout[action].rows if _layout[action] is Dictionary else _layout[action])[0].size()
+	if _hands.is_empty():
+		_hands = JSON.parse_string(FileAccess.get_file_as_string(SMALL + "sockets.json"))
+	return _hands[action][0].size()
+
+
+static func _places() -> Dictionary:
+	if _layout.is_empty():
+		_layout = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "layout.json"))
+	return _layout
 
 
 static func _page(action: String) -> Dictionary:
-	if _layout.is_empty():
-		_layout = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "layout.json"))
-	if not _layout.has(action):
+	if not _places().has(action):
 		return {}
 	if _layout[action] is Array:
 		var rows: Array = _layout[action]
