@@ -50,8 +50,10 @@ var _run_on := false
 
 
 func _ready() -> void:
+	add_to_group(&"touch_pad")
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	if not GameMode.is_arena():
+		set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
 	_set_stick_visible(false)
@@ -87,6 +89,8 @@ func _build() -> void:
 		t.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		var radius := 14.0 * s
 		t.position = b["pos"] - Vector2(radius, radius)
+		if GameMode.is_arena():
+			t.position.y -= 16  # leave room for the Combat Lab transport
 		var l := Label.new()
 		l.text = b["label"]
 		l.size = Vector2(28, 28)
@@ -95,18 +99,18 @@ func _build() -> void:
 		l.position = Vector2(0, -1)
 		t.add_child(l)
 		add_child(t)
-		_buttons.append({"action": b["action"], "node": t, "radius": radius + 4, "toggle": b.get("toggle", false)})
+		_buttons.append({"action": b["action"], "node": t, "radius": radius * scale.x + 4, "toggle": b.get("toggle", false)})
 	_pause_button = Button.new()
 	_pause_button.text = "II"
 	_pause_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_pause_button.position = Vector2(-74, 6)   # left of the HUD item slot
+	_pause_button.position = Vector2(-30 if GameMode.is_arena() else -74, 6)   # left of the HUD item slot
 	_pause_button.focus_mode = Control.FOCUS_NONE
 	_pause_button.pressed.connect(func(): _pause_menu_call(&"toggle"))
 	add_child(_pause_button)
 	_map_button = Button.new()
 	_map_button.text = "Arena" if GameMode.is_arena() else "Map"
 	_map_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_map_button.position = Vector2(-120 if GameMode.is_arena() else -108, 6)   # left of the pause button
+	_map_button.position = Vector2(-76 if GameMode.is_arena() else -108, 6)   # left of the pause button
 	_map_button.focus_mode = Control.FOCUS_NONE
 	_map_button.pressed.connect(func():
 		if GameMode.is_arena():
@@ -143,6 +147,8 @@ func _process(_delta: float) -> void:
 
 ## Item buttons only show once Kiana has something for them.
 func _button_available(action: StringName) -> bool:
+	if GameMode.is_arena() and action in [&"shield", &"use_item", &"item_cycle"]:
+		return false
 	var elements := ElementMagic.world_active(get_tree())
 	if action == &"element_hold":
 		return elements
@@ -197,9 +203,9 @@ func _on_touch_down(index: int, pos: Vector2) -> void:
 	if action != null:
 		_press_action(index, action)
 		get_viewport().set_input_as_handled()
-	elif pos.x < size.x * 0.5 and _stick_touch == -1 and get_tree().get_first_node_in_group("player"):
+	elif pos.x < size.x * scale.x * 0.5 and _stick_touch == -1 and get_tree().get_first_node_in_group("player"):
 		_stick_touch = index
-		_stick_origin = pos
+		_stick_origin = pos / scale
 		_set_stick_visible(true)
 		_update_stick(pos)
 		get_viewport().set_input_as_handled()
@@ -282,6 +288,7 @@ func _release_all() -> void:
 
 
 func _update_stick(pos: Vector2) -> void:
+	pos /= scale
 	var offset := pos - _stick_origin
 	# Floating stick: drag the base along when the thumb goes past the rim.
 	if offset.length() > STICK_RADIUS:
@@ -289,7 +296,8 @@ func _update_stick(pos: Vector2) -> void:
 		offset = pos - _stick_origin
 	_stick_base.position = _stick_origin - STICK_BASE.get_size() / 2
 	_stick_knob.position = _stick_origin + offset - STICK_KNOB.get_size() / 2
-	var v := offset / STICK_RADIUS
+	# Preserve full deflection at 24 screen pixels on the doubled Arena canvas.
+	var v := (offset * scale / STICK_RADIUS).limit_length(1.0)
 	if v.length() < DEADZONE:
 		v = Vector2.ZERO
 	_set_axis(move_actions[0], move_actions[1], v.x)

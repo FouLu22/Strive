@@ -3,6 +3,39 @@
 Moved out of [PRODUCTION.md](../../PRODUCTION.md) on 2026-12-18 so threads only read the current goal.
 Newest first. Asset paths and PixelLab IDs here are still valid references.
 
+## 21 Arena First · Visual Rebirth
+
+The [Version C courtyard](../visual-rebirth.md) opens directly with one
+unnamed female mage. Test movement and combat here. The original modes keep
+their existing art, quests and saves. World work remains suspended.
+
+**Next playtest** — Hold a charged sword facing south, strafe in both directions,
+then guard facing north. Check the blade and shield silhouette. Cast a fire
+infusion on the bow, fire diagonally and reset a group with R. Compare the
+same poses under M → Animation → Animation Inspector at normal and slow speed.
+
+## Proposed work
+
+Candidates for the next combat milestone. Nothing here is approved.
+
+| Priority | Owner | Player outcome | Acceptance check |
+| --- | --- | --- | --- |
+| 1 | Art | Kiana moves in eight real directions. Walk, run, dash, shield, hurt and bow have four and borrow the rest, while her sword and spells have eight. | No `~` in the Animation Inspector for those clips; `arena_controls` and `combat` pass. |
+| 2 | Art | Wolf, boar, slime and bat telegraph and react as clearly as the Fury enemies. They have no wind-up or hit clips. | Each has wind-up, attack, hit and death clips, and the timing in `combat_test` is unchanged. |
+| 3 | World Logic | Encounters that make enemies work together, not only side by side. | At most two attack at once, every attack is readable at native size. |
+
+## 20 Arena First
+
+Strive is Arena-only ([docs/arena-mode.md](../arena-mode.md)): it opens in the training ground with
+everything unlocked, restarts in a fraction of a second, and has its development tools in one five-tab menu.
+The original game is one setting away and its saves are untouched. Combat numbers and art did not change.
+
+World development, including the open question about Hilda and the shrine, is suspended. It is kept
+with handoffs 18 and 19 in the history file.
+
+**Next playtest**: open the Arena menu with Back or M, fight a mixed group of 10, fall and restart, then look
+at Kiana's walk, run, dash and shield in the Animation Inspector with "All eight".
+
 ## 19 Kiana animation polish
 
 Check [weapon poses and transitions](../animation-polish.md) in Willowbrook

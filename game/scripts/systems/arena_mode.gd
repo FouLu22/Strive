@@ -2,7 +2,7 @@ class_name ArenaMode
 extends RefCounted
 ## Arena-only play (GameMode "arena"): everything that differs from the original game.
 ##
-##   * The game starts in the training ground with every weapon, item and upgrade.
+##   * The game starts in the training ground unarmed, with access to every element.
 ##   * Main.change_area always lands here, whatever asks for another place.
 ##   * The exit is gone, the gate stays shut, the board opens the Arena menu.
 ##   * Falling or restarting reloads the arena and brings the last encounter back.
@@ -10,6 +10,8 @@ extends RefCounted
 ## No scene file changes and nothing here runs in the other modes.
 
 const AREA := "res://scenes/levels/training_ground.tscn"
+const DISPLAY_SIZE := Vector2i(960, 540)
+const ART_SCALE := Vector2(2, 2)
 const SPAWN := &"start"
 const SAVE_DIR := "user://saves_arena"
 const SLOT := 0
@@ -37,6 +39,14 @@ static var started := false
 static var _warm := false
 
 
+## CanvasLayer children anchor against the entire viewport before layer scale.
+## Give the root a logical size so nested full-rect menus and buttons still fit.
+static func fit_ui(panel: Control) -> void:
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	panel.size = Vector2(DISPLAY_SIZE) / ART_SCALE
+	panel.position = Vector2.ZERO
+
+
 ## Called once by Main before the first area loads.
 static func begin_session() -> void:
 	if started:
@@ -61,6 +71,8 @@ static func warm_up(kiana: Node2D) -> void:
 	if _warm:
 		return
 	_warm = true
+	# Create the shared enemy shader before the encounter RNG is seeded.
+	Enemy.arena_material()
 	var stage := Node2D.new()
 	kiana.add_sibling(stage)
 	stage.global_position = kiana.global_position
@@ -92,11 +104,19 @@ static func unlock_all() -> void:
 	GameState.set_flag(&"arena_gate_open", false)
 	GameState.spawn_area = AREA
 	GameState.spawn_point = SPAWN
-	Sandbox.unlock_all()
+	# Retire old Arena loadouts on reload, leaving the full-game profile intact.
+	for id in Sandbox.LOADOUT:
+		GameState.owned_items.erase(id)
+		GameState.item_counts.erase(String(id))
+	GameState.equipped_item = &""
+	GameState.max_health = Sandbox.MAX_HEALTH
+	GameState.restore_mana()
+	GameState.heal(GameState.max_health)
 
 
 ## Called by Main on the arena before it enters the tree.
 static func prepare_area(area: Node) -> void:
+	area.add_child(load("res://scripts/systems/courtyard.gd").new())
 	for warp in Sandbox._warps(area):
 		warp.get_parent().remove_child(warp)
 		warp.free()
