@@ -71,3 +71,4 @@ static func install(sprite: AnimatedSprite2D, timing: SpriteFrames, directions: 
 	sprite.scale = Vector2.ONE * 0.5
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	preload("res://scripts/player/arena_gear.gd").mount(sprite)
+	preload("res://scripts/player/hero_full.gd").mount(sprite)

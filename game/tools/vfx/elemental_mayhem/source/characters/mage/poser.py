@@ -40,6 +40,20 @@ def disk(c, r, col):
     out = np.zeros((H, W, 4), np.uint8); d = np.hypot(X-c[0], Y-c[1]); out[d < r] = INKC; out[d < r-3] = col; return out
 
 
+def palm(out, hand, elbow, side):
+    """An open hand over the fist: four fingers of their own lengths, and the thumb towards her head."""
+    v = (hand-elbow)/max(np.hypot(*(hand-elbow)), 1.); n = np.array([-v[1], v[0]]); n = n if -side*n[0]-1.2*n[1] > 0 else -n      # n points to the thumb
+    def rod(a, b, ra, rb):
+        t = np.clip(((X-a[0])*(b-a)[0]+(Y-a[1])*(b-a)[1])/((b-a)@(b-a)), 0, 1); return np.hypot(X-a[0]-t*(b-a)[0], Y-a[1]-t*(b-a)[1])-(ra+(rb-ra)*t)
+    at = lambda along, across: hand+v*along+n*across
+    fingers = np.stack([rod(at(5, k), at(tip, k*1.28), 2.5, 2.) for k, tip in ((6.3, 17), (2.1, 20.5), (-2.1, 19.5), (-6.1, 15.5))]); near_ = np.sort(fingers, 0)
+    flesh = np.minimum(rod(at(-3, 0), at(3.5, 0), 7., 7.6), rod(at(-3, 5), at(7.5, 12.5), 3.4, 2.3)); shape = np.minimum(flesh, near_[0])
+    along, across = (X-hand[0])*v[0]+(Y-hand[1])*v[1], (X-hand[0])*n[0]+(Y-hand[1])*n[1]; grip = along > -6
+    out[(shape < 1.7) & grip] = INKC; skin = (shape < 0) & grip; out[skin] = (252, 186, 134, 255)
+    out[skin & (across-.35*along < -7.2)] = (228, 148, 108, 255); out[skin & (along < -3.5)] = (228, 148, 108, 255)                # the far edge and the wrist in shade
+    out[skin & (along > 6) & (flesh > .4) & (near_[1]-near_[0] < 1.5)] = (150, 82, 72, 255); out[skin & (abs(np.hypot(along+3, across-8)-7.5) < .6) & (across < 6.5) & (along < 5)] = (228, 148, 108, 255)
+
+
 class Arm:
     """Sleeve and upper arm, then bracer and fist, joined at the elbow."""
     def __init__(s, img, sleeve, shoulder, elbow, hand, side, fx, fz):
@@ -57,13 +71,9 @@ class Arm:
             u = d/r if np.hypot(*d) > 1 else np.array([0, 1.]); a = np.clip((s.l1**2-s.l2**2+r*r)/(2*r), -s.l1*.6, s.l1); h = math.sqrt(max(s.l1**2-a*a, 0))
             n = np.array([-u[1], u[0]]); side = float(n@s.out); n = n if side > 0 else -n; elbow = S+u*a+n*h*.8*smooth(abs(side)/.4)      # straightens as it passes through, so the elbow never jumps sides
         up = bone(s.upper, s.S, s.E, S, elbow); lo = bone(s.fore, s.E, s.H, elbow, T, 15.)
+        if opened: v = (T-elbow)/max(np.hypot(*(T-elbow)), 1.); lo[(X-T[0])*v[0]+(Y-T[1])*v[1] > -6] = 0          # the fist makes way for the open hand
         out = over(up, disk(elbow, 12.5, (58, 47, 55, 255))); over(out, lo)
-        if opened:
-            v = (T-elbow)/max(np.hypot(*(T-elbow)), 1.); n = np.array([-v[1], v[0]])
-            for w_, col in ((3.4, INKC), (1.9, (250, 180, 128, 255))):
-                for j in (-7.5, -2.5, 2.5, 7.5):
-                    A = T+v*5+n*j; B = T+v*(21-abs(j)*.5)+n*j*1.35; t = np.clip(((X-A[0])*(B-A)[0]+(Y-A[1])*(B-A)[1])/((B-A)@(B-A)), 0, 1)
-                    out[np.hypot(X-A[0]-t*(B-A)[0], Y-A[1]-t*(B-A)[1]) < w_] = col
+        if opened: palm(out, T, elbow, s.side)
         return out, T
 
 
@@ -78,8 +88,8 @@ JOINTS = {'south': (((160, 164), (143, 223), (130, 260)), ((223, 164), (240, 223
 
 class Front(View):
     """Every view except the two profiles."""
-    def __init__(s, name):
-        super().__init__(name); S = s.S; A = S[..., 3] > 0; R, G, B = (S[..., i].astype(int) for i in range(3)); hid = s.v.get('hid', 0); fx, fz = s.f; s.limbs = []; s.sleeves = []
+    def __init__(s, name, shut=False):
+        super().__init__(name, shut); S = s.S; A = S[..., 3] > 0; R, G, B = (S[..., i].astype(int) for i in range(3)); hid = s.v.get('hid', 0); fx, fz = s.f; s.limbs = []; s.sleeves = []
         red = comps((R > G+50) & (R > B+45) & (G < 80), 60); red = nd.binary_dilation(red, iterations=2) & (red | (S[..., :3].max(2) < 60))
         orange = (R > 190) & (G < 150) & (B < 75) & (G > 60) & (G < R*.52)
         for a, (sh, el, ha) in zip(s.arms, JOINTS[name]):
@@ -116,11 +126,12 @@ class Front(View):
             fa = fa*(tip if fa > 0 or fz < 0 else .44); f = legshape(z*reach, h, fa, d); o = own*lx; lat = 10.; wide = np.array([16., 14., max(lat-3, 2), lat-5]) if not diag else np.array([17., 15., lat+2, lat+1])
             sh = (cx+o*wide-L['my'])*(1-st); near_ = own*lat3; dy = SP*near_*lat*.8*(1-st)
             ln = lambda y, sh=sh, ys=L['ys']: np.interp(y, np.r_[236, ys], np.r_[sh[0]*.42, sh])
-            img = L['limb'].draw(f, ln, dy); gx, gy, g0 = (float(k) for k in f(np.array(9.*fz), (361.5-386-SP*(9-29.))/CP+386)); dep = 9+(gx-g0)*fz; ax = L['my'][3]+sh[3]+(gx-g0)*fx; ay = CP*(gy-386)+386+SP*(dep-29)+dy
+            gx, gy, g0 = (float(k) for k in f(np.array(9.*fz), (361.5-386-SP*(9-29.))/CP+386)); dep = 9+(gx-g0)*fz; ax = L['my'][3]+sh[3]+(gx-g0)*fx; ay = CP*(gy-386)+386+SP*(dep-29)+dy
+            r = int(round(ay)); heel = fz < 0 and fa < -13; img = L['limb'].draw(f, ln, dy, r if heel else None)
             if -13 <= fa <= 8: bt = np.roll(np.roll(L['boot'], int(round(ay-361.5)), 0), int(round(sh[3]+(gx-g0)*fx)), 1)
             else: bt = boots.place(ax, ay, fx, fz, fa, tb, L['sd'])
-            r = int(round(ay))
-            if (fa > 8 and fz > 0) or (fz < 0 and fa < -13): img[r+1:] = 0; img = over(img, bt)
+            if heel: img = over(img, bt)
+            elif fa > 8 and fz > 0: img[r+1:] = 0; img = over(img, bt)
             else: img = over(bt, img)
             parts.append((z0*fz+8*near_, img))
         gone = tuple(k for k in (0, 1) if q['arms'][k] is not None); drawn = []; hands = []
@@ -172,8 +183,8 @@ def legshape(z, h, fa, drop):
 
 class Side:
     """East, and west worked on facing right and turned back."""
-    def __init__(s, name):
-        s.name = name; s.west = name == 'west'; S = load(SRC+name+'.png'); g = {'SHEET': S[:, ::-1].copy() if s.west else S, 'WEST': s.west, 'FOOT': 0, '__name__': 'side'}
+    def __init__(s, name, shut=False):
+        s.name = name; s.west = name == 'west'; S = load(SRC+name+'.png'); S = asleep(S, name) if shut else S; g = {'SHEET': S[:, ::-1].copy() if s.west else S, 'WEST': s.west, 'FOOT': 0, '__name__': 'side'}
         exec(compile((Path(__file__).parent/'side.py').read_text(), 'side.py', 'exec'), g); s.g = g; dx = -2 if s.west else 0; dy = 6 if s.west else 0; J = ((181+dx, 163+dy), (183+dx, 213+dy), (187+dx, 257+dy))
         z = np.zeros((H, W, 4), np.uint8); s.near, s.far = (Arm(g[k], z, *J, 1, .7, 0) for k in ('arm', 'arm_far'))
 
@@ -183,7 +194,7 @@ class Side:
             ax, ay = rot(x, y, E.HIP, th-E.TH0, hip); bx, by = rot(x, y, E.KNEE, sh-E.SH0, kn); cx, cy = rot(x, y, E.ANK, fa, a)
             if fa < 0: q = smooth((x-(B[0]-7))/9.); b0 = rot(*B, E.ANK, fa, a); tx, ty = rot(x, y, B, fa*toe, b0); cx = cx*(1-q)+tx*q; cy = cy*(1-q)+ty*q
             w = smooth((y-(E.KNEE[1]-20))/34.); v = smooth((y-(E.ANK[1]-5))/8.); x1 = ax*(1-w)+bx*w; y1 = ay*(1-w)+by*w; return x1*(1-v)+cx*v, y1*(1-v)+cy*v
-        return warp(img, f), th
+        return warp(img, f, lambda x, y: -np.floor(y/8)), th          # a folded knee: the thigh lies over the calf
 
     def pose(s, **kw):
         q = {**REST, **kw}; g = s.g; w = q['w']; d = q['drop']; D = snap(d); LX = snap(q['lean']); br = 4*q['breath']; out = np.zeros((H, W, 4), np.uint8); wv = q['wave']; lk = lambda y: smooth((236-y)/84.)

@@ -15,6 +15,7 @@ const SHEET_DIR := "res://assets/vfx/pixelfx/"
 ## Same layout, drawn for this game by tools/make_kiana_vfx.py (Kiana-sized sword effects).
 const SHEET_DIRS := ["res://assets/vfx/pixelfx/", "res://assets/vfx/kiana/"]
 const PARTICLE_DIR := "res://assets/vfx/particles/"
+const HERO_FULL := preload("res://scripts/player/hero_full.gd")
 const FLASH_SHADER := preload("res://assets/vfx/shaders/flash.gdshader")
 const DEFAULT_Z := 50
 
@@ -192,7 +193,8 @@ func flash(target: CanvasItem, color := Color.WHITE, time := 0.12) -> void:
 	if not is_instance_valid(target):
 		return
 	var mat := target.material as ShaderMaterial
-	if mat == null or mat.shader != FLASH_SHADER:
+	var own := mat != null and mat.shader != FLASH_SHADER and mat.get_shader_parameter(&"flash_amount") != null
+	if not own and (mat == null or mat.shader != FLASH_SHADER):   # a material with its own flash keeps its slot
 		if target.material != null and not target.has_meta(&"vfx_prev_material"):
 			target.set_meta(&"vfx_prev_material", target.material)
 		mat = ShaderMaterial.new()
@@ -200,10 +202,14 @@ func flash(target: CanvasItem, color := Color.WHITE, time := 0.12) -> void:
 		target.material = mat
 	mat.set_shader_parameter(&"flash_color", color)
 	mat.set_shader_parameter(&"flash_amount", 1.0)
+	if own and target.has_meta(&"vfx_flash"):
+		(target.get_meta(&"vfx_flash") as Tween).kill()   # the newest flash wins, or two fades would flicker
 	var tw := target.create_tween()
+	if own:
+		target.set_meta(&"vfx_flash", tw)
 	tw.tween_method(func(v: float): mat.set_shader_parameter(&"flash_amount", v), 1.0, 0.0, time)
 	tw.tween_callback(func():
-		if is_instance_valid(target) and target.material == mat:
+		if not own and is_instance_valid(target) and target.material == mat:
 			target.material = target.get_meta(&"vfx_prev_material") if target.has_meta(&"vfx_prev_material") else null
 			if target.has_meta(&"vfx_prev_material"):
 				target.remove_meta(&"vfx_prev_material"))
@@ -280,7 +286,8 @@ func afterimage(source: Node2D, color := Color(0.55, 0.85, 1.0, 0.7), fade := 0.
 	if _ghost_material == null:
 		_ghost_material = CanvasItemMaterial.new()
 		_ghost_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	ghost.material = _ghost_material
+	var fine := HERO_FULL.ghost(source, tex)
+	ghost.material = fine if fine else _ghost_material
 	ghost.z_index = source.z_index - 1
 	_default_parent().add_child(ghost)
 	ghost.global_transform = source.global_transform
