@@ -1,8 +1,6 @@
 # Strive | The Legend of Kiana studio handbook
 
-Godot **4.8** project (this `game/` folder). The repo root still holds the old Godot 3
-"Lango" base; `game/.gdignore` keeps that old project from importing our files. Open
-`game/project.godot` in Godot 4.8.
+Godot **4.8** project (this `game/` folder). Open `game/project.godot` in Godot 4.8.
 
 ## Arena presentation
 

@@ -18,8 +18,8 @@ and what they replace.
 
 ## The project
 
-The game is the Godot 4.8 project under `game/`. The repo root is the old Godot 3 "Lango" base
-it grew from: leave it untouched (`game/.gdignore` keeps the two apart).
+The game is the Godot 4.8 project under `game/`. Everything outside it is tooling, docs and agent
+instructions.
 
 ## Done means
 

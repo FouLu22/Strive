@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 ext=[]; subs=[]; nodes=[]
 def ext_res(t,p):
     for i,(tt,pp) in enumerate(ext):
@@ -51,5 +52,5 @@ for i,(t,p) in enumerate(ext): out+=f'[ext_resource type="{t}" path="{p}" id="{i
 out+="\n"
 for k,sid,pr in subs: out+=f'[sub_resource type="{k}" id="{sid}"]\n{pr}\n\n'
 out+="\n".join(nodes)
-open('/home/user/lango_godotrpg/game/scenes/levels/sandbox.tscn','w').write(out)
+open(Path(__file__).resolve().parents[1] / 'scenes/levels/sandbox.tscn', 'w').write(out)
 print(len(ext),len(subs))
