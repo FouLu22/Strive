@@ -8,10 +8,10 @@ const CELL := 128
 const BLANK := Vector2i(3, 5)   ## the stand-in's true size, which is how the shader knows it
 const BODY := preload("res://assets/vfx/shaders/hero_full.gdshader")
 const GHOST := preload("res://assets/vfx/shaders/hero_ghost.gdshader")
-const KEPT := 2   ## weapons whose pages stay loaded: the one in use and the one before it
+const KEPT := 2   ## weapons whose pages stay loaded: the one in use and the one before it.
 
 static var _layout := {}    # clip -> its places as an array, or a dictionary once its page is loaded
-static var _weapons := []   # weapons with pages loaded or on their way, latest last
+static var _weapons := []   # weapons with pages loaded, latest last
 static var _sheets := {}    # clip -> its small sheet, for the few shown last
 static var _hands := {}     # sockets.json, which lists the frames of the clips without a page
 static var _ghosts := {}    # clip -> one shared material: a new one for each ghost breaks batching
@@ -19,7 +19,6 @@ static var _ghosts := {}    # clip -> one shared material: a new one for each gh
 var sprite: AnimatedSprite2D
 var live := false
 var _playing := ""   # the clip on screen
-var _coming := ""    # the page on its way
 
 
 ## KIANA_HERO_FULL=0 draws the small sheets only, to compare or to rule this out.
@@ -38,16 +37,14 @@ static func mount(target: AnimatedSprite2D) -> void:
 	target.add_child(loader)
 	target.animation_changed.connect(loader.sync)
 	loader.sync()
-	# Her own clips side by side now, so that no first cast waits for one. Weapons load when conjured.
-	var waiting: Array = _layout.keys().filter(func(action): return _layout[action] is Array and weapon(action) == "")
-	for action: String in waiting:
-		ResourceLoader.load_threaded_request(ROOT + action + ".png")
-	for action: String in waiting:
-		_page(action)
+	# Her own clips now. Weapons load when conjured.
+	for action: String in _layout:
+		if weapon(action) == "":
+			_page(action)
 
 
-## Dresses the sprite for its clip. In play a weapon's pages arrive one by one in the background, and the small sheet
-## stands in until then. Previews wait for the page instead.
+## Dresses the sprite for its clip. In play a weapon's pages load one per frame, and the small sheet stands in until
+## then. Previews load the page at once.
 func sync() -> void:
 	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	var action := str(tex.get_meta(&"gear", "")) if tex else ""
@@ -60,30 +57,12 @@ func sync() -> void:
 func _process(_delta: float) -> void:
 	if not live or _weapons.is_empty():
 		return
-	if _coming != "":
-		if ResourceLoader.load_threaded_get_status(ROOT + _coming + ".png") == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return
-		_claim()
-		sync()
 	for action: String in [_playing] + _layout.keys():   # the clip on screen first
 		if _layout.get(action) is Array and weapon(action) == _weapons[-1]:
-			_coming = action
-			ResourceLoader.load_threaded_request(ROOT + action + ".png")
+			_page(action)
+			if action == _playing:
+				sync()
 			return
-
-
-func _exit_tree() -> void:
-	if _coming != "":
-		_claim()   # an unclaimed page would leak
-
-
-## Takes the page that was on its way. Its weapon may have been let go meanwhile.
-func _claim() -> void:
-	if weapon(_coming) in _weapons:
-		_page(_coming)
-	else:
-		_load(ROOT + _coming + ".png")
-	_coming = ""
 
 
 ## The weapon that a clip belongs to, such as "fire", or "" for her own clips.
@@ -131,8 +110,8 @@ static func sheet(action: String) -> Texture2D:
 	return _sheets[action]
 
 
-## Sets the material up for the clip that a frame belongs to. Without `wait`, a weapon's page that is still on its way
-## is not waited for.
+## Sets the material up for the clip that a frame belongs to. Without `wait`, a weapon's page that is not loaded yet
+## is left for later.
 static func dress(material: ShaderMaterial, frame: Texture2D, wait := true) -> void:
 	var action := str(frame.get_meta(&"gear", "")) if frame else ""
 	var page := _page(action) if wait or weapon(action) == "" or _layout.get(action) is Dictionary else {}
@@ -180,17 +159,19 @@ static func _page(action: String) -> Dictionary:
 	if _layout[action] is Array:
 		var rows: Array = _layout[action]
 		var count: int = rows[0].size()
+		var size := Vector2i.ZERO
 		var places := Image.create_empty(count * 2, rows.size(), false, Image.FORMAT_RGBAF)
 		for row in rows.size():
 			for i in count:
 				var at: Array = rows[row][i]
+				size = size.max(Vector2i(at[0] + at[2], at[1] + at[3]))
 				places.set_pixel(i * 2, row, Color(at[0], at[1], at[2], at[3]))
 				places.set_pixel(i * 2 + 1, row, Color(at[4], at[5], 0.0))
 		_layout[action] = {"rows": rows, "grid": Vector2(count, rows.size()), "places": ImageTexture.create_from_image(places),
-				"page": _load(ROOT + action + ".png"), "palette": load(ROOT + "palette.png")}
+				"page": _unpack(action, size), "palette": load(ROOT + "palette.png")}
 	return _layout[action]
 
 
-static func _load(path: String) -> Texture2D:
-	var waiting := ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
-	return ResourceLoader.load_threaded_get(path) if waiting else load(path)
+static func _unpack(action: String, size: Vector2i) -> Texture2D:
+	var data := FileAccess.get_file_as_bytes(ROOT + action + ".zst").decompress(size.x * size.y, FileAccess.COMPRESSION_ZSTD)
+	return ImageTexture.create_from_image(Image.create_from_data(size.x, size.y, false, Image.FORMAT_L8, data))

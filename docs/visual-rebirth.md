@@ -29,8 +29,8 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
   `hero_full.gd` at the same size. The 128 px sheets stay the reference for frames,
   hands and timing. Set `KIANA_HERO_FULL=0` to compare without them.
 - To save video memory, her frames hold a tiny stand-in and her material brings the
-  picture. A conjured weapon's pages load in the background when it is conjured, and
-  those of the last two weapons stay loaded. To read one of her 128 px sheets in code,
+  picture. A conjured weapon's pages load one per frame once it is conjured, and those of
+  the last two weapons stay loaded. To read one of her 128 px sheets in code,
   use `HERO_FULL.sheet(action)`, not the frame's texture.
 - The original player script and scene remain the simulation owner. In Arena
   mode `arena_hero.gd` reads timing from the existing libraries, constructs
@@ -57,7 +57,7 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
 
 ## Rebuild visual assets
 
-With Pillow, numpy and scipy installed, from `game/tools/vfx/elemental_mayhem/source` run
+With Pillow, numpy, scipy and zstandard installed, from `game/tools/vfx/elemental_mayhem/source` run
 
 ```sh
 python characters/mage/render.py            # every mage clip and hand socket, about ten minutes

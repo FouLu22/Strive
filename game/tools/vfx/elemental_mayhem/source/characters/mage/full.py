@@ -2,7 +2,8 @@
 
 The poses are the ones render.py reduces to the 128 px sheets, kept at their drawn size (512 px cells, four pixels to one).
 Each clip becomes one page of palette numbers (0 is clear), with every frame trimmed and packed, so a page takes a
-twentieth of the memory of a plain sheet. hero_full.gdshader puts the picture back together. Run render.py first when a
+twentieth of the memory of a plain sheet. Pages are bare zstd data (pip install zstandard): the game unpacks one in about
+a tenth of the time an imported picture takes, so it can load them during play. hero_full.gdshader puts the picture back together. Run render.py first when a
 pose changes: both must show the same frame. Clips where she holds a weapon keep the small sheets; floating weapons ('floating') leave her hands free."""
 import argparse, json, sys
 from multiprocessing import Pool
@@ -12,6 +13,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
+import zstandard
 import clips, render, small
 
 OUT = clips.GAME/"assets/rebirth/hero_full"; WIDTH = 4096     # the largest page every browser can take
@@ -61,7 +63,7 @@ def main():
     with Pool(A.jobs) as pool:
         for clip, i, frames in pool.imap_unordered(row, [(c, i, pal) for c in (A.clips or CLIPS) for i in range(8)]):
             r = got.setdefault(clip, {}); r[i] = frames
-            if len(r) == 8: page, L[clip] = pack([r[k] for k in range(8)]); Image.fromarray(page).save(out/(clip+'.png'), optimize=True); print(clip, page.shape, flush=True); got[clip] = {}
+            if len(r) == 8: page, L[clip] = pack([r[k] for k in range(8)]); (out/(clip+'.zst')).write_bytes(zstandard.compress(page.tobytes(), 19)); print(clip, page.shape, flush=True); got[clip] = {}
     path.write_text(json.dumps(dict(sorted(L.items())), separators=(',', ':'))+'\n')
 
 
