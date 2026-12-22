@@ -129,8 +129,9 @@ func _physics_process(delta: float) -> void:
 		State.HOOK: _state_hook(delta)
 		State.CAST: _state_cast(delta)
 		_: velocity = Vector2.ZERO
-	# i-frame flicker
-	sprite.visible = not (hurtbox.is_invulnerable() and state != State.DASH and fmod(_anim_time, 0.1) < 0.05)
+	# i-frame flicker, but not for the last of a dodge that became a thrust
+	var gliding: bool = state == State.DASH or (arsenal and arsenal._clip == "dash_strike")
+	sprite.visible = not (hurtbox.is_invulnerable() and not gliding and fmod(_anim_time, 0.1) < 0.05)
 
 
 func _input_dir() -> Vector2:

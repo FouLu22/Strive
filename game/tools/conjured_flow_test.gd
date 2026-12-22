@@ -271,3 +271,14 @@ func _others() -> void:
 		_check(leap > 0.0 and leap < 26.0, "%s: the weapon moves without jumping (%.1f)" % [id, leap])
 		if id == "L":
 			_check(rack.blade._bodies.size() == 2, "two daggers")
+		if id == "I":   # another weapon called up during the circle does not cut it short
+			await _reset()
+			var ring: Array[Node2D] = []
+			for turn: float in [-0.9, 0.0, 0.9]:
+				ring.append(_foe(Vector2.RIGHT.rotated(turn) * 36))
+			await _frames(2)
+			rack.attack(false, 2)
+			await _frames(4)
+			rack.conjure("E")
+			await _frames(30)
+			_check(rack.weapon == "E" and ring.all(func(f: Node2D) -> bool: return f.hp < 100), "a switch does not cost the circle a hit")

@@ -40,8 +40,9 @@ Nobody holds these weapons. Each takes shape when she attacks, fights by itself 
 | Hammer | 11 / 12 / 17 | 24 / 25 / 39 | 8 | 20 |
 | Bow (arrow leaves) | 7 / 7 / 9 | 16 / 16 / 27 | 5 | 14 |
 
-Frames are at 60 per second. Damage and reach are in the table at the top. Hits land sooner than they did with held weapons, with the same time between them, so damage per second is unchanged. The greatsword's finisher and charged release push enemies harder than before (150 instead of 60).
+Frames are at 60 per second. Damage and reach are in the table at the top. Hits land sooner than they did with held weapons, with the same time between them, so damage per second of a combo is unchanged. A thrust deals the damage of strike 1, except the hammer's, which deals 2. Its combo is so slow that dodging and thrusting in turn would otherwise beat it. The greatsword's finisher and charged release push enemies harder than before (150 instead of 60).
 
+- **Switch weapon** once the blow has landed. The old weapon still finishes its swing.
 - **Dodge** at any time. Before the strike the weapon dissolves. After it the weapon finishes alone.
 - **Attack during a dodge** for a thrust that counts as strike 1. The combo survives every dodge.
 - **One early press** is remembered for the whole swing.

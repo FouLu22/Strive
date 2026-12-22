@@ -24,13 +24,14 @@ const BLADE := preload("res://scripts/player/conjured_blade.gd")
 ## 45% contact, but the time from one attack to the next is the same, so damage per second is unchanged.
 const FLOW := {
 	"F":{"strike1":[6,19,8.0],"strike2":[8,20,8.0],"strike3":[14,30,13.0],"dash_strike":[5,17,6.0],"release":[17,34,5.0]},
-	"I":{"strike1":[5,15,7.0],"strike2":[6,16,8.0],"strike3":[10,25,6.0],"dash_strike":[5,14,8.0],"release":[13,27,16.0]},
-	"L":{"strike1":[3,11,10.0],"strike2":[3,11,10.0],"strike3":[4,12,9.0],"strike4":[8,19,18.0],"dash_strike":[3,10,10.0],"release":[6,22,0.0]},
-	"E":{"strike1":[11,24,8.0],"strike2":[12,25,8.0],"strike3":[17,35,12.0],"dash_strike":[8,22,8.0],"release":[20,40,3.0]},
-	"W":{"strike1":[7,16,0.0],"strike2":[7,16,0.0],"strike3":[9,24,0.0],"dash_strike":[5,15,0.0],"release":[14,31,0.0]},
+	"I":{"strike1":[5,15,7.0],"strike2":[6,16,8.0],"strike3":[10,28,6.0],"dash_strike":[5,14,8.0],"release":[13,27,16.0]},
+	"L":{"strike1":[3,11,10.0],"strike2":[3,11,10.0],"strike3":[4,12,9.0],"strike4":[8,22,18.0],"dash_strike":[3,10,10.0],"release":[6,22,0.0]},
+	"E":{"strike1":[11,24,8.0],"strike2":[12,25,8.0],"strike3":[17,39,12.0],"dash_strike":[8,22,8.0],"release":[20,40,3.0]},
+	"W":{"strike1":[7,16,0.0],"strike2":[7,16,0.0],"strike3":[9,27,0.0],"dash_strike":[5,15,0.0],"release":[14,31,0.0]},
 }
-## A press during a dodge: the first strike's damage, thrown straight ahead.
-const DASH_STRIKE := {"F":[24,3,56,0.80,0],"I":[19,2,64,0.93,0],"L":[14,1,44,0.60,0],"E":[31,3,52,0.60,0],"W":[20,2,230,1.0,0]}
+## A press during a dodge: the first strike's damage, thrown straight ahead. The hammer's is one less, because
+## otherwise dodging and thrusting in turn would beat its own slow combo.
+const DASH_STRIKE := {"F":[24,3,56,0.80,0],"I":[19,2,64,0.93,0],"L":[14,1,44,0.60,0],"E":[31,2,52,0.60,0],"W":[20,2,230,1.0,0]}
 const GLIDE := {"F":14.0,"I":8.0,"L":18.0,"E":12.0,"W":0.0}     ## extra step toward an enemy just out of reach
 const SPACING := {"F":20.0,"I":32.0,"L":15.0,"E":20.0,"W":0.0}  ## and never closer than this
 ## Which way a blade sweeps past her enemies, so it cuts each as it passes. Anything else strikes all at once.
@@ -231,8 +232,8 @@ func conjure(key: String) -> bool:
 		_pending_release = true
 		return true
 	_finish()
-	if weapon != "":
-		blade.dissolve()
+	if key == "":
+		blade.let_go()
 	hero.state = hero.State.MOVE
 	hero.elements.stop_spray()
 	hero._pose_left = 0.0
