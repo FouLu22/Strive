@@ -34,7 +34,9 @@ static func show(foe: Node2D, amount: int) -> void:
 	l.add_theme_font_size_override(&"font_size", 12)
 	l.add_theme_color_override(&"font_color", color)
 	l.add_theme_color_override(&"font_outline_color", OUTLINE)
-	l.add_theme_constant_override(&"outline_size", 3)
+	# At the window's own resolution an outline is no longer rounded up to whole 960 × 540 pixels.
+	var fine := foe.get_window().content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	l.add_theme_constant_override(&"outline_size", 4 if fine else 3)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(40, 14)
 	l.z_index = 80
