@@ -46,9 +46,10 @@ class Limb:
         for v in (mid,rad): v[ys]=np.convolve(np.pad(v[ys],5,mode='edge'),np.ones(11)/11,'valid')
         s.mid=mid; u=np.clip((xx-mid[yy])/rad[yy],-1,1); w=(1-u*u)*np.minimum(rad[yy],22)*ramp; r=lambda a:np.repeat(a,K)
         s.x=r(xx.astype(float)); s.row=r(yy); s.y=s.row+np.tile(sub,len(yy)); s.w=r(w); s.z=r((xx-mid[yy])*fx+w*fz); s.c=np.repeat(img[yy,xx],K,0)
-    def draw(s,pose,shift,dy=0.,lo=None):
+    def draw(s,pose,shift,dy=0.,sole=None):
+        # below screen row `sole` the drawn foot is left out: a tipped boot takes its place, and a knee on the ground stays
         y=(s.y-386-SP*(s.w-29))/CP+386; gx,gy,g0=pose(s.z,y); d=gx-g0; sx=s.x+np.round(shift(s.row))+d*s.fx; dep=s.w+d*s.fz; sy=CP*(gy-386)+386+SP*(dep-29)+dy; nr=CP*dep-SP*gy
-        ix=np.floor(sx+.5).astype(int); iy=np.floor(sy+.5).astype(int); ok=(ix>=0)&(ix<W)&(iy>=0)&(iy<H); o=np.lexsort((-np.maximum(np.abs(sy-iy),np.abs(sx-ix))[ok],np.round(nr[ok]/2.5))); out=np.zeros((H,W,4),np.uint8); out[iy[ok][o],ix[ok][o]]=s.c[ok][o]; return close(out)
+        ix=np.floor(sx+.5).astype(int); iy=np.floor(sy+.5).astype(int); ok=((s.row<352)|(iy<=(H if sole is None else sole)))&(ix>=0)&(ix<W)&(iy>=0)&(iy<H); o=np.lexsort((-np.maximum(np.abs(sy-iy),np.abs(sx-ix))[ok],np.round(nr[ok]/2.5))); out=np.zeros((H,W,4),np.uint8); out[iy[ok][o],ix[ok][o]]=s.c[ok][o]; return close(out)
 def legpose(p,drop,tip,dn,reach):
     hip=E.HIP+[0,drop]; z,h,fa,tb=(float(f(p)) for f in (FZ,FH,FP,TOE)); fa*=tip if fa>0 else dn; z*=reach; h=max(h,0) if reach<1 else h
     a=np.array(rot(*E.ANK,E.HEEL if fa>0 else E.BALL,fa))+[z,-h]; th,sh,kn=ik(hip,a,E.L1,E.L2)
@@ -62,8 +63,8 @@ def armpose(p,amp):
         x=E.SHO[0]+z; ax,ay=rot(x,y,E.SHO,sh); bx,by=rot(x,y,E.ELB,sh+el,e); w=smooth((y-(E.ELB[1]-10))/20.); return ax*(1-w)+bx*w-E.SHO[0], ay*(1-w)+by*w, z
     return f,s
 class View:
-    def __init__(s,name):
-        s.name=name; v=s.v=V[name]; fx,fz=s.f=v['f']; S=load(SRC+name+'.png'); S[(name=='south')&(X>222)&(X<246)&(Y>40)&(Y<70)&(S[...,:3].min(2)>62)]=0; S,scarf,front=turned(S) if name=='south-west' else (S,None,None); s.S=S; A=S[...,3]>0; R,G,B=(S[...,i].astype(int) for i in range(3)); yb,cx=v['yb'],v['cx']; s.lx=fz if fz else 0.
+    def __init__(s,name,shut=False):
+        s.name=name; v=s.v=V[name]; fx,fz=s.f=v['f']; S=load(SRC+name+'.png'); S=asleep(S,name) if shut else S; S[(name=='south')&(X>222)&(X<246)&(Y>40)&(Y<70)&(S[...,:3].min(2)>62)]=0; S,scarf,front=turned(S) if name=='south-west' else (S,None,None); s.S=S; A=S[...,3]>0; R,G,B=(S[...,i].astype(int) for i in range(3)); yb,cx=v['yb'],v['cx']; s.lx=fz if fz else 0.
         # arms
         s.arms=[]; am=np.zeros((H,W),bool)
         for k,P in enumerate(v['arms']):

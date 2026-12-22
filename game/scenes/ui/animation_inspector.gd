@@ -4,6 +4,7 @@ extends HBoxContainer
 ## clock while the game is paused. It reads the same SpriteFrames the fight uses and never
 ## touches the live characters. Fully authored directions show their name, borrowed ones a "~".
 
+const HERO_FULL := preload("res://scripts/player/hero_full.gd")
 const DIR_NAMES := ["East", "South-east", "South", "South-west", "West", "North-west", "North", "North-east"]
 const ALL := 8                  ## `aim` value for the eight-direction view
 const SPEEDS := [0.1, 0.25, 0.5, 1.0, 0.75]
@@ -114,6 +115,8 @@ func _load_subject() -> void:
 		if hero:
 			_frames = hero.sprite.sprite_frames
 			_offset = Vector2(0, -22)
+			if GameMode.is_arena() and HERO_FULL.enabled():
+				_stage.material = HERO_FULL.surface()
 	else:
 		var foe: Node = load(CombatTrials.PRACTICE[subject - 1][1]).instantiate()
 		var art := foe.get_node(^"Sprite") as AnimatedSprite2D
@@ -257,6 +260,9 @@ func _draw_stage() -> void:
 	_stage.draw_rect(Rect2(Vector2.ZERO, _stage.size), UIStyle.INK)
 	if _frames == null or actions.is_empty():
 		return
+	if subject == 0 and _stage.material:
+		var clip := clip_for(current(), aim % ALL)
+		HERO_FULL.dress(_stage.material, _frames.get_frame_texture(clip, 0) if clip != &"" else null)
 	if aim == ALL:
 		for i in 8:
 			var cell := Vector2(27 + 53 * (i % 4), 84 + 96 * (i / 4))
@@ -286,7 +292,9 @@ func _draw_clip(direction: int, feet: Vector2, scale_by: int) -> void:
 	if layer == 2 and subject == 0:
 		var base := clip_for("idle",direction)
 		if base != &"":
-			_stage.draw_texture_rect(_frames.get_frame_texture(base,0),pos,false,Color(1,0.72,0.5,0.6))
+			var still := _frames.get_frame_texture(base,0) as AtlasTexture
+			# From the small sheet itself, since the material holds one clip at a time.
+			_stage.draw_texture_rect_region(HERO_FULL.sheet("idle") if _stage.material else still.atlas,pos,still.region,Color(1,0.72,0.5,0.6))
 	if subject == 0 and layer != 3 and GEAR.behind(art):
 		GEAR.paint(_stage, art, weapon(clip, i))
 	if layer != 4 or subject != 0:

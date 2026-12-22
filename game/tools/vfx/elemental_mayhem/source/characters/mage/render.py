@@ -14,19 +14,20 @@ import clips, poser, small
 OUT = clips.GAME/"assets/rebirth/hero"; PALETTE = Path(__file__).parent/"palette.png"; RIGS = {}; LINE = (22, 16, 32, 255)
 
 
-def rig(i):
-    if i not in RIGS: n = poser.NAMES[i]; RIGS[i] = poser.Side(n) if i in (0, 4) else poser.Front(n)
-    return RIGS[i]
+def rig(i, shut=False):
+    if (i, shut) not in RIGS: n = poser.NAMES[i]; RIGS[i, shut] = (poser.Side if i in (0, 4) else poser.Front)(n, shut)
+    return RIGS[i, shut]
 
 
-def draw(clip, i, f):
-    """One frame: the full-size picture, then the item hand and the off hand in cell pixels."""
+def draw(clip, i, f, full=False):
+    """One frame: the full-size picture, then the item hand and the off hand in cell pixels. A blink is drawn at full
+    size when `full`; the small sheets shut her eyes after the reduction (eyes_shut), where a lid is one pixel."""
     kind, n = clips.CLIPS[clip]; view, main = i, clips.right(i)
     if kind == 'body': pose = clips.body(i, f, n, clip)
     elif kind == 'held': pose, view, main = clips.weapon(i, f, n, clip)
     elif kind == 'gesture': pose, view, main = clips.gesture(i, f, n, clip)
     elif kind == 'floating': pose, view, main = clips.floating(i, f, n, *clip.split('_', 2)[1:])
-    blink = pose.pop('blink', False); R = rig(view)
+    blink = pose.pop('blink', False); R = rig(view, full and blink)
     img, hands = R.pose(**pose); s = [[int(round((h[0]-192)/4+64)), int(round((h[1]-388)/4+108))] for h in hands]; return img, s[main], s[1-main], blink
 
 

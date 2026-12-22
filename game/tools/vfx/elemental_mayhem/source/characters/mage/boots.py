@@ -39,8 +39,8 @@ def boot3(fx,fz,pitch,toe,side):
     nr=lambda m:np.roll(m,1,0)|np.roll(m,-1,0)|np.roll(m,1,1)|np.roll(m,-1,1); inn=on&nr(~on); out=~on&nr(on); C[inn|out]=(6,5,12,255); return C
 def place(x,y,fx,fz,pitch,toe,side):
     """Full-size layer with the ankle (sheet row 362) at x, y."""
-    C=boot3(round(float(fx),3),round(float(fz),3),float(np.round(pitch/2.)*2),round(float(toe),1),side); o=np.zeros((420,404,4),np.uint8); a,b=int(round(y))-40+10,int(round(x))-60+10
-    o[a:a+90,b:b+120][:o.shape[0]-a]=C[:max(o.shape[0]-a,0)]; return o[10:410,10:394]
+    C=boot3(round(float(fx),3),round(float(fz),3),float(np.round(pitch/2.)*2),round(float(toe),1),side); o=np.zeros((436,404,4),np.uint8); a,b=int(round(y))-40+10,int(round(x))-60+10
+    o[a:a+90,b:b+120][:o.shape[0]-a]=C[:max(o.shape[0]-a,0)]; return o[10:426,10:394]          # rig.H rows
 if __name__=='__main__':
     from PIL import Image
     D='/mnt/project-files/mage-from-sheet/'; views=[('south',0,1),('south-east',.707,.707),('north-east',.707,-.707),('north',0,-1),('north-west',-.707,-.707),('south-west',-.707,.707)]

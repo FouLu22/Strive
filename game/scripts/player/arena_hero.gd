@@ -3,6 +3,7 @@ extends RefCounted
 ## start at east and advance clockwise. Physics stays in 480 × 270 world units.
 const ROOT := "res://assets/rebirth/hero/"
 const CELL := 128
+const HERO_FULL := preload("res://scripts/player/hero_full.gd")
 const EXTRA := {"charge_walk": 10, "death": 20, "respawn": 30, "shield_hit": 24, "parry": 24, "shield_lower": 24, "stop": 24}
 ## Walk, run and sprint rates are for the previews; in play the frames follow the ground covered (conjured_arsenal.gd).
 const BODY_RATES := {"idle": 6, "walk": 30, "run": 40, "sprint": 40, "dash": 48,
@@ -32,7 +33,7 @@ static func install(sprite: AnimatedSprite2D, timing: SpriteFrames, directions: 
 		var file := ROOT + action + ".png"
 		if action == "imbue_bow" or not ResourceLoader.exists(file):
 			continue
-		var page := load(file) as Texture2D
+		var page: Texture2D = HERO_FULL.atlas(action)
 		var count := page.get_width() / CELL
 		var base: StringName = actions[action]
 		for row in 8:
@@ -71,3 +72,4 @@ static func install(sprite: AnimatedSprite2D, timing: SpriteFrames, directions: 
 	sprite.scale = Vector2.ONE * 0.5
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	preload("res://scripts/player/arena_gear.gd").mount(sprite)
+	HERO_FULL.mount(sprite)

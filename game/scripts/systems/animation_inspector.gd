@@ -116,6 +116,7 @@ func _copy(preview: Control, hero: Kiana, x: int) -> AnimatedSprite2D:
 	preview.add_child(copy)
 	if GameMode.is_arena():
 		preload("res://scripts/player/arena_gear.gd").mount(copy)
+		preload("res://scripts/player/hero_full.gd").mount(copy)
 	return copy
 
 

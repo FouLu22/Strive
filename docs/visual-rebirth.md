@@ -24,6 +24,14 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
 - Player cells are 128×128, roughly 92 pixels tall, with feet at (64, 108).
   Columns are exposures. Rows run E, SE, S, SW, W, NW, N, NE. Use binary
   alpha, nearest sampling and up to 128 colours per page.
+- The same frames at full detail (512×512 cells, 368 pixels tall) are in
+  `game/assets/rebirth/hero_full/`, stored as palette numbers and drawn by
+  `hero_full.gd` at the same size. The 128 px sheets stay the reference for frames,
+  hands and timing. Set `KIANA_HERO_FULL=0` to compare without them.
+- To save video memory, her frames hold a tiny stand-in and her material brings the
+  picture. A conjured weapon's pages load one per frame once it is conjured, and those of
+  the last two weapons stay loaded. To read one of her 128 px sheets in code,
+  use `HERO_FULL.sheet(action)`, not the frame's texture.
 - The original player script and scene remain the simulation owner. In Arena
   mode `arena_hero.gd` reads timing from the existing libraries, constructs
   the new private atlas clips and equips `arena_gear.gd`. Bow infusion reuses
@@ -49,11 +57,12 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
 
 ## Rebuild visual assets
 
-With Pillow, numpy and scipy installed, from `game/tools/vfx/elemental_mayhem/source` run
+With Pillow, numpy, scipy and zstandard installed, from `game/tools/vfx/elemental_mayhem/source` run
 
 ```sh
 python characters/mage/render.py            # every mage clip and hand socket, about ten minutes
 python characters/mage/render.py walk run   # only some clips
+python characters/mage/full.py              # the same clips at full detail, after render.py (clip names work too)
 python courtyard.py courtyard_master.png ../../../../assets/rebirth/courtyard
 ```
 

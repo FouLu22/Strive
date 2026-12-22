@@ -25,6 +25,8 @@ func _ready() -> void:
 		var window := get_window()
 		window.content_scale_size = ArenaMode.DISPLAY_SIZE
 		window.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		if preload("res://scripts/player/hero_full.gd").enabled():
+			window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS   # draw at the window's own resolution
 		camera.zoom = ArenaMode.ART_SCALE
 		$UI.scale = ArenaMode.ART_SCALE
 		ArenaMode.begin_session()
