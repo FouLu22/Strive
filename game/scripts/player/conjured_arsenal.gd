@@ -19,22 +19,28 @@ const SPECIAL := {
 }
 const CHARGE := {"F":0.55,"I":0.45,"L":0.32,"E":0.62,"W":0.46}
 const BLADE := preload("res://scripts/player/conjured_blade.gd")
-## Weapons that fight on their own (converted so far: the greatsword). In frames: when the blow lands, when the next
+## All five weapons fight on their own. In frames: when the blow lands, when the next
 ## attack or a step away may follow, and how far she glides (world units). Hits arrive sooner than the held weapons'
 ## 45% contact, but the time from one attack to the next is the same, so damage per second is unchanged.
 const FLOW := {
 	"F":{"strike1":[6,19,8.0],"strike2":[8,20,8.0],"strike3":[14,30,13.0],"dash_strike":[5,17,6.0],"release":[17,34,5.0]},
+	"I":{"strike1":[5,15,7.0],"strike2":[6,16,8.0],"strike3":[10,25,6.0],"dash_strike":[5,14,8.0],"release":[13,27,16.0]},
+	"L":{"strike1":[3,11,10.0],"strike2":[3,11,10.0],"strike3":[4,12,9.0],"strike4":[8,19,18.0],"dash_strike":[3,10,10.0],"release":[6,22,0.0]},
+	"E":{"strike1":[11,24,8.0],"strike2":[12,25,8.0],"strike3":[17,35,12.0],"dash_strike":[8,22,8.0],"release":[20,40,3.0]},
+	"W":{"strike1":[7,16,0.0],"strike2":[7,16,0.0],"strike3":[9,24,0.0],"dash_strike":[5,15,0.0],"release":[14,31,0.0]},
 }
-const DASH_STRIKE := {"F":[24,3,56,0.80,0]}   ## the first strike's damage, thrown straight ahead
-const GLIDE := 14.0          ## extra step toward an enemy just out of reach
-const SPACING := 20.0        ## and never closer than this
+## A press during a dodge: the first strike's damage, thrown straight ahead.
+const DASH_STRIKE := {"F":[24,3,56,0.80,0],"I":[19,2,64,0.93,0],"L":[14,1,44,0.60,0],"E":[31,3,52,0.60,0],"W":[20,2,230,1.0,0]}
+const GLIDE := {"F":14.0,"I":8.0,"L":18.0,"E":12.0,"W":0.0}     ## extra step toward an enemy just out of reach
+const SPACING := {"F":20.0,"I":32.0,"L":15.0,"E":20.0,"W":0.0}  ## and never closer than this
+## Which way a blade sweeps past her enemies, so it cuts each as it passes. Anything else strikes all at once.
+const SWEEPS := {"Fstrike1":1.0,"Fstrike2":-1.0,"Istrike3":1.0,"Lstrike1":-1.0,"Lstrike2":1.0,"Estrike1":-1.0}
+const WEIGHT := {"F":1.0,"I":0.8,"L":0.5,"E":1.3,"W":0.8}       ## of each hit-stop
+const PITCH := {"F":1.0,"I":1.13,"L":1.44,"E":0.8,"W":1.0}
 const ASSIST := [0.75, 0.75, 1.05]   ## how far (radians) each strike may turn toward an enemy
 const OPEN := 0.4            ## seconds the combo stays open
 const STOP := [0.035, 0.045, 0.080]   ## hit-stop per strike, at a tenth of normal speed
 const SUMMON := 0.18
-const CONTACT := 0.45
-const CANCEL := 0.62
-const CHAIN := 0.73
 var weapon := ""
 var previous := ""
 var phase := "idle"
@@ -50,7 +56,6 @@ var last_switch_seconds := 0.0
 var _switch_wait := 0.0
 var _timing := 0.0
 var _perfect_lock := 0.0
-var _connected := false
 var _combo_left := 0.0
 var _last_heading := Vector2.ZERO
 var _travel := 0.0
@@ -80,24 +85,18 @@ func _ready() -> void:
 	hero.add_child.call_deferred(blade)
 
 
-func floating() -> bool:
-	return BLADE.floats(weapon)
-
-
 func _elapsed() -> float:
 	return progress * duration * 60.0
 
 
 ## May she leave this swing for a spell or another weapon yet?
 func _loose_now() -> bool:
-	return _elapsed() >= FLOW[weapon][_clip][0] + 2 if floating() and _clip != "" else progress >= CANCEL
+	return _elapsed() >= FLOW[weapon][_clip][0] + 2 if _clip != "" else true
 
 
 ## The tick on which the current attack lands.
 func contact_tick() -> int:
-	if floating() and _clip != "":
-		return FLOW[weapon][_clip][0]
-	return roundi((0.23 if phase == "special" and weapon == "L" else CONTACT) * duration * 60.0)
+	return FLOW[weapon][_clip][0] if _clip != "" else 0
 
 
 ## The drawn frame of a weapon clip on which it lands, or -1. `name` is like "arsenal_fire_strike1".
@@ -111,10 +110,12 @@ static func contact_frame(name: String, count: int) -> int:
 
 
 ## Her leading palm in world space. Sockets are stored in cell pixels; arena_gear.gd converts them.
-func hand_at() -> Vector2:
+func hand_at(other := false) -> Vector2:
 	const GEAR := preload("res://scripts/player/arena_gear.gd")
 	var tex: Texture2D = hero.sprite.sprite_frames.get_frame_texture(hero.sprite.animation, hero.sprite.frame)
 	var action: String = tex.get_meta(&"gear", "") if tex else ""
+	if other:
+		action += "_off"
 	if GEAR.sockets.has(action):
 		return hero.global_position + GEAR.grip(action, tex.get_meta(&"row"), tex.get_meta(&"column"))
 	return hero.global_position + Vector2(0, -20)
@@ -135,7 +136,7 @@ func _notification(what: int) -> void:
 
 
 func tick(delta: float) -> void:
-	if hero.state != hero.State.DASH or not floating():   # a dodge never costs her the combo
+	if hero.state != hero.State.DASH:   # a dodge never costs her the combo
 		_combo_left = maxf(0, _combo_left - delta)
 	_stop_wait = maxf(0, _stop_wait - delta)
 	if hero.state != hero.State.DASH:
@@ -169,7 +170,7 @@ func tick(delta: float) -> void:
 
 
 func braced() -> bool:
-	return weapon == "E" and phase in ["attack", "special"] and progress >= 0.30 and progress <= 0.61
+	return weapon == "E" and phase in ["attack", "special"] and progress >= 0.15 and progress <= 0.46
 
 
 func locomotion(delta: float, dir: Vector2) -> void:
@@ -186,7 +187,7 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		_travel += delta
 		_motion += hero.get_position_delta().length()
 		clip = &"run" if hero.running else &"walk"
-		if hero.running and _travel > 0.28 and (weapon == "" or floating()) and hero._has_action(&"sprint"):
+		if hero.running and _travel > 0.28 and hero._has_action(&"sprint"):
 			clip = &"sprint"
 	elif _travel > 0:
 		_transition = "stop"
@@ -197,7 +198,7 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		hero._play(pose(&"summon"))
 		_frame(progress)
 		return
-	if (weapon == "" or floating()) and _transition_left > 0 and hero._has_action(_transition) and (moving or clip == &"idle"):
+	if _transition_left > 0 and hero._has_action(_transition) and (moving or clip == &"idle"):
 		clip = _transition
 	hero.sprite.speed_scale = 1.0
 	hero._play(clip)
@@ -229,10 +230,9 @@ func conjure(key: String) -> bool:
 		_pending = key
 		_pending_release = true
 		return true
-	var gone := blade if floating() else null
 	_finish()
-	if gone:
-		gone.dissolve()
+	if weapon != "":
+		blade.dissolve()
 	hero.state = hero.State.MOVE
 	hero.elements.stop_spray()
 	hero._pose_left = 0.0
@@ -252,12 +252,9 @@ func conjure(key: String) -> bool:
 		hero._toast("Perfect switch")
 	_timing = 0
 	aim = hero.facing
-	if previous != "" and not BLADE.floats(previous):
-		PART.play(hero.get_parent(), global_position, previous, "sword", PART.resolve(previous, "sword", aim, "expire"))
 	if weapon != "":
 		hero._play(pose(&"summon"), true)
-		if floating():
-			blade.begin(weapon, "summon", aim)
+		blade.begin(weapon, "summon", aim)
 		Audio.sfx(FX.CAST[ElementSpells.dominant(weapon)], 1.18, -6.0)
 	else:
 		hero._play(&"idle", true)
@@ -284,7 +281,7 @@ func _finish() -> void:
 
 ## A press during the dodge becomes a thrust the moment her protection ends.
 func dash_link(frame: float) -> bool:
-	if not floating() or Input.is_action_pressed(&"element_hold"):
+	if weapon == "" or Input.is_action_pressed(&"element_hold"):
 		return false
 	_dash_queued = _dash_queued or hero._buffered(&"attack")
 	if not _dash_queued or frame < hero.DODGE.start + hero.DODGE.iframes:
@@ -315,7 +312,6 @@ func attack(special := false, forced_stage := -1, from_dash := false) -> void:
 		last_switch_seconds = _switch_wait
 		_switch_wait = 0.0
 	progress = 0
-	_connected = false
 	_held = GameState.action_pressed(&"attack") and not special
 	_bonus = 1 if perfect_left > 0 else 0
 	perfect_left = 0
@@ -326,8 +322,7 @@ func attack(special := false, forced_stage := -1, from_dash := false) -> void:
 			heading = stick
 		aim = hero._snap8(heading)
 	hero.facing = aim
-	if floating():
-		_direct("release" if special else "dash_strike" if from_dash else "strike%d" % (stage + 1), special)
+	_direct("release" if special else "dash_strike" if from_dash else "strike%d" % (stage + 1), special)
 	hero.running = false
 	hero.state = hero.State.ATTACK
 	hero.combo = stage + 1
@@ -335,7 +330,7 @@ func attack(special := false, forced_stage := -1, from_dash := false) -> void:
 	hero._t = 0.0
 	hero.velocity = Vector2.ZERO
 	phase = "special" if special else "attack"
-	hero._play(pose(StringName(_clip) if floating() else &"release" if special else StringName("strike%d" % (stage + 1))), true)
+	hero._play(pose(StringName(_clip)), true)
 	_frame(0.0)
 	if weapon == "W":
 		Audio.sfx(&"bow_draw", 1.25)
@@ -349,13 +344,13 @@ func _direct(clip: String, special: bool) -> void:
 	_step = FLOW[weapon][clip][2] * (1.0 if pressing else 0.5)
 	var target: Node2D = null
 	if not hero.elements.has_meta(&"lab_aim") and hero.elements.explicit_aim().is_zero_approx():
-		target = _seek(ASSIST[2] if clip == "dash_strike" else 0.4 if special else ASSIST[stage])
+		target = _seek(ASSIST[2] if clip == "dash_strike" else 0.4 if special or weapon == "W" else ASSIST[mini(stage, 2)])
 	if target:
 		var gap := target.global_position - global_position
 		aim = gap.normalized()
 		hero.facing = hero._snap8(aim)
-		_step = clampf(gap.length() - SPACING, 0.0, _step + (GLIDE if pressing else 0.0))
-	var heavy: bool = special or clip == "strike3"
+		_step = clampf(gap.length() - SPACING[weapon], 0.0, _step + (GLIDE[weapon] if pressing else 0.0))
+	var heavy: bool = special or (clip != "dash_strike" and stage == MOVES[weapon].size() - 1)
 	blade.begin(weapon, clip, aim, {
 		"clip":clip, "special":special, "heavy":heavy, "power":int(_move[1]) + _bonus, "reach":float(_move[2]),
 		"cone":float(_move[3]), "seen":{}, "sent":false, "landed":false,
@@ -369,7 +364,7 @@ func _seek(arc: float) -> Node2D:
 	for foe in ElementCaster.foes(get_tree()):
 		var gap := foe.global_position - global_position
 		var off := absf(aim.angle_to(gap)) if gap.length() > 1 else 0.0
-		if gap.length() > float(_move[2]) + GLIDE + 6.0 or off > arc:
+		if gap.length() > float(_move[2]) + GLIDE[weapon] + 6.0 or off > arc:
 			continue
 		var cost := gap.length() + off * 24.0
 		if cost < least and FIELD.clear_path(hero, global_position, foe.global_position):
@@ -381,7 +376,7 @@ func _seek(arc: float) -> Node2D:
 ## Called by the weapon as it moves. It cuts each enemy as it passes them, and everything still in reach at the end.
 func sweep(weapon_node: Node2D, last: bool) -> void:
 	var s: Dictionary = weapon_node.swing
-	var live: Array = BLADE.LIVE[s.clip]
+	var live: Array = BLADE.LIVE[weapon_node.key][s.clip]
 	var at: float = weapon_node.frame
 	if at < live[0]:
 		return
@@ -392,7 +387,12 @@ func sweep(weapon_node: Node2D, last: bool) -> void:
 		s.sent = true
 		strikes += 1
 		hero.attacked.emit(&"conjured")
-		Audio.sfx(&"sword_swing_heavy" if s.heavy else &"sword_swing", {"strike1":1.0,"strike2":1.1,"strike3":0.88}.get(s.clip, 1.2))
+		if element == "W":
+			s.done = true
+			_loose(s, from, toward, weapon_node.muzzle())
+			return
+		Audio.sfx(&"sword_swing_heavy" if s.heavy or element == "E" else &"sword_swing",
+			PITCH[element] * {"strike1":1.0,"strike2":1.1,"strike3":0.88,"strike4":0.88}.get(s.clip, 1.2))
 		if s.special:
 			preload("res://scripts/player/conjured_wave.gd").launch(hero, from, toward, element, s.power)
 			weapon_node.swing = s
@@ -402,10 +402,10 @@ func sweep(weapon_node: Node2D, last: bool) -> void:
 	if s.special or s.get("done", false):
 		return
 	var over: bool = last or at >= live[1]
-	var side: float = {"strike1":1.0,"strike2":-1.0}.get(s.clip, 0.0)
+	var side: float = SWEEPS.get(element + s.clip, 0.0)
 	var hit := ElementHit.new(element, true)
 	hit.heavy = s.heavy
-	if s.heavy:
+	if s.heavy and element == "F":
 		hit.knockback = 150.0
 	for foe in ElementCaster.foes(get_tree()):
 		var id := foe.get_instance_id()
@@ -414,7 +414,7 @@ func sweep(weapon_node: Node2D, last: bool) -> void:
 			continue
 		if gap.length() > 12 and gap.normalized().dot(toward) < s.cone:
 			continue
-		if not over and side != 0.0 and side * (weapon_node.turn() - toward.angle_to(gap)) < 0.0:
+		if not over and side != 0.0 and side * (wrapf(weapon_node.turn(), -PI, PI) - toward.angle_to(gap)) < 0.0:
 			continue
 		if not FIELD.clear_path(hero, from, foe.global_position):
 			continue
@@ -422,12 +422,13 @@ func sweep(weapon_node: Node2D, last: bool) -> void:
 		_cut(hit, foe, s)
 	if over:
 		s.done = true
-		if s.landed and s.clip == "strike3":
+		if s.landed and s.heavy:
 			VFX.shake(1.35, 0.11)
 			var point: Vector2 = from + toward * float(s.reach) * 0.65
 			if FIELD.clear_path(hero, from, point):
 				PART.play(hero.get_parent(), point, element, "sword", PART.resolve(element, "sword", toward, "finisher"))
-				FIELD.place(hero, point, "fire", 18.0)
+				if element == "F":
+					FIELD.place(hero, point, "fire", 18.0)
 
 
 func _cut(hit: ElementHit, foe: Enemy, s: Dictionary) -> void:
@@ -444,7 +445,7 @@ func _cut(hit: ElementHit, foe: Enemy, s: Dictionary) -> void:
 	var fell := foe.hp <= 0
 	if _stop_wait <= 0.0 or fell:
 		_stop_wait = 0.2
-		VFX.hitstop(STOP[2 if s.heavy else mini(stage, 1)] + (0.03 if fell else 0.0), 0.1)
+		VFX.hitstop(STOP[2 if s.heavy else mini(stage, 1)] * WEIGHT[hit.key] + (0.03 if fell else 0.0), 0.1)
 	if not fell:
 		VFX.jolt(foe.sprite, 1.5 if s.heavy else 1.0)
 
@@ -465,6 +466,8 @@ func _flow(delta: float) -> void:
 	progress = minf(1, hero._t / duration)
 	_frame(progress)
 	_glide(delta)
+	if weapon == "L" and phase == "special" and progress >= 0.23 and progress <= 0.69:
+		hero.velocity = aim * 430.0      # Thunderstep: she goes with them
 	hero.move_and_slide()
 	if hero._buffered(&"dash"):
 		hero._take(&"dash")
@@ -479,7 +482,7 @@ func _flow(delta: float) -> void:
 		conjure(_pending)
 		return
 	var free: bool = _elapsed() >= FLOW[weapon][_clip][1]
-	if phase == "attack" and _queued and (progress >= 1 or (free and _clip != "strike3")):
+	if phase == "attack" and _queued and (progress >= 1 or (free and stage < MOVES[weapon].size() - 1)):
 		_combo_left = OPEN
 		attack()
 	elif progress >= 1 and _held:
@@ -494,9 +497,8 @@ func _flow(delta: float) -> void:
 func charge() -> void:
 	if weapon == "":
 		return
-	if floating():
-		_clip = ""
-		blade.begin(weapon, "charge", aim)
+	_clip = ""
+	blade.begin(weapon, "charge", aim)
 	phase = "charge"
 	progress = 0
 	hero.state = hero.State.CHARGE_SPIN
@@ -522,7 +524,7 @@ func _charge_step(delta: float) -> void:
 		return
 	hero._charge += delta
 	progress = minf(1, hero._charge / CHARGE[weapon])
-	if floating() and dir.length() > 0.1 and hero.elements.explicit_aim().is_zero_approx():
+	if dir.length() > 0.1 and hero.elements.explicit_aim().is_zero_approx():
 		blade.aim = aim
 	if progress >= 1 and not hero._charged:
 		hero._charged = true
@@ -558,108 +560,26 @@ func step(delta: float) -> void:
 		return
 	if not GameState.action_pressed(&"attack"):
 		_held = false
-	if floating():
-		_flow(delta)
-		return
-	hero._t += delta
-	progress = minf(1, hero._t / duration)
-	_frame(progress)
-	var leap := phase == "special" and weapon == "L"
-	hero.velocity = Vector2.ZERO
-	if leap and progress >= 0.23 and progress <= 0.69:
-		hero.velocity = aim * 430.0
-	elif progress >= 0.28 and progress <= 0.55:
-		hero.velocity = aim * _move[4]
-	hero.move_and_slide()
-	if not _connected and progress >= (0.23 if leap else CONTACT):
-		_connected = true
-		_contact()
-	if progress >= CANCEL:
-		if _pending_release:
-			conjure(_pending)
-			return
-		if hero._buffered(&"dash"):
-			hero._take(&"dash")
-			_finish()
-			hero._start_dash(hero._input_dir())
-			return
-	if progress >= CHAIN and phase == "attack" and stage < MOVES[weapon].size() - 1 and hero._buffered(&"attack"):
-		hero._take(&"attack")
-		_combo_left = 0.25
-		attack()
-		return
-	if progress >= 1:
-		if _held:
-			charge()
-			return
-		_combo_left = 0.32 if phase == "attack" else 0.0
-		_finish()
-		hero.state = hero.State.MOVE
+	_flow(delta)
 
 
-func _contact() -> void:
-	strikes += 1
-	var special := phase == "special"
-	var heavy: bool = special or stage == MOVES[weapon].size() - 1
-	var power := int(_move[1]) + _bonus
-	var hit := ElementHit.new(weapon, true)
-	hit.heavy = heavy
-	hero.attacked.emit(&"conjured")
-	if weapon == "W":
-		_loose(hit, power, special)
-		return
-	Audio.sfx(&"sword_swing_heavy" if heavy or weapon == "E" else &"sword_swing",
-		{"F":0.95,"I":1.13,"L":1.44,"E":0.78}[weapon])
-	if special:
-		preload("res://scripts/player/conjured_wave.gd").launch(hero, global_position, aim, weapon, power)
-		return
-	var radius: float = _move[2]
-	var cone: float = _move[3]
-	ElementCaster.zone(hero, global_position, radius, aim, cone)
-	ElementCaster.posts(hero, weapon, global_position, radius, {}, aim, cone)
-	var landed := false
-	for foe in ElementCaster.foes(get_tree()):
-		var offset := foe.global_position - global_position
-		if offset.length() > radius + 5.0 or offset.dot(aim) < -2:
-			continue
-		if offset.length() > 12 and offset.normalized().dot(aim) < cone:
-			continue
-		if not FIELD.clear_path(hero, global_position, foe.global_position):
-			continue
-		var hp := foe.hp
-		hit.strike(foe, power, hero)
-		if foe.hp < hp or foe.is_in_group(&"practice_dummy"):
-			landed = true
-	if landed:
-		_timing = 0.38
-		VFX.hitstop({"F":0.037,"I":0.025,"L":0.014,"E":0.049}[weapon])
-		if heavy:
-			VFX.shake(1.35, 0.11)
-			var point := global_position + aim * radius * 0.65
-			if FIELD.clear_path(hero, global_position, point):
-				PART.play(hero.get_parent(), point, weapon, "sword", PART.resolve(weapon, "sword", aim, "finisher"))
-				if weapon == "F":
-					FIELD.place(hero, point, "fire", 18.0)
-
-
-func _loose(hit: ElementHit, power: int, special: bool) -> void:
+func _loose(s: Dictionary, from: Vector2, toward: Vector2, tip: Vector2) -> void:
+	var hit := ElementHit.new("W", true)
+	hit.heavy = s.heavy
 	var arrow := Arrow.new()
 	arrow.shooter = hero
-	arrow.direction = aim
-	arrow.damage = power
-	arrow.position = hero.position + Vector2.UP * 8
+	arrow.direction = toward
+	arrow.damage = s.power
+	arrow.position = hero.get_parent().to_local(from) + Vector2.UP * 8
 	arrow.collision_mask = 1 | 32
-	arrow.pierce_left = 2 if stage == 2 and not special else 0
+	arrow.pierce_left = 2 if s.clip == "strike3" else 0
 	arrow.infusion = hit
 	hero.get_parent().add_child(arrow)
 	arrow.source = hero
 	# Start at the drawn arrow tip, preserving the underlying short-range sweep.
-	const GEAR := preload("res://scripts/player/arena_gear.gd")
-	var clip := "arsenal_water_release" if special else "arsenal_water_strike%d" % (stage + 1)
-	var row := wrapi(roundi(aim.angle() * 4.0 / PI), 0, 8)
-	var tip := GEAR.grip(clip, row, 4) + (aim * Vector2(1,0.55)).normalized() * 14
-	arrow.align_release(hero.global_position + tip - Arrow.RELEASE[row])
-	arrow.landed.connect(_splash.bind(arrow, special))
+	var row := wrapi(roundi(toward.angle() * 4.0 / PI), 0, 8)
+	arrow.align_release(tip - Arrow.RELEASE[row])
+	arrow.landed.connect(_splash.bind(arrow, s.special))
 	preload("res://scripts/items/mayhem_weapon.gd").loose(arrow)
 	Audio.sfx(&"arrow_shoot")
 

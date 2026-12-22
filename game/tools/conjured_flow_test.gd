@@ -179,6 +179,8 @@ func _run() -> void:
 	load("res://scripts/items/element_hit.gd").new("L").strike(foe, 1, hero)
 	_check(Engine.time_scale < 0.5, "a spell on a burning enemy still stops")
 
+	await _others()
+
 	# A hit taken mid wind-up dissolves the weapon.
 	await _reset()
 	rack.attack()
@@ -194,3 +196,78 @@ func _run() -> void:
 	await _frames(60)
 	print("CONJURED FLOW TEST PASS" if failures.is_empty() else "CONJURED FLOW TEST FAIL: %d" % failures.size())
 	quit(0 if failures.is_empty() else 1)
+
+
+## The spear, daggers, hammer and bow keep the same promises, each at its own pace.
+func _others() -> void:
+	for id: String in ["I", "L", "E", "W"]:
+		var flow: Dictionary = rack.FLOW[id]
+		var move: Array = rack.MOVES[id][0]
+		var travel := 12 if id == "W" else 0
+		await _reset()                 # first, so the switch does not count as a perfect one
+		rack.conjure(id)
+		await _frames(60)
+		_check(rack.weapon == id and not rack.blade.visible_now() and hero.sprite.animation.begins_with("idle_"), id + ": empty-handed at rest")
+
+		var foe := _foe(Vector2(32, 0))
+		await _frames(2)
+		_tap(&"attack")
+		await _until(func(): return rack._clip == "strike1")
+		# This enemy conducts: lightning does one more to it.
+		var ticks := await _until(func(): return foe.hp < 100)
+		_check(ticks >= flow.strike1[0] - 2 and ticks <= flow.strike1[0] + 2 + travel, "%s: first blow on time (%d)" % [id, ticks])
+		_check(100 - foe.hp == move[1] + (1 if id == "L" else 0), "%s: damage %d" % [id, 100 - foe.hp])
+		await _reset()
+		_check(not rack.blade.visible_now(), id + ": dissolves after the attack")
+
+		# Out of a launched attack, through a thrust, and on with the combo.
+		foe = _foe(Vector2(32, 0))
+		_tap(&"attack")
+		await _until(func(): return rack.blade.launched() and rack.phase == "attack")
+		await _tap(&"dash")
+		_check(hero.state == hero.State.DASH, id + ": dodge leaves the attack at once")
+		await _frames(4)
+		await _tap(&"attack")
+		_check(foe.hp < 100, id + ": a launched weapon still lands")
+		ticks = await _until(func(): return rack._clip == "dash_strike")
+		_check(ticks >= 0, id + ": attack during a dodge")
+		await _frames(6)
+		await _tap(&"attack")
+		await _until(func(): return rack._clip.begins_with("strike"))
+		_check(rack._clip == "strike2", "%s: the combo goes on (%s)" % [id, rack._clip])
+
+		# A whole combo from held rhythm: every stage in turn, each when the last allows it, the weapon never jumping.
+		await _reset()
+		var seen: Array[String] = []
+		var since := 0
+		var last := ""
+		var spots: Array[Vector2] = []
+		var leap := 0.0
+		for i in 150:
+			if rack._clip != last:
+				if last != "" and rack._clip != "":
+					var full := roundi(rack.MOVES[id][seen.size() - 1][0])
+					_check(since >= flow[last][1] - 1 and since <= full + 2, "%s: %s to %s after %d" % [id, last, rack._clip, since])
+				last = rack._clip
+				since = 0
+				if last != "" and not last in seen:
+					seen.append(last)
+			since += 1
+			if i % 6 == 0:
+				_key(&"attack", i % 12 == 0)
+			var now: Array[Vector2] = []
+			for b in rack.blade._bodies:
+				if rack.blade.visible_now() and seen.size() > 0 and rack.blade.move == last:
+					now.append(rack.blade.place(b.pose, rack.blade.aim)[0])
+			if now.size() == spots.size():
+				for k in now.size():
+					leap = maxf(leap, now[k].distance_to(spots[k]))
+			spots = now
+			await physics_frame
+			if seen.size() == rack.MOVES[id].size() and rack._clip != last:
+				break
+		_key(&"attack", false)
+		_check(seen.size() == rack.MOVES[id].size(), "%s: every stage in turn %s" % [id, seen])
+		_check(leap > 0.0 and leap < 26.0, "%s: the weapon moves without jumping (%.1f)" % [id, leap])
+		if id == "L":
+			_check(rack.blade._bodies.size() == 2, "two daggers")

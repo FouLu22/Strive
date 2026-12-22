@@ -7,7 +7,7 @@ const EXTRA := {"charge_walk": 10, "death": 20, "respawn": 30, "shield_hit": 24,
 ## Walk, run and sprint rates are for the previews; in play the frames follow the ground covered (conjured_arsenal.gd).
 const BODY_RATES := {"idle": 6, "walk": 30, "run": 40, "sprint": 40, "dash": 48,
 	"start": 42, "turn": 42, "stop": 28}
-const ARMED_RATES := {"idle": 6, "walk": 24, "run": 35, "dash": 48, "charge": 15,
+const ARMED_RATES := {"dash_strike": 35, "charge": 15,
 	"charge_walk": 19, "strike1": 32, "strike2": 32, "strike3": 32, "release": 25, "summon": 30}
 const LOOPS := ["idle", "walk", "run", "sprint", "charge_walk"]
 const READY := [1, 1, 2, 2, 2, 1]
@@ -26,7 +26,6 @@ static func install(sprite: AnimatedSprite2D, timing: SpriteFrames, directions: 
 		for pose in ARMED_RATES:
 			rates["arsenal_" + element + "_" + pose] = ARMED_RATES[pose]
 	rates["arsenal_lightning_strike4"] = 36
-	rates["arsenal_fire_dash_strike"] = 35
 	for action in rates:
 		actions[action] = ""
 	for action: String in actions:
