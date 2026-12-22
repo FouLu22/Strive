@@ -22,7 +22,7 @@ var playing := true
 var guide := true
 var layer := 0
 const ARSENAL := preload("res://scripts/player/conjured_arsenal.gd")
-const LAYERS := ["All", "Onion", "Reference", "Body", "Weapon", "No trail"]
+const LAYERS := ["All", "Onion", "Reference", "Body", "Weapon"]
 var frame := 0                  ## frame of the clip on show
 var second := false             ## showing the clip after the transition
 var actions: PackedStringArray = []
@@ -296,11 +296,11 @@ func _draw_clip(direction: int, feet: Vector2, scale_by: int) -> void:
 			# From the small sheet itself, since the material holds one clip at a time.
 			_stage.draw_texture_rect_region(HERO_FULL.sheet("idle") if _stage.material else still.atlas,pos,still.region,Color(1,0.72,0.5,0.6))
 	if subject == 0 and layer != 3 and GEAR.behind(art):
-		GEAR.paint(_stage, art, weapon(clip, i),i,layer != 5)
+		GEAR.paint(_stage, art, weapon(clip, i))
 	if layer != 4 or subject != 0:
 		_stage.draw_texture_rect(art,pos,false)
 	if subject == 0 and layer != 3 and not GEAR.behind(art):
-		GEAR.paint(_stage, art, weapon(clip, i),i,layer != 5)
+		GEAR.paint(_stage, art, weapon(clip, i))
 	if guide:
 		_stage.draw_line(Vector2(-10, 0), Vector2(10, 0), Color(UIStyle.TEAL, 0.7))
 		_stage.draw_line(Vector2(0, -3), Vector2(0, 3), Color(UIStyle.TEAL, 0.7))

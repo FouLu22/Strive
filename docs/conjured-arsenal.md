@@ -24,34 +24,42 @@ See the [38 recipes and elemental reactions](arena-elements.md). The bow does no
 
 ## Floating weapons
 
-The Inferno Greatsword is the first weapon nobody holds. It burns into shape when she attacks, swings by itself while she directs it, and breaks into embers. The other four are still held.
+Nobody holds these weapons. Each takes shape when she attacks, fights by itself while she directs it, and breaks up when the attack ends.
 
-| Move | Hit lands | Next hit after | Step | Freeze |
+- **Greatsword**: wide swings, then a slam from above.
+- **Spear**: two straight darts past her side, then a full circle.
+- **Daggers**: they circle her, strike right and left, open together, then dart forward together.
+- **Hammer**: a slow swing, a heave upward, then a fall from above.
+- **Bow**: it hangs in front of her, draws its own string and looses.
+
+| Weapon | Hits land (frames) | Next hit after | Thrust out of a dodge | Release |
 |---|---|---|---|---|
-| Strike 1 | 6 frames | 19 | 8 units | 35 ms |
-| Strike 2 | 8 frames | 20 | 8 units | 45 ms |
-| Strike 3 | 14 frames | 30 | 13 units | 80 ms |
-| Thrust out of a dodge | 5 frames | 17 | 6 units | 35 ms |
+| Greatsword | 6 / 8 / 14 | 19 / 20 / 34 | 5 | 17 |
+| Spear | 5 / 6 / 10 | 15 / 16 / 28 | 5 | 13 |
+| Daggers | 3 / 3 / 4 / 8 | 11 / 11 / 12 / 22 | 3 | 6 |
+| Hammer | 11 / 12 / 17 | 24 / 25 / 39 | 8 | 20 |
+| Bow (arrow leaves) | 7 / 7 / 9 | 16 / 16 / 27 | 5 | 14 |
 
-Frames are at 60 per second. The held greatsword landed its hits after 12, 13 and 15 frames, with the same time between them. The finisher and the charged release push enemies harder than before (150 instead of 60).
+Frames are at 60 per second. Damage and reach are in the table at the top. Hits land sooner than they did with held weapons, with the same time between them, so damage per second of a combo is unchanged. A thrust deals the damage of strike 1, except the hammer's, which deals 2. Its combo is so slow that dodging and thrusting in turn would otherwise beat it. The greatsword's finisher and charged release push enemies harder than before (150 instead of 60).
 
+- **Switch weapon** once the blow has landed. The old weapon still finishes its swing.
 - **Dodge** at any time. Before the strike the weapon dissolves. After it the weapon finishes alone.
 - **Attack during a dodge** for a thrust that counts as strike 1. The combo survives every dodge.
 - **One early press** is remembered for the whole swing.
-- **Steps** are full when a direction is held and half when standing still.
+- **Steps** are full when a direction is held and half when standing still. The bow never steps.
 - **Aim help** turns her once, as the swing starts, toward an enemy near her aim. It never overrides the right stick.
-- **Freezes** come once per swing at most, however many enemies it hits, and the burn or burst that follows does not freeze again. The struck enemy shakes instead.
+- **Freezes** come once per swing at most, short for the daggers and long for the hammer, however many enemies it hits, and the burn or burst that follows does not freeze again. The struck enemy shakes instead.
 
-To convert another weapon: draw its headings with `floating.py`, its gestures as `floating` clips in `characters/mage/clips.py`, then add its entry to `PAGES` and `MOTION` in `conjured_blade.gd` and to `FLOW` in `conjured_arsenal.gd`.
+To change one: `floating.py` draws the weapon, the `floating` clips in `characters/mage/clips.py` draw her gestures, `MOTION` in `conjured_blade.gd` moves the weapon and `FLOW` in `conjured_arsenal.gd` sets when it hits.
 
 ## Inspecting
 
 The Magic tab opens Combat Lab. Pick a single element for weapon actions. Twin finisher needs Lightning. The spell modes support all 38 recipes. F6 pauses, F7 steps and F8 reopens the lab. Combat metrics include the last and peak damage, attack duration, switch delay, status damage, healing, prevention and control. Strike count includes misses.
 
-In the Animation Inspector, use Layer for onion skin, idle reference, body only, weapon only or hidden trails. The guide marks feet, weapon hand sockets and the central contact frame. Live damage areas use Combat Lab. Original animation clips remain available as references.
+In the Animation Inspector, use Layer for onion skin, idle reference, body only or weapon only. The guide marks feet, weapon hand sockets and the central contact frame. Live damage areas use Combat Lab. Original animation clips remain available as references.
 
 ## Implementation and review
 
-The gameplay definitions are in `scripts/player/conjured_arsenal.gd` under `game/`. The builder sources are `characters/mage/`, `arsenal.py` and `beasts.py` in `game/tools/vfx/elemental_mayhem/source/`. Regenerate the weapon sheets and weapon_grips.json together. Each shape has 32 projected angles and four material frames. Summoning effects are drawn at the pose sockets.
+The gameplay definitions are in `scripts/player/conjured_arsenal.gd` under `game/`. The builder sources are `characters/mage/`, `floating.py` and `beasts.py` in `game/tools/vfx/elemental_mayhem/source/`. Each weapon has 64 headings and six material frames.
 
 This local pass covers the five single-element weapons. It uses existing custom directional spell and reaction artwork with upgraded sigils, weapon effects and combat timing. The slime, wolf, boar and target dummies received a detail pass. The remaining enemies use existing art. Some north-facing grips hide behind the ponytail, and the opening run and sprint silhouettes are similar. The inspector compares against idle, with socket guides rather than a complete skeleton. Physical controller, phone, audio mix and prolonged play still need hands-on review.
