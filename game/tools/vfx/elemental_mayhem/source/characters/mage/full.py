@@ -52,13 +52,14 @@ def row(job):
 
 
 def pack(rows):
-    """Shelves, tallest frames first. Gives the page and, for each row and frame, [page x, page y, width, height, cell x, cell y]."""
-    spots = [[None]*len(rows[0]) for _ in rows]; x = y = shelf = 0; put = []
+    """Shelves, tallest frames first, each on the first shelf with room for it. Gives the page and, for each row and frame, [page x, page y, width, height, cell x, cell y]."""
+    spots = [[None]*len(rows[0]) for _ in rows]; shelves = []; low = 0; put = []
     for i, f in sorted(((i, f) for i in range(len(rows)) for f in range(len(rows[0]))), key=lambda k: -rows[k[0]][k[1]][2].shape[0]):
         cx, cy, m = rows[i][f]; h, w = m.shape
-        if x+w > WIDTH: x, y, shelf = 0, y+shelf, 0
-        put.append((x, y, m)); spots[i][f] = [x, y, w, h, cx, cy]; x += w; shelf = max(shelf, h)
-    page = np.zeros((y+shelf, max(px+m.shape[1] for px, _, m in put)), np.uint8); assert page.shape[0] <= WIDTH, page.shape
+        shelf = next((q for q in shelves if q[0]+w <= WIDTH), None)
+        if shelf is None: shelf = [0, low]; shelves.append(shelf); low += h
+        x, y = shelf; put.append((x, y, m)); spots[i][f] = [x, y, w, h, cx, cy]; shelf[0] += w
+    page = np.zeros((low, max(px+m.shape[1] for px, _, m in put)), np.uint8); assert page.shape[0] <= WIDTH, page.shape
     for px, py, m in put: page[py:py+m.shape[0], px:px+m.shape[1]] = m
     return page, spots
 
