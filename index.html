@@ -110,34 +110,60 @@ body {
 		</div>
 
 		<script>/* Kiana: the game data is stored in parts, see tools/deploy_web.sh */(function(){
-const NAME="index-f5829b9.pck",PARTS=["index-f5829b9.pck.00", "index-f5829b9.pck.01", "index-f5829b9.pck.02", "index-f5829b9.pck.03", "index-f5829b9.pck.04", "index-f5829b9.pck.05"],SIZE=244386096,real=window.fetch.bind(window);
+const NAME="index-919f214.pck",PARTS=["index-919f214.pck.00", "index-919f214.pck.01", "index-919f214.pck.02", "index-919f214.pck.03", "index-919f214.pck.04", "index-919f214.pck.05"],PART=45000000,SIZE=244386096,real=window.fetch.bind(window);
 window.fetch=function(input,init){
 	const url=new URL(typeof input==='string'?input:(input.url||input),location.href);
 	if(url.pathname.split('/').pop()!==NAME)return real(input,init);
-	const get=async function(i){
+	const open=async function(i,skip){
 		const r=await real(new URL(PARTS[i],url).href,init);
 		if(!r.ok)throw new Error('Could not load '+PARTS[i]+' ('+r.status+')');
-		return r.body.getReader();
+		return {body:r.body.getReader(),skip:skip};
 	};
-	return get(0).then(function(reader){
-		let i=0;
+	/* The engine retries a failed start by itself but ignores errors after that, so later
+	   failures are retried here from the byte already reached, then shown to the player. */
+	const fail=function(err){
+		const box=document.getElementById('status'),note=document.getElementById('status-notice'),bar=document.getElementById('status-progress');
+		if(box&&note){box.style.visibility='visible';note.style.display='block';note.textContent='The game could not finish downloading. Check your connection and reload the page.';}
+		if(bar)bar.style.display='none';
+		console.error(err);
+	};
+	return open(0,0).then(function(part){
+		let i=0,got=0,tries=0;
 		return new Response(new ReadableStream({
 			async pull(out){
 				for(;;){
-					const step=await reader.read();
-					if(!step.done){out.enqueue(step.value);return;}
-					if(++i>=PARTS.length){out.close();return;}
-					reader=await get(i);
+					try{
+						if(!part)part=await open(i,got);
+						const step=await part.body.read();
+						if(step.done){
+							if(got<Math.min(PART,SIZE-i*PART))throw new Error(PARTS[i]+' ended early');
+							if(++i>=PARTS.length){out.close();return;}
+							part=null;got=0;tries=0;
+							continue;
+						}
+						const drop=Math.min(part.skip,step.value.length);
+						part.skip-=drop;
+						if(drop===step.value.length)continue;
+						const data=step.value.subarray(drop);
+						got+=data.length;tries=0;
+						out.enqueue(data);
+						return;
+					}catch(err){
+						if(part)part.body.cancel().catch(function(){});
+						part=null;
+						if(++tries>=4){fail(err);out.error(err);return;}
+						await new Promise(function(done){setTimeout(done,1000*tries);});
+					}
 				}
 			},
-			cancel(why){return reader.cancel(why);}
+			cancel(why){return part?part.body.cancel(why):undefined;}
 		}),{headers:{'Content-Type':'application/octet-stream','Content-Length':String(SIZE)}});
 	});
 };
 })();</script>
-<script src="index.js?v=f5829b9"></script>
+<script src="index.js?v=919f214"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":32012415,"index-f5829b9.pck":244386096},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-f5829b9.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":32012415,"index-919f214.pck":244386096},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-919f214.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
