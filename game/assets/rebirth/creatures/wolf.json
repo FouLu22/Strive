@@ -1,0 +1,502 @@
+{
+"res://assets/characters/enemies/wolf/animations/attack/east/frame_000.png": [
+234,
+665,
+225,
+130,
+58,
+142,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/east/frame_001.png": [
+0,
+207,
+227,
+158,
+55,
+114,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/east/frame_002.png": [
+234,
+518,
+238,
+144,
+52,
+105,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/east/frame_003.png": [
+1361,
+518,
+241,
+140,
+53,
+112,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/east/frame_004.png": [
+712,
+367,
+234,
+148,
+59,
+124,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/east/frame_005.png": [
+1604,
+518,
+232,
+136,
+52,
+136,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/south/frame_000.png": [
+420,
+0,
+82,
+185,
+135,
+103,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/south/frame_001.png": [
+1960,
+0,
+82,
+160,
+135,
+115,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/south/frame_002.png": [
+1442,
+0,
+82,
+167,
+135,
+103,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/south/frame_003.png": [
+84,
+0,
+82,
+196,
+135,
+87,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/south/frame_004.png": [
+0,
+0,
+82,
+205,
+135,
+86,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/south/frame_005.png": [
+504,
+0,
+82,
+185,
+135,
+107,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/west/frame_000.png": [
+461,
+665,
+225,
+130,
+69,
+142,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/west/frame_001.png": [
+229,
+207,
+227,
+158,
+70,
+114,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/west/frame_002.png": [
+0,
+367,
+238,
+149,
+62,
+105,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/west/frame_003.png": [
+474,
+518,
+241,
+144,
+58,
+113,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/west/frame_004.png": [
+717,
+518,
+234,
+144,
+59,
+128,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/attack/west/frame_005.png": [
+0,
+665,
+232,
+136,
+68,
+136,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/east/frame_000.png": [
+1328,
+207,
+234,
+152,
+51,
+116,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/east/frame_001.png": [
+953,
+518,
+238,
+143,
+51,
+120,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/east/frame_002.png": [
+948,
+367,
+235,
+147,
+54,
+125,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/east/frame_003.png": [
+1655,
+367,
+232,
+145,
+55,
+127,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/east/frame_004.png": [
+1564,
+207,
+231,
+151,
+52,
+121,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/east/frame_005.png": [
+542,
+207,
+231,
+157,
+51,
+115,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/north/frame_000.png": [
+336,
+0,
+82,
+186,
+135,
+105,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/north/frame_001.png": [
+756,
+0,
+82,
+175,
+135,
+107,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/north/frame_002.png": [
+1244,
+207,
+82,
+154,
+135,
+114,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/north/frame_003.png": [
+1193,
+518,
+82,
+143,
+135,
+117,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/north/frame_004.png": [
+458,
+207,
+82,
+158,
+135,
+112,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/north/frame_005.png": [
+672,
+0,
+82,
+176,
+135,
+106,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/south/frame_000.png": [
+1183,
+0,
+82,
+168,
+135,
+114,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/south/frame_001.png": [
+252,
+0,
+82,
+188,
+135,
+104,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/south/frame_002.png": [
+168,
+0,
+82,
+193,
+135,
+96,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/south/frame_003.png": [
+588,
+0,
+82,
+184,
+135,
+94,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/south/frame_004.png": [
+1701,
+0,
+82,
+161,
+135,
+101,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/south/frame_005.png": [
+1277,
+518,
+82,
+143,
+135,
+113,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/west/frame_000.png": [
+1008,
+207,
+234,
+156,
+67,
+116,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/west/frame_001.png": [
+1797,
+207,
+238,
+150,
+63,
+120,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/west/frame_002.png": [
+1185,
+367,
+235,
+147,
+63,
+125,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/west/frame_003.png": [
+0,
+518,
+232,
+145,
+65,
+127,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/west/frame_004.png": [
+1422,
+367,
+231,
+146,
+69,
+121,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/animations/run/west/frame_005.png": [
+775,
+207,
+231,
+157,
+70,
+115,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/rotations/east.png": [
+240,
+367,
+234,
+149,
+51,
+123,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/rotations/north-east.png": [
+1008,
+0,
+173,
+173,
+82,
+112,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/rotations/north-west.png": [
+1267,
+0,
+173,
+168,
+97,
+112,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/rotations/north.png": [
+924,
+0,
+82,
+174,
+135,
+112,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/rotations/south-east.png": [
+1785,
+0,
+173,
+161,
+82,
+119,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/rotations/south-west.png": [
+1526,
+0,
+173,
+164,
+97,
+119,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/rotations/south.png": [
+840,
+0,
+82,
+175,
+135,
+108,
+352,
+320
+],
+"res://assets/characters/enemies/wolf/rotations/west.png": [
+476,
+367,
+234,
+149,
+67,
+123,
+352,
+320
+]
+}

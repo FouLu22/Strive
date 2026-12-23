@@ -284,7 +284,7 @@ func _draw_clip(direction: int, feet: Vector2, scale_by: int) -> void:
 	if art == null:
 		return
 	_stage.draw_set_transform(feet, 0.0, Vector2.ONE * scale_by)
-	var size := art.get_size() * (0.5 if subject == 0 or _frames.has_meta(&"arena_beast") else 1.0)
+	var size := art.get_size() * (0.5 if subject == 0 else float(_frames.get_meta(&"arena_beast", 1.0)))
 	const GEAR := preload("res://scripts/player/arena_gear.gd")
 	var pos := Rect2((_offset - size/2.0).floor(),size)
 	if layer == 1 and i > 0:

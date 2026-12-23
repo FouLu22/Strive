@@ -1,0 +1,202 @@
+{
+"res://assets/characters/enemies/slime/animations/death/south/frame_000.png": [
+748,
+0,
+104,
+104,
+60,
+60,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/death/south/frame_001.png": [
+1702,
+0,
+113,
+102,
+55,
+64,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/death/south/frame_002.png": [
+192,
+0,
+129,
+108,
+44,
+60,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/death/south/frame_003.png": [
+1817,
+0,
+152,
+99,
+33,
+71,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/death/south/frame_004.png": [
+0,
+115,
+162,
+97,
+30,
+74,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/death/south/frame_005.png": [
+164,
+115,
+139,
+96,
+42,
+76,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/hop/south/frame_000.png": [
+854,
+0,
+105,
+104,
+59,
+61,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/hop/south/frame_001.png": [
+961,
+0,
+113,
+104,
+55,
+63,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/hop/south/frame_002.png": [
+98,
+0,
+92,
+111,
+66,
+49,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/hop/south/frame_003.png": [
+0,
+0,
+96,
+113,
+64,
+47,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/hop/south/frame_004.png": [
+323,
+0,
+94,
+108,
+65,
+53,
+224,
+192
+],
+"res://assets/characters/enemies/slime/animations/hop/south/frame_005.png": [
+419,
+0,
+117,
+105,
+53,
+63,
+224,
+192
+],
+"res://assets/characters/enemies/slime/frame_000.png": [
+1076,
+0,
+100,
+104,
+62,
+59,
+224,
+192
+],
+"res://assets/characters/enemies/slime/frame_001.png": [
+1178,
+0,
+102,
+104,
+61,
+60,
+224,
+192
+],
+"res://assets/characters/enemies/slime/frame_002.png": [
+1282,
+0,
+104,
+104,
+60,
+60,
+224,
+192
+],
+"res://assets/characters/enemies/slime/frame_003.png": [
+1388,
+0,
+105,
+104,
+59,
+61,
+224,
+192
+],
+"res://assets/characters/enemies/slime/frame_004.png": [
+538,
+0,
+105,
+105,
+59,
+60,
+224,
+192
+],
+"res://assets/characters/enemies/slime/frame_005.png": [
+1495,
+0,
+103,
+104,
+60,
+60,
+224,
+192
+],
+"res://assets/characters/enemies/slime/frame_006.png": [
+645,
+0,
+101,
+105,
+61,
+59,
+224,
+192
+],
+"res://assets/characters/enemies/slime/frame_007.png": [
+1600,
+0,
+100,
+104,
+62,
+59,
+224,
+192
+]
+}

@@ -1,0 +1,322 @@
+{
+"res://assets/characters/enemies/boar/animations/run/east/frame_000.png": [
+1686,
+0,
+203,
+157,
+84,
+108,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/east/frame_001.png": [
+846,
+346,
+204,
+145,
+83,
+110,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/east/frame_002.png": [
+1695,
+187,
+208,
+148,
+82,
+118,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/east/frame_003.png": [
+210,
+346,
+211,
+146,
+81,
+120,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/east/frame_004.png": [
+1389,
+187,
+208,
+150,
+82,
+115,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/east/frame_005.png": [
+1180,
+0,
+203,
+158,
+84,
+107,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/north/frame_000.png": [
+0,
+0,
+94,
+185,
+129,
+95,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/north/frame_001.png": [
+192,
+0,
+94,
+177,
+129,
+96,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/north/frame_002.png": [
+1891,
+0,
+94,
+157,
+129,
+106,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/north/frame_003.png": [
+675,
+187,
+94,
+153,
+129,
+111,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/north/frame_004.png": [
+818,
+0,
+94,
+163,
+129,
+102,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/north/frame_005.png": [
+96,
+0,
+94,
+178,
+129,
+94,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/south/frame_000.png": [
+373,
+187,
+94,
+156,
+129,
+110,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/south/frame_001.png": [
+384,
+0,
+94,
+170,
+129,
+110,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/south/frame_002.png": [
+1385,
+0,
+94,
+158,
+129,
+119,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/south/frame_003.png": [
+771,
+187,
+94,
+153,
+129,
+121,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/south/frame_004.png": [
+867,
+187,
+94,
+151,
+129,
+114,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/south/frame_005.png": [
+1599,
+187,
+94,
+150,
+129,
+109,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/west/frame_000.png": [
+0,
+187,
+203,
+157,
+65,
+108,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/west/frame_001.png": [
+469,
+187,
+204,
+154,
+65,
+110,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/west/frame_002.png": [
+0,
+346,
+208,
+148,
+62,
+118,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/west/frame_003.png": [
+423,
+346,
+211,
+146,
+60,
+120,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/west/frame_004.png": [
+636,
+346,
+208,
+146,
+62,
+115,
+352,
+320
+],
+"res://assets/characters/enemies/boar/animations/run/west/frame_005.png": [
+1481,
+0,
+203,
+158,
+65,
+107,
+352,
+320
+],
+"res://assets/characters/enemies/boar/rotations/east.png": [
+963,
+187,
+211,
+151,
+83,
+115,
+352,
+320
+],
+"res://assets/characters/enemies/boar/rotations/north-east.png": [
+480,
+0,
+168,
+170,
+106,
+108,
+352,
+320
+],
+"res://assets/characters/enemies/boar/rotations/north-west.png": [
+650,
+0,
+166,
+166,
+78,
+108,
+352,
+320
+],
+"res://assets/characters/enemies/boar/rotations/north.png": [
+288,
+0,
+94,
+171,
+129,
+106,
+352,
+320
+],
+"res://assets/characters/enemies/boar/rotations/south-east.png": [
+205,
+187,
+166,
+157,
+108,
+115,
+352,
+320
+],
+"res://assets/characters/enemies/boar/rotations/south-west.png": [
+914,
+0,
+168,
+160,
+78,
+115,
+352,
+320
+],
+"res://assets/characters/enemies/boar/rotations/south.png": [
+1084,
+0,
+94,
+160,
+129,
+113,
+352,
+320
+],
+"res://assets/characters/enemies/boar/rotations/west.png": [
+1176,
+187,
+211,
+151,
+58,
+115,
+352,
+320
+]
+}

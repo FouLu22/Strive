@@ -1,0 +1,82 @@
+{
+"res://assets/characters/enemies/scarab/animations/flipped/south/frame_000.png": [
+966,
+0,
+154,
+176,
+49,
+30,
+240,
+240
+],
+"res://assets/characters/enemies/scarab/animations/flipped/south/frame_001.png": [
+1122,
+0,
+154,
+176,
+37,
+30,
+240,
+240
+],
+"res://assets/characters/enemies/scarab/animations/walk/south/frame_000.png": [
+320,
+0,
+161,
+184,
+35,
+22,
+240,
+240
+],
+"res://assets/characters/enemies/scarab/animations/walk/south/frame_001.png": [
+0,
+0,
+158,
+185,
+42,
+21,
+240,
+240
+],
+"res://assets/characters/enemies/scarab/animations/walk/south/frame_002.png": [
+646,
+0,
+158,
+180,
+46,
+26,
+240,
+240
+],
+"res://assets/characters/enemies/scarab/animations/walk/south/frame_003.png": [
+483,
+0,
+161,
+184,
+44,
+22,
+240,
+240
+],
+"res://assets/characters/enemies/scarab/animations/walk/south/frame_004.png": [
+160,
+0,
+158,
+185,
+40,
+21,
+240,
+240
+],
+"res://assets/characters/enemies/scarab/animations/walk/south/frame_005.png": [
+806,
+0,
+158,
+180,
+36,
+26,
+240,
+240
+]
+}
