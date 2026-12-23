@@ -39,7 +39,11 @@ def own_left(i, k):                                   # is this screen side her 
 def walk(i, p, k=1., arms=True, extra=0.):
     leg = lambda q: (float(FZ(q))*STRIDE*k, float(FH(q))+3*(k > .9)*max(0, float(FH(q))) / 9, float(FP(q))*(.6+.4*k), float(TOE(q)))
     pose = dict(legs=(leg(p), leg(p+.5)), stance=0., drop=float(BOB(p))*1.25+extra+6, tilt=float(TILT(p)), w=TAU*p, lean=4)
-    if arms: pose['arms'] = tuple(swing_arm(i, k_, float(SWING(p if own_left(i, k_) else p+.5)), float(SWING((p if own_left(i, k_) else p+.5)-.05)), *((34, 20) if i in (2, 6) else (24, 12))) for k_ in (0, 1))
+    if arms and i in (2, 6):                              # seen end on a swing has no width: the hand ahead of her comes up and in, the one behind goes down and out
+        def end_on(k_):
+            q = p if own_left(i, k_) else p+.5; side = 2*k_-1; s, late = float(SWING(q)), float(SWING(q-.05)); return dict(elbow=(side*(3-2*s), -4-4*s), hand=(side*(3-9*late), -9-13*late))
+        pose['arms'] = (end_on(0), end_on(1)); pose['tilt'] *= 1.5; pose['sway'] = 5.*(1 if SIN[i] > 0 else -1)*math.cos(TAU*(p-.12))
+    elif arms: pose['arms'] = tuple(swing_arm(i, k_, float(SWING(p if own_left(i, k_) else p+.5)), float(SWING((p if own_left(i, k_) else p+.5)-.05)), *((34, 20) if i in (2, 6) else (24, 12))) for k_ in (0, 1))
     return pose
 
 
@@ -218,7 +222,10 @@ def gesture(i, f, n, name):
         arms = tuple(swing_arm(i, j, 1.1*hit+limp*(1 if not depth else .1)-.12*two, -.3*(1-limp), 60, 14+20*hit, 10*hit) for j in (0, 1))
         if depth:                             # seen end on, a fold is a body that gets shorter over her knees, with one hand down to hold it
             down = lambda j, o: dict(elbow=((2*j-1)*(10+8*limp)*o, 6*limp*o), hand=((2*j-1)*((20 if i == 2 else 26)*o), (40 if j == k else 6)*limp*o)); arms = tuple({a: tuple(np.array(arms[j][a])*(1-limp)+np.array(down(j, 1)[a])*limp) for a in ('elbow', 'hand')} for j in (0, 1))
-        return dict(legs=legs, stance=1-.45*one-(.45*two if i == 2 else 0), drop=54*one+(40 if i == 2 else 26)*two+q['land'], lean=-14*hit+8*one, limp=q['limp']*(.35 if depth else .6 if i % 4 else 1), bow=q['bow']*(-.2*SIN[i] if depth else .9 if i % 4 else 1), press=1-(.0078 if i == 2 else .0068)*max(q['bow'], 0)*depth, look=q['look']*(1 if not depth else 1.5), stream=q['stream'],
+            j = 1; o = 1; wide = lambda s_, up: dict(elbow=(s_*17*hit, -(26 if up else 3)*hit), hand=(s_*(44 if up else 36)*hit, -(74 if up else 12)*hit)); fling = lambda r, q: {a: tuple(np.array(r[a], float)*(1-hit)+np.array(q[a])) for a in r}      # the blow knocks her off balance: one arm flies up, the other out, and her weight goes over one foot
+            arms = tuple(fling(arms[q_], wide(2*q_-1, q_ == j)) for q_ in (0, 1)); off = tuple(np.array(v_) for v_ in legs); stagger = [np.array((-34*hit, 0, -14*hit, 0)), np.array((26*hit, 7*hit, 14*hit, 0))]; legs = tuple(tuple(u+v_) for u, v_ in zip(off, stagger[::1 if j else -1]))
+        else: o = 0
+        return dict(tilt=1.1*hit*o*(1 if i == 2 else -1), sway=-17*hit*o, legs=legs, stance=1-.45*one-.35*hit*depth-(.45*two if i == 2 else 0), drop=54*one+(40 if i == 2 else 26)*two+q['land']+15*hit*depth, lean=-14*hit+8*one, limp=q['limp']*(.35 if depth else .6 if i % 4 else 1), bow=-8*hit*o*depth+q['bow']*(-.2*SIN[i] if depth else .9 if i % 4 else 1), press=1-(.0078 if i == 2 else .0068)*max(q['bow'], 0)*depth, look=q['look']*(1 if not depth else 1.5), stream=q['stream'],
                     w=w*.6, wave=1+hit, blink=g > .05, arms=arms), i, k
     if name == "hurt":                        # the first frame is already the blow; the rest is getting over it
         a = [1, 1, .92, .76, .54, .32, .14, .03][f]; late = [1, .9, .5, 0, -.35, -.4, -.2, 0][f]; depth = i in (2, 6)
@@ -416,6 +423,7 @@ PHRASES = dict(fire=FIRE, ice=ICE, lightning=LIGHTNING, earth=EARTH, water=WATER
 def floating(i, f, n, element, clip):
     """Returns the pose, the view it is seen from, and her leading hand."""
     main = right(i); m_ = main; x, y = COS[i], SIN[i]; walking = clip == 'charge_walk'; P = PHRASES[element]['charge' if walking else clip]; P = {**P, **P.get({0: 'E', 1: 'E', 2: 'S', 4: 'W', 5: 'NW', 6: 'N', 7: 'NE'}.get(i), {}), **(P.get('SE', {}) if i == 1 else {})}; P = {k: q for k, q in P.items() if k not in ('E', 'S', 'W', 'N', 'NW', 'NE', 'SE')}; t = 1. if walking else f/(n-1); w = TAU*(f/n if walking else t)
+    if clip == 'summon': t = min(1, t+.2*max(0, t-.6)/.31)          # she is back at rest on the last frame but one: standing takes over there
     v = {k: track(P[k], t) for k in P}
     dash = max(0, 1-t/.13) if clip == 'strike1' else 0; v['step'], v['drop'] = max(float(v['step']), 1.1*dash), max(float(v['drop']), 15*dash)       # it often starts out of a run: feet apart and weight forward, never standing up first
     view = (i+int(round(float(v['turn'])))) % 8; spun = abs(float(v['turn'])) > .5 and view != i
