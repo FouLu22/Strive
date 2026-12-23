@@ -42,6 +42,7 @@ const ASSIST := [0.75, 0.75, 1.05]   ## how far (radians) each strike may turn t
 const OPEN := 0.4            ## seconds the combo stays open
 const STOP := [0.035, 0.045, 0.080]   ## hit-stop per strike, at a tenth of normal speed
 const SUMMON := 0.18
+const TURN := 0.1             ## seconds the drawn turn lasts
 var weapon := ""
 var previous := ""
 var phase := "idle"
@@ -59,6 +60,7 @@ var _timing := 0.0
 var _perfect_lock := 0.0
 var _combo_left := 0.0
 var _last_heading := Vector2.ZERO
+var _turned_from := Vector2.ZERO
 var _travel := 0.0
 var _charge_travel := 0.0
 var _transition := ""
@@ -183,7 +185,8 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		var moved: bool = _travel > 0 or (_transition_left > 0 and _transition.ends_with("stop"))   # still braking counts: a stick flicked across lets go for a moment
 		if moved and absf(_last_heading.angle_to(hero.facing)) > PI * 0.42:
 			_transition = "run_turn" if hero.running else "turn"
-			_transition_left = 0.1
+			_transition_left = TURN
+			_turned_from = _last_heading
 			_motion = 0.0  # the stride picks up where the drawn turn or start leaves it
 		elif _travel == 0:
 			_transition = "run_start" if hero.running else "start"
@@ -219,11 +222,35 @@ func locomotion(delta: float, dir: Vector2) -> void:
 	if clip == &"idle" and weapon != "" and shown.contains("_summon_") and aim == hero.facing and hero.sprite.frame < hero.sprite.sprite_frames.get_frame_count(shown) - 1:
 		hero.sprite.play()
 		return
+	if clip in [&"turn", &"run_turn"]:
+		_turn_through(clip)
+		return
 	hero._play(clip)
 	if clip in [&"walk",&"run",&"sprint"]:
 		var length := 48.0 if hero.running else 36.0  # ground covered by one cycle of the drawn stride
 		_frame(fposmod(_motion / length, 1.0))
 	aim = hero.facing
+
+
+## She comes round through the directions in between, a few ticks each, instead of flipping over.
+## A full about-turn passes her face, not her back,
+## and from up to down the side where her scarf stays put. Only the drawing turns late: she already moves and aims the new way.
+func _turn_through(clip: StringName) -> void:
+	var t := 1.0 - _transition_left / TURN
+	var facing: Vector2 = hero.facing
+	var swing := _turned_from.angle_to(facing)
+	if absf(swing) > PI * 0.8:
+		var halfway := _turned_from.rotated(swing * 0.5)
+		if halfway.y < -0.1 or (absf(halfway.y) < 0.1 and halfway.x < 0.0):
+			swing -= signf(swing) * TAU
+	if t < 0.4:
+		var early := t < 0.2 or absf(swing) < PI * 0.6
+		var wide := absf(swing) > PI * 0.8
+		hero.facing = _turned_from.rotated(swing * ((0.5 if wide else 0.4) if early else 0.72))
+	hero._play(clip)
+	hero.facing = facing
+	_frame(t)
+	aim = facing
 
 
 func _frame(t: float) -> void:

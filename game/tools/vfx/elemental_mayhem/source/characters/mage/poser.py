@@ -197,7 +197,7 @@ class Front(View):
             def g(x, y):
                 t = np.clip((y-yb-6)/88., 0, 1.1); e = t**1.3; u = np.clip((x-cx)/40., -1, 1); ff = np.where(u > 0, zr, zz)*np.abs(u); us = u*np.sign(fx) if diag else 0*u
                 push = fx*(np.clip(us, 0, 1)*6.*fw-np.clip(-us, 0, 1)*6.*bk) if diag else 0.
-                sq = D*(1-.72*np.clip((y-yb)/96., 0, 1)) if D > 14 else D
+                sq = D*(1-(.72-.36*smooth((D-68)/24.)*(fz > 0 and not diag))*np.clip((y-yb)/96., 0, 1)) if D > 14 else D       # on her knees before the viewer the coat hangs over her thighs
                 return x+LX*lk(y)+e*(fz*u*2.*ff-2.*np.sin(w+.9-lg-.5*t)*q['wave']+push+u*max(D-14, 0)*(.12 if fx or fz > 0 else .04)), y+sq+LY*lk(y)+hipT*np.clip(x-cx, -66, 66)+e*1.6*ff*fz
             return g
         def up(x, y):

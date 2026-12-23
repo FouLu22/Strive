@@ -60,6 +60,8 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
   whose fifth number says how long a frame stays. The clips last as long as the timers in `slime.gd` and `boar.gd`.
 - Look at new poses with `python characters/mage/sheet.py <folder> all <clip>` before exporting them. After a pose changes
   run `render.py` and then `full.py` with the same clip names, and never give `full.py` a clip where she holds a weapon.
+- When she turns round, `_turn_through` in `conjured_arsenal.gd` shows her in the directions in between for two ticks.
+  Only the drawing turns late; she already moves and aims the new way.
 - Seen from the side she reaches with the far arm and swings the near one back, except in clips that turn her.
 - Gathering an element (`LIFT`, `CALL` in `clips.py`) and summoning a weapon move her whole body. A summon keeps
   playing while she stands after the weapon switch is over; the switch itself takes as long as before.
