@@ -136,7 +136,7 @@ JOINTS = {'south': (((160, 164), (143, 223), (130, 260)), ((223, 164), (240, 223
 class Front(View):
     """Every view except the two profiles."""
     def __init__(s, name, shut=False):
-        super().__init__(name, shut); S = s.S; A = S[..., 3] > 0; R, G, B = (S[..., i].astype(int) for i in range(3)); hid = s.v.get('hid', 0); fx, fz = s.f; s.limbs = []; s.sleeves = []
+        super().__init__(name, shut); s.name = name; S = s.S; A = S[..., 3] > 0; R, G, B = (S[..., i].astype(int) for i in range(3)); hid = s.v.get('hid', 0); fx, fz = s.f; s.limbs = []; s.sleeves = []
         red = comps((R > G+50) & (R > B+45) & (G < 80), 60); red = nd.binary_dilation(red, iterations=2) & (red | (S[..., :3].max(2) < 60))
         orange = (R > 190) & (G < 150) & (B < 75) & (G > 60) & (G < R*.52)
         for a, (sh, el, ha) in zip(s.arms, JOINTS[name]):
@@ -214,7 +214,10 @@ class Front(View):
         over(out, tip_(warp(s.back, cloth(.12))))
         for k, img in sorted(parts, key=lambda t: t[0]): dk = 1-.16*np.clip(-k/34., 0, 1); over(out, tint(img, (dk, dk, 1-.10*np.clip(-k/34., 0, 1))))
         if v['sash']: over(out, tip_(warp(s.sash, lambda x, y: (lambda c: (c[0]-np.clip((y-yb-6)/62., 0, 1.1)**1.5*(3.2*np.sin(w+.6)*q['wave']-3*fx*fw), c[1]))(cloth()(x, y)))))
-        over(out, tip_(close(warp(s.coat, cloth())))); top = tip_(mend(warp(s.torso(gone), up)))
+        over(out, tip_(close(warp(s.coat, cloth())))); trunk = s.torso(gone)
+        if s.name == 'north-west' and 0 in gone and hands[0][1] < s.limbs[0].S[1]+D+34:      # a raised arm covers the middle of her long lock: its loose end goes too
+            trunk = trunk.copy(); trunk[(X < 168) & (Y > 148) & (Y < 206) & (X < 160+(Y < 156)*8) & ~s.sleeves[0]] = 0
+        top = tip_(mend(warp(trunk, up)))
         for k, (fr, img) in enumerate(drawn):
             if fr and q['arms'][k] is None: over(out, tip_(img))
         over(out, top)

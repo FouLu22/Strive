@@ -87,16 +87,19 @@ class Ends:
         """rear: height of the rump seen from behind, when the side view's would not read; aside: the head turned off the line of the body."""
         south = s.view == 'south'; near, far = (chest[1], hips[1]) if south else (hips[1] if rear is None else rear, chest[1]); far = int(np.clip(far, near-6, near+3))      # the body moves as one: its back is drawn, so it can't be pulled long like rubber
         feet = fore if south else hind; ahead = 1 if south else -1; top = 80 if south else 84; o = np.zeros((SIZE, SIZE, 4), np.uint8); L = []
-        for q, (z, h), side in zip(s.legs, feet, (-1, 1)): L.append(s.stretch(q, top, 100, top+near, 100+int(round(ahead*z*.22-h*.8)), side*int(round(max(near, 0)*.3))))
+        # The animal rises and sinks as a whole. Only the difference between its two paws is left to the legs, one ahead while the other pushes.
+        high = [h-ahead*z*.12 for z, h in feet]; mean = sum(high)/2; up = int(round(mean*.55-body[1]*.4)); part = 5 if (feet[0][0]+feet[1][0])*ahead > 0 else -5
+        for q, side in zip(s.legs, (-1, 1)): L.append(s.stretch(q, top, 100, top+near, 100+int(round(near*.35+side*part)), side*int(round(max(near, 0)*.3))))
         trunk = s.stretch(s.body, 48, 84, 48+far, 84+near); nod = int(round(np.clip(near*.9+neck*.35, far-2, far+4))) if south else int(round(far-neck*.2)); head = shift(s.head, aside*south, nod)
         for q in ([trunk]+L+[head] if south else [head, trunk]+L): m = q[..., 3] > 0; o[m] = q[m]
-        return tidy(rim(o), 12)
+        rows = np.nonzero(o[..., 3])[0]; up = min(max(up, rows.max()-128), rows.min()-10)      # no paw below the ground, no ear out of its cell
+        return tidy(rim(shift(o, 0, -up)), 12)
 
 
 #            hips      chest     arch  hind feet (near, far)     fore feet (near, far)     neck tail
 RUN = [dict(hips=(-5, -4), chest=(6, -6), arch=-2, hind=((-34, 13), (-26, 18)), fore=((30, 20), (22, 26)), neck=8, tail=26),       # stretched, off the ground
-       dict(hips=(-3, -7), chest=(5, 1), arch=0, hind=((-20, 24), (-8, 26)), fore=((22, 0), (30, 9)), neck=5, tail=20),             # the front lands first
-       dict(hips=(3, -8), chest=(1, 4), arch=3, hind=((6, 22), (16, 20)), fore=((-6, 0), (6, 0)), neck=-1, tail=6, bends=((1, 1), (1, 1))),   # the rump swings over
+       dict(hips=(-3, -7), chest=(5, 1), arch=0, hind=((-20, 24), (-8, 26)), fore=((22, 0), (30, 9)), neck=5, tail=20, body=(0, 7)),             # the front lands first
+       dict(hips=(3, -8), chest=(1, 4), arch=3, hind=((6, 22), (16, 20)), fore=((-6, 0), (6, 0)), neck=-1, tail=6, body=(0, 4), bends=((1, 1), (1, 1))),   # the rump swings over
        dict(hips=(8, -6), chest=(-3, -3), arch=6, hind=((26, 10), (32, 14)), fore=((-24, 10), (-14, 14)), neck=-9, tail=-6),        # gathered, off the ground, hind feet past the front ones
        dict(hips=(5, 3), chest=(-1, -7), arch=3, hind=((18, 0), (26, 0)), fore=((-6, 24), (4, 26)), neck=-6, tail=4),               # the hind feet land
        dict(hips=(0, 1), chest=(4, -9), arch=0, hind=((-12, 0), (-4, 0)), fore=((20, 28), (12, 30)), neck=2, tail=18)]              # and drive
@@ -104,7 +107,7 @@ ATTACK = [dict(hips=(-6, 3), chest=(-6, 14), arch=2, hind=((4, 0), (12, 0)), for
           dict(hips=(2, 0), chest=(8, -8), arch=-1, hind=((-18, 0), (-10, 0)), fore=((22, 22), (14, 28)), neck=-10, tail=14, rear=-3),       # thrown
           dict(hips=(4, -8), chest=(16, -12), arch=-3, hind=((-32, 8), (-24, 14)), fore=((46, 22), (38, 28)), neck=-4, tail=28),    # longest line, paws and teeth first
           dict(hips=(6, -9), chest=(17, -5), arch=-1, hind=((-24, 16), (-14, 20)), fore=((46, 10), (38, 14)), neck=12, tail=24),    # the bite comes down
-          dict(hips=(8, -10), chest=(13, 8), arch=4, hind=((4, 20), (14, 18)), fore=((34, 0), (42, 0)), neck=10, tail=2),           # front feet brake, rump rides up
+          dict(hips=(8, -10), chest=(13, 8), arch=4, hind=((4, 20), (14, 18)), fore=((34, 0), (42, 0)), neck=10, tail=2, body=(0, 5)),           # front feet brake, rump rides up
           dict(hips=(3, 5), chest=(7, 10), arch=4, hind=((22, 0), (30, 0)), fore=((26, 0), (34, 0)), neck=2, tail=-14, rear=8, aside=3)]             # skidding, everything low
 
 
