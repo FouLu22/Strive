@@ -168,7 +168,8 @@ static func _page(action: String) -> Dictionary:
 				places.set_pixel(i * 2, row, Color(at[0], at[1], at[2], at[3]))
 				places.set_pixel(i * 2 + 1, row, Color(at[4], at[5], 0.0))
 		_layout[action] = {"rows": rows, "grid": Vector2(count, rows.size()), "places": ImageTexture.create_from_image(places),
-				"page": _unpack(action, size), "palette": load(ROOT + "palette.png")}
+				"page": _unpack(action, size),
+				"palette": load(ROOT + ("palette_dash.png" if action == "dash" else "palette.png"))}   # her dash is part light
 	return _layout[action]
 
 

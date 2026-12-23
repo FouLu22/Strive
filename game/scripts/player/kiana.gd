@@ -82,6 +82,8 @@ func _ready() -> void:
 		preload("res://scripts/player/weapon_poses.gd").install(library, MAGIC_POSES, DIRS, MAGIC_DIRS)
 		sprite.sprite_frames = library
 	sprite.frame_changed.connect(_refresh_edge)
+	if arsenal:
+		sprite.frame_changed.connect(_show_light)
 	add_child(magic)
 	add_child(elements)
 	add_to_group(&"player")
@@ -131,6 +133,8 @@ func _physics_process(delta: float) -> void:
 		_: velocity = Vector2.ZERO
 	# i-frame flicker, but not for the last of a dodge that became a thrust
 	var gliding: bool = state == State.DASH or (arsenal and arsenal._clip == "dash_strike")
+	if arsenal:
+		_show_light()
 	sprite.visible = not (hurtbox.is_invulnerable() and not gliding and fmod(_anim_time, 0.1) < 0.05)
 
 
@@ -638,6 +642,11 @@ func _has_action(action: StringName) -> bool:
 const DODGE := {start = 2, iframes = 10, rec = 8}
 const PERFECT_DODGE_FRAMES := 5
 const DODGE_CANCEL := 4            ## recovery frame from which a slash may start
+const PHASE_LIGHT := [4, 5, 6, 7, 8, 9]   ## arena: the pictures of her dash that are only light
+const StreakPart := preload("res://scripts/vfx/directional_part.gd")
+
+var _phase_from := Vector2.INF     ## arena: where the dash began, until its streak has been left there
+var _phase_way := Vector2.RIGHT    ## and which way it went
 
 
 func _start_dash(dir: Vector2) -> void:
@@ -653,8 +662,11 @@ func _start_dash(dir: Vector2) -> void:
 		facing4 = Vector2(0, signf(d.y))
 	velocity = d * dash_speed
 	_ghost_t = 0.0
+	_phase_from = global_position
+	_phase_way = d
 	_play(&"dash", true)
-	_fx(&"dust", global_position, 0.0)
+	if not arsenal:
+		_fx(&"dust", global_position, 0.0)
 	Audio.sfx(&"dash")
 	attacked.emit(&"dash")
 
@@ -670,7 +682,10 @@ func _state_dash(delta: float) -> void:
 			# Hurtbox subtracts delta before polling overlaps later this tick.
 			hurtbox.set_invulnerable(delta + 0.00001)
 		_ghost_t -= delta
-		if _ghost_t <= 0.0:
+		if arsenal:
+			if frame >= DODGE.start and _phase_from.is_finite():
+				_leave_streak()
+		elif _ghost_t <= 0.0:
 			_ghost_t = 0.035
 			_spawn_ghost()
 	else:
@@ -686,6 +701,23 @@ func _state_dash(delta: float) -> void:
 	if frame >= DODGE.start + DODGE.iframes + DODGE.rec:
 		velocity = Vector2.ZERO
 		state = State.MOVE
+
+
+## Arena: she turns to light. The ribbon stays where she started and ends before the place she comes back,
+## or at a wall.
+func _leave_streak() -> void:
+	var heading := posmod(roundi(_phase_way.angle() * 8.0 / PI), 16)
+	var streak = StreakPart.play(get_parent(), _phase_from, "phase_dash", "", "streak_%02d" % heading)
+	if streak:
+		streak.clip_from(_phase_from)
+	_phase_from = Vector2.INF
+
+
+## Arena: while she is only light she has no shadow, and the light follows an analog stick exactly.
+func _show_light() -> void:
+	var light: bool = state == State.DASH and sprite.animation.begins_with("dash") and sprite.frame in PHASE_LIGHT
+	$Shadow.visible = not light
+	sprite.rotation = facing.angle_to(_phase_way) if light else 0.0
 
 
 ## An enemy attack passed through Kiana during her roll's invulnerability.

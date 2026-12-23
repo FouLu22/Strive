@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-import clips, poser, small
+import clips, phase, poser, small
 
 OUT = clips.GAME/"assets/rebirth/hero"; PALETTE = Path(__file__).parent/"palette.png"; RIGS = {}; LINE = (22, 16, 32, 255)
 
@@ -59,8 +59,9 @@ def row(job):
     clip, i, pal = job; n = clips.CLIPS[clip][1]; strip = np.zeros((128, 128*n, 4), np.uint8); H, O = [], []
     for f in range(n):
         img, h, o, blink = draw(clip, i, f); c = small.shrink(img); c = tidy(eyes_shut(c) if blink else c)
+        if clip == 'dash': c = phase.frame(c, i, f)
         ys, xs = np.nonzero(c[..., 3]); assert xs.min() > 0 and ys.min() > 0 and xs.max() < 127 and ys.max() < 127, (clip, i, f, xs.min(), xs.max(), ys.min(), ys.max())
-        strip[:, 128*f:128*f+128] = matched(c, pal) if pal is not None else c; H.append(h); O.append(o)
+        strip[:, 128*f:128*f+128] = matched(c, np.vstack([pal, phase.LIGHT]) if clip == 'dash' else pal) if pal is not None else c; H.append(h); O.append(o)
     return clip, i, strip, H, O
 
 

@@ -1,4 +1,4 @@
-"""Export the mage at full detail: python characters/mage/full.py [--jobs 4] [clip ...]. Writes pages and layout.json to assets/rebirth/hero_full.
+"""Export the mage at full detail: python characters/mage/full.py [--jobs 4] [clip ...]. Writes pages, palettes and layout.json to assets/rebirth/hero_full.
 
 The poses are the ones render.py reduces to the 128 px sheets, kept at their drawn size (512 px cells, four pixels to one).
 Each clip becomes one page of palette numbers (0 is clear), with every frame trimmed and packed, so a page takes a
@@ -14,7 +14,7 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 import zstandard
-import clips, render, small
+import clips, phase, render, small
 
 OUT = clips.GAME/"assets/rebirth/hero_full"; WIDTH = 4096     # the largest page every browser can take
 CLIPS = [k for k, (kind, _) in clips.CLIPS.items() if kind in ('body', 'gesture', 'floating')]; EYES = np.array([.9, 1.2, .8])
@@ -24,7 +24,7 @@ def frame(clip, i, f):
     """One frame in its 512 px cell, without loose specks or pinholes."""
     c = small.blocks(render.draw(clip, i, f, True)[0], s=1)[:, :, 0].copy(); v = c[..., 3] > 0
     l, n = nd.label(v, np.ones((3, 3))); z = np.bincount(l.ravel()); c[v & (z[l] < 60)] = 0
-    v = c[..., 3] > 0; l, n = nd.label(~v); z = np.bincount(l.ravel()); c[~v & (z[l] <= 24)] = render.LINE; return c
+    v = c[..., 3] > 0; l, n = nd.label(~v); z = np.bincount(l.ravel()); c[~v & (z[l] <= 24)] = render.LINE; return phase.frame(c, i, f) if clip == 'dash' else c
 
 
 def palette():
@@ -35,8 +35,16 @@ def palette():
     return np.unique(np.vstack([q(px, 101), q(eye, 14), q(gold, 12)]), axis=0).astype(np.uint8)
 
 
+def with_light(pal):
+    """The palette of her dash: six of her colours that have a near twin make room for the light."""
+    pal = [tuple(int(v) for v in p) for p in pal]
+    for _ in phase.LIGHT:
+        a = np.array(pal, float)*EYES; d = ((a[:, None]-a[None])**2).sum(2); np.fill_diagonal(d, np.inf); pal.pop(int(np.unravel_index(d.argmin(), d.shape)[1]))
+    return np.array(pal+[tuple(c) for c in phase.LIGHT], np.uint8)
+
+
 def row(job):
-    clip, i, pal = job; tree = cKDTree(pal*EYES); out = []
+    clip, i, pal = job; tree = cKDTree((with_light(pal) if clip == 'dash' else pal)*EYES); out = []
     for f in range(clips.CLIPS[clip][1]):
         c = frame(clip, i, f); v = c[..., 3] > 0; ys, xs = np.nonzero(v); x, y = int(xs.min()), int(ys.min()); m = np.zeros(v.shape, np.uint8)
         assert x > 0 and y > 0 and xs.max() < 511 and ys.max() < 511, (clip, i, f); m[v] = tree.query(c[v][:, :3]*EYES)[1]+1; out.append((x, y, m[y:ys.max()+1, x:xs.max()+1]))
@@ -59,7 +67,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--out', default=str(OUT)); ap.add_argument('--palette', action='store_true'); ap.add_argument('clips', nargs='*'); A = ap.parse_args(); out = Path(A.out); out.mkdir(parents=True, exist_ok=True)
     colours = out/'palette.png'
     if A.palette or not colours.exists(): Image.fromarray(palette()[None]).save(colours)
-    pal = np.asarray(Image.open(colours).convert('RGB'))[0]; path = out/'layout.json'; L = json.loads(path.read_text()) if A.clips and path.exists() else {}; got = {}
+    pal = np.asarray(Image.open(colours).convert('RGB'))[0]; Image.fromarray(with_light(pal)[None]).save(out/'palette_dash.png'); path = out/'layout.json'; L = json.loads(path.read_text()) if A.clips and path.exists() else {}; got = {}
     with Pool(A.jobs) as pool:
         for clip, i, frames in pool.imap_unordered(row, [(c, i, pal) for c in (A.clips or CLIPS) for i in range(8)]):
             r = got.setdefault(clip, {}); r[i] = frames

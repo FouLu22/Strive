@@ -14,7 +14,8 @@ import views
 NAMES = "east south-east south south-west west north-west north north-east".split()
 #            z forward, height, foot pitch (+ toe up), toe follows
 REST = dict(legs=((0, 0, 0, 1), (0, 0, 0, 1)), stance=1., drop=0., lean=0., tilt=0., w=0., wave=1.,
-            arms=(None, None), open=(False, False), breath=0)
+            arms=(None, None), open=(False, False), breath=0,
+            bow=0., press=1., stream=0.)      # degrees her upper body tips forward, how much of its height shows, how far hair and scarf trail
 INKC = (6, 5, 12, 255)
 
 
@@ -29,6 +30,22 @@ def bone(img, a, b, a2, b2, tail=0.):
         t = (x-a[0])*u[0]+(y-a[1])*u[1]; q = -(x-a[0])*u[1]+(y-a[1])*u[0]
         t = np.where(t < 0, t, np.where(t < body, t*k, body*k+t-body)); return a2[0]+u2[0]*t-u2[1]*q, a2[1]+u2[1]*t+u2[0]*q
     return close(warp(img, f))
+
+
+def tipped(img, hip, neck, bow, press):
+    """Tip everything above the hips forward as one piece, so nothing on it comes apart. Her neck bends back a little to keep her eyes on
+    the way ahead, and the skirt follows half way. `press` shortens the body between hip and neck when it leans toward the viewer."""
+    if not bow and press == 1: return img
+    def f(x, y):
+        up = hip[1]-y; tall = hip[1]-neck[1]; y = np.where(up > 0, hip[1]-np.minimum(up, tall)*press-np.maximum(up-tall, 0), y); top = hip[1]-tall*press
+        k = .35*bow*smooth((top+45-y)/110.); a, b = np.radians(k), np.array([neck[0], top]); u, v = x-b[0], y-b[1]; x, y = b[0]+u*np.cos(a)+v*np.sin(a), b[1]-u*np.sin(a)+v*np.cos(a)
+        a = -np.radians(bow*(1-.45*smooth((y-hip[1])/50.))); u, v = x-hip[0], y-hip[1]; return hip[0]+u*np.cos(a)+v*np.sin(a), hip[1]-u*np.sin(a)+v*np.cos(a)
+    return close(warp(img, f))
+
+
+def clean(img):
+    """Tipping leaves saw teeth on her outline: smooth it, and ink what that fills in."""
+    m = img[..., 3] > 0; r = nd.median_filter(m, 5); img[m & ~r] = 0; img[r & ~m] = INKC; return img
 
 
 def mend(a):
@@ -118,8 +135,9 @@ class Front(View):
 
     def pose(s, **kw):
         q = {**REST, **kw}; v = s.v; fx, fz = s.f; cx, yb = v['cx'], v['yb']; lx = fz; lat3 = -fx; diag = abs(fx) > .1; w = q['w']; out = np.zeros((H, W, 4), np.uint8)
-        d = q['drop']; D = snap(d); LX = snap(fx*q['lean']); LY = snap(fz*q['lean']*.4); br = 4*q['breath']; T = q['tilt']; hipT, shT = -.125*T*lx, .075*T*lx; tip, reach = (.66, .80) if diag else (.72, 1.); st = q['stance']
+        d = q['drop']; D = snap(d); flow = q['stream']; LX = snap(fx*q['lean']); LY = snap(fz*q['lean']*.4); br = 4*q['breath']; T = q['tilt']; hipT, shT = -.125*T*lx, .075*T*lx; tip, reach = (.66, .80) if diag else (.72, 1.); st = q['stance']
         lk = lambda y: smooth((236-y)/84.)
+        tip_ = lambda img: tipped(img, (cx+LX*.2, 238+D), (cx+LX, 150+D), q['bow']*(np.sign(fx)*.8 if diag else 1), q['press'])
         parts = []; zl = {}
         for L in s.legs:
             left = L['sd']*np.sign(fz) > 0; own = 1 if left else -1; z, h, fa, tb = q['legs'][0 if left else 1]; zl[own*(1 if fz > 0 else -1)] = z/38.; z0 = z
@@ -153,23 +171,23 @@ class Front(View):
         def up(x, y):
             dx = np.zeros_like(x); dy = np.zeros_like(x)
             for _, x0, wd, sg, y0, y1, k in v['tails']:
-                u = np.clip(sg*(x-x0)/wd, 0, 1)*smooth((y-y0+4)/8.)*(1-smooth((y-y1)/8.)); lag = 2.4*u+.6*(y-60)/140.; A_ = u**1.4*k*q['wave']; dx += A_*2.6*np.sin(w-lag+1.9)-A_*np.sign(LX)*min(abs(LX), 12)*.5; dy += A_*6.6*np.sin(w-lag+1.6)
+                u = np.clip(sg*(x-x0)/wd, 0, 1)*smooth((y-y0+4)/8.)*(1-smooth((y-y1)/8.)); lag = 2.4*u+.6*(y-60)/140.; A_ = u**1.4*k*q['wave']; dx += A_*2.6*np.sin(w-lag+1.9)-A_*np.sign(LX)*min(abs(LX), 12)*.5; dy += A_*6.6*np.sin(w-lag+1.6)-u**1.3*k*flow*(9 if fz > 0 else 7); dx += sg*u**1.3*flow*6-fx*u*flow*14
             kh = smooth((y-176)/38.); ks = smooth((y-138)/26.)*(1-kh); u = np.clip(x-cx, -36, 36); far = np.clip((np.abs(x-cx)-46)/20., 0, 1); rise = br*(1-smooth((y-176)/24.))
             return x+dx+np.round(LX*lk(y)), y+D+np.round(LY*lk(y))-np.round(rise)+dy+(shT*ks+hipT*kh*(1-far))*u
         for fr, img in drawn:
-            if not fr: over(out, img)
-        over(out, warp(s.back, cloth(.12)))
+            if not fr: over(out, tip_(img))
+        over(out, tip_(warp(s.back, cloth(.12))))
         for k, img in sorted(parts, key=lambda t: t[0]): dk = 1-.16*np.clip(-k/34., 0, 1); over(out, tint(img, (dk, dk, 1-.10*np.clip(-k/34., 0, 1))))
-        if v['sash']: over(out, warp(s.sash, lambda x, y: (lambda c: (c[0]-np.clip((y-yb-6)/62., 0, 1.1)**1.5*(3.2*np.sin(w+.6)*q['wave']-3*fx*fw), c[1]))(cloth()(x, y))))
-        over(out, close(warp(s.coat, cloth()))); top = mend(warp(s.torso(gone), up))
+        if v['sash']: over(out, tip_(warp(s.sash, lambda x, y: (lambda c: (c[0]-np.clip((y-yb-6)/62., 0, 1.1)**1.5*(3.2*np.sin(w+.6)*q['wave']-3*fx*fw), c[1]))(cloth()(x, y)))))
+        over(out, tip_(close(warp(s.coat, cloth())))); top = tip_(mend(warp(s.torso(gone), up)))
         for k, (fr, img) in enumerate(drawn):
-            if fr and q['arms'][k] is None: over(out, img)
+            if fr and q['arms'][k] is None: over(out, tip_(img))
         over(out, top)
-        if s.pony is not None: over(out, warp(s.pony, lambda x, y: (lambda t: (x+LX+4.2*q['wave']*t**1.5*np.sin(w-2*t+2.2), y+D+LY-br+1.8*t*np.sin(2*w-1.5*t)))(np.clip((y-62)/140., 0, 1))))
+        if s.pony is not None: over(out, tip_(warp(s.pony, lambda x, y: (lambda t: (x+LX-fx*30*flow*t+4.2*q['wave']*t**1.5*np.sin(w-2*t+2.2), y+D+LY-br+1.8*t*np.sin(2*w-1.5*t)+26*flow*t*t))(np.clip((y-62)/140., 0, 1)))))
         for k, (fr, img) in enumerate(drawn):
-            if fr and q['arms'][k] is not None: over(out, img)
+            if fr and q['arms'][k] is not None: over(out, tip_(img))
         for _ in range(3): m = out[..., 3] > 0; g = ~m & (Y > yb-14+min(D, 0)) & (Y < yb+18+D) & (np.abs(X-cx-LX*.2) < 24) & np.roll(m, 1, 0) & (np.roll(m, -1, 0) | np.roll(m, -2, 0) | np.roll(m, -3, 0)); out[g] = INKC
-        out[~comps(out[..., 3] > 0, 60)] = 0; return out, hands
+        out[~comps(out[..., 3] > 0, 60)] = 0; return clean(out) if q['bow'] else out, hands
 
 
 def legshape(z, h, fa, drop):
@@ -197,7 +215,8 @@ class Side:
         return warp(img, f, lambda x, y: -np.floor(y/8)), th          # a folded knee: the thigh lies over the calf
 
     def pose(s, **kw):
-        q = {**REST, **kw}; g = s.g; w = q['w']; d = q['drop']; D = snap(d); LX = snap(q['lean']); br = 4*q['breath']; out = np.zeros((H, W, 4), np.uint8); wv = q['wave']; lk = lambda y: smooth((236-y)/84.)
+        q = {**REST, **kw}; g = s.g; w = q['w']; d = q['drop']; D = snap(d); flow = q['stream']; LX = snap(q['lean']); br = 4*q['breath']; out = np.zeros((H, W, 4), np.uint8); wv = q['wave']; lk = lambda y: smooth((236-y)/84.)
+        tip_ = lambda img: tipped(img, (188+LX*.2, 238+D), (184+LX, 150+D), q['bow'], q['press'])
         # her right leg is nearer in the east view, her left in the west view
         ln, lf = (q['legs'][0], q['legs'][1]) if s.west else (q['legs'][1], q['legs'][0]); still = ln == lf
         near_, tn = s.leg(g['leg'], *ln, d); far, tf = s.leg(g['leg_far'], *lf, d, (0, 0) if still else (-3, -3)); fwd, aft = max(tn, tf)/22., -min(tn, tf)/22.
@@ -206,7 +225,7 @@ class Side:
             return x+LX*lk(y)+e*(front*7*fwd-rear*8*max(aft, 0)+2.2*np.sin(w-1.-1.4*t-lag)*wv), y+sq+e*(rear*1.4*np.sin(w-1.8-t)*wv-front*1.2*fwd)
         def tail(x, y):
             u = np.clip((152-x)/116., 0, 1); lag = 2.6*u+.9*(y-60)/140.; A = u**1.35*wv
-            return x+np.round(LX*lk(y))+A*4*np.sin(w-lag+.6)-A*np.clip(LX, -12, 12)*.6, y+D-np.round(br*(1-smooth((y-176)/24.)))+A*7.5*np.sin(w-lag)
+            return x+np.round(LX*lk(y))+A*4*np.sin(w-lag+.6)-A*np.clip(LX, -12, 12)*.6-u*flow*10, y+D-np.round(br*(1-smooth((y-176)/24.)))+A*7.5*np.sin(w-lag)-u**1.2*flow*24
         flip = lambda p: (W-1-p[0], p[1]); K = (1, 0) if s.west else (0, 1); hands = [None, None]; arms = []
         for A, k in ((s.near, K[0]), (s.far, K[1])):
             sft = np.array([LX+(0 if A is s.near else 5), D-br-(0 if A is s.near else 2)], float); t = q['arms'][k]
@@ -217,9 +236,9 @@ class Side:
             if t.ndim == 2: el, t = t[0], t[1]
             if s.west and not rel: t = np.array(flip(t)); el = None if el is None else np.array(flip(el))
             img, h = A.draw(sft, t, el, q['open'][k]); hands[k] = h; arms.append(img)
-        over(out, arms[1]); over(out, warp(g['inner'], cloth)); over(out, warp(g['lin'], cloth)); over(out, far); over(out, near_); over(out, close(warp(g['coat'], cloth))); over(out, warp(g['sash'], lambda x, y: cloth(x, y, .5)))
-        over(out, mend(warp(g['body'], tail))); over(out, warp(g['strand'], lambda x, y: (x+LX+3.2*wv*np.clip((y-134)/50., 0, 1)**1.4*np.sin(w-1.6), y+D-br))); over(out, arms[0]); over(out, np.roll(np.roll(g['col'], LX, 1), D-br, 0))
-        out[~comps(out[..., 3] > 0, 60)] = 0
+        over(out, tip_(arms[1])); over(out, tip_(warp(g['inner'], cloth))); over(out, tip_(warp(g['lin'], cloth))); over(out, far); over(out, near_); over(out, tip_(close(warp(g['coat'], cloth)))); over(out, tip_(warp(g['sash'], lambda x, y: cloth(x, y, .5))))
+        over(out, tip_(mend(warp(g['body'], tail)))); over(out, tip_(warp(g['strand'], lambda x, y: (x+LX+3.2*wv*np.clip((y-134)/50., 0, 1)**1.4*np.sin(w-1.6), y+D-br)))); over(out, tip_(arms[0])); over(out, tip_(np.roll(np.roll(g['col'], LX, 1), D-br, 0)))
+        out[~comps(out[..., 3] > 0, 60)] = 0; out = clean(out) if q['bow'] else out
         if s.west: out = out[:, ::-1].copy(); hands = [flip(h) for h in hands]
         return out, [tuple(h) for h in hands]
 

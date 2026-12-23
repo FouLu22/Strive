@@ -47,6 +47,12 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
 - Walking and running frames follow the ground she covers. One drawn cycle is
   36 units walking and 48 running (`conjured_arsenal.gd`). Change those numbers
   together with `STRIDE` and `RZ` in `characters/mage/clips.py`.
+- Her dash is a phase. `characters/mage/phase.py` breaks the posed frames into slices of light
+  and draws frames 4 to 9 as light only. The clip has one frame per game tick, and `dash_end` lets her
+  rise from the slide when no direction is held. `DODGE` in `clips.py` holds the whole movement, and
+  `tipped` in `poser.py` leans her upper body as one piece so that no limb comes apart from it. `spells/phase_dash.py` draws the ribbon that stays where
+  she started, in 16 headings because an analog stick dashes between the eight. `STEPS` in
+  `phase.py` and `PHASE_LIGHT` in `kiana.gd` belong together.
 - The courtyard uses separate paving, compass, borders, architecture, animated
   fire, foliage, posts, signs and shadows. The original ground layer supplies
   collision and navigation. Enemy sprites retain their authored poses and

@@ -201,6 +201,11 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		return
 	if _transition_left > 0 and hero._has_action(_transition) and (moving or clip == &"idle"):
 		clip = _transition
+	# Standing still after a dodge she rides out the slide and rises before she idles.
+	var shown: String = hero.sprite.animation
+	if clip in [&"idle", &"stop"] and shown.begins_with("dash_") and (not shown.begins_with("dash_end_") or hero.sprite.is_playing()):
+		clip = &"dash_end"
+		_transition_left = 0.0
 	hero.sprite.speed_scale = 1.0
 	hero._play(clip)
 	if clip in [&"walk",&"run",&"sprint"]:
