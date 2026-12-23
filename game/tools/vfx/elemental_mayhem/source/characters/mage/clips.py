@@ -339,20 +339,27 @@ ICE = {
 }
 # The daggers dance. Quick flicks of the wrist, one hand then the other, light on her feet.
 LIGHTNING = {
-    'strike1': dict(lead={0: (5, 17, 2), .08: (3, 26, -6), .2: (32, 2, -12), .36: (24, -12, -6), .66: (8, 4, 5), 1: (4, 13, 9)}, off={0: (5, -14, 6), .2: (-8, -22, -4), .5: (-6, -22, -2), 1: (4, -13, 9)},
-                    lean={0: 5, .2: 15, .5: 9, 1: 4}, drop={0: 10, .2: 13, .5: 11, 1: 9}, step={0: .5, .2: 1.05, .6: .7, 1: .4}, turn=STILL, wave={0: 1.3, .25: 2.1, 1: 1.3}),
-    'strike2': dict(lead={0: (4, 13, 6), .2: (-9, 23, -4), .5: (-7, 23, -2), 1: (4, 13, 9)}, off={0: (5, -17, 2), .08: (3, -26, -6), .2: (32, -2, -13), .36: (24, 12, -7), .66: (8, -4, 5), 1: (4, -13, 9)},
-                    lean={0: 5, .2: 16, .5: 9, 1: 4}, drop={0: 9, .2: 14, .5: 11, 1: 9}, step={0: .5, .2: 1.1, .6: .7, 1: .4}, turn=STILL, wave={0: 1.4, .25: 2.1, 1: 1.3},
+    'strike1': dict(lead={0: (5, 17, 2), .08: (3, 26, -6), .2: (32, 2, -12), .36: (25, -10, -6), .7: (17, 7, -4), 1: (4, 13, 9)}, off={0: (5, -14, 6), .2: (-8, -22, -4), .5: (-8, -22, -2), .72: (-8, -21, 2), 1: (4, -13, 9)},
+                    lean={0: 5, .2: 15, .45: 11, .72: 1, 1: 4}, drop={0: 10, .2: 14, .45: 15, .72: 21, 1: 9}, step={0: .5, .2: 1.15, .72: 1.05, 1: .4}, turn=STILL, wave={0: 1.3, .25: 2.1, 1: 1.3},
+                    # toward the viewer the guard is one hand up at her shoulder and one low behind: two low hands sit on her hips
+                    S=dict(lead={0: (5, 17, 2), .08: (3, 26, -6), .2: (32, 2, -12), .36: (25, -10, -6), .7: (10, 22, -13), 1: (4, 13, 9)}, off={0: (5, -14, 6), .2: (-8, -22, -4), .5: (-12, -24, 0), .72: (-14, -22, 3), 1: (4, -13, 9)})),
+    'strike2': dict(lead={0: (15, 10, -2), .2: (-9, 23, -4), .5: (-8, 23, -2), .72: (-6, 21, 2), 1: (4, 13, 9)}, off={0: (-6, -21, 0), .08: (0, -26, -5), .2: (32, -2, -13), .36: (25, 10, -7), .7: (17, -7, -4), 1: (4, -13, 9)},
+                    lean={0: 1, .2: 16, .45: 12, .72: 3, 1: 4}, drop={0: 20, .2: 14, .45: 16, .72: 21, 1: 9}, step={0: 1, .2: 1.2, .72: 1.05, 1: .4}, turn=STILL, wave={0: 1.4, .25: 2.1, 1: 1.3},
                     # facing the viewer a jab is a dip and a tilt; on the diagonal her shoulders go in behind it
-                    S=dict(drop={0: 9, .07: 14, .2: 36, .46: 32, .75: 14, 1: 9}, roll={0: 0, .07: 6, .2: -11, .5: -8, .8: 0, 1: 0}, step={0: .5, .2: 1.6, .55: 1.4, 1: .4}),
-                    SE=dict(lean={0: 5, .07: -5, .2: 25, .46: 20, .75: 7, 1: 4}, drop={0: 9, .07: 18, .2: 28, .5: 24, 1: 9}, step={0: .5, .2: 1.7, .55: 1.5, .8: .7, 1: .4}, twist={0: 0, .12: -1, .5: -1, .6: 0, 1: 0}, off={0: (5, -17, 2), .08: (-3, -20, 0), .2: (36, -2, -12), .42: (35, 0, -10), .6: (20, 0, -2), 1: (4, -13, 9)})),
+                    S=dict(lead={0: (10, 22, -13), .2: (-9, 23, -4), .5: (-12, 24, 0), .72: (-14, 22, 3), 1: (4, 13, 9)}, off={0: (-14, -22, 3), .08: (0, -26, -5), .2: (32, -2, -13), .36: (25, 10, -7), .7: (10, -22, -13), 1: (4, -13, 9)}, drop={0: 20, .07: 20, .2: 36, .46: 32, .75: 23, 1: 9}, roll={0: 0, .07: 6, .2: -11, .5: -8, .8: 0, 1: 0}, step={0: 1, .2: 1.6, .55: 1.4, .75: 1.1, 1: .4}),
+                    SE=dict(lean={0: 1, .07: -5, .2: 25, .46: 20, .75: 7, 1: 4}, drop={0: 20, .07: 21, .2: 28, .5: 24, .75: 21, 1: 9}, step={0: 1, .2: 1.7, .55: 1.5, .78: 1.05, 1: .4}, twist={0: 0, .12: -1, .5: -1, .6: 0, 1: 0}, off={0: (-6, -21, 0), .08: (-6, -20, 0), .2: (36, -2, -12), .42: (35, 0, -10), .7: (17, -6, -3), 1: (4, -13, 9)})),
     # arms cross, then fly apart
-    'strike3': dict(lead={0: (8, 8, 2), .1: (18, -10, -8), .24: (22, 28, -14), .5: (8, 34, -12), .78: (4, 20, 2), 1: (4, 13, 9)}, off={0: (8, -8, 2), .1: (18, 10, -5), .24: (22, -28, -12), .5: (8, -34, -10), .78: (4, -20, 2), 1: (4, -13, 9)},
-                    lean={0: 6, .1: 14, .26: -4, .55: 0, 1: 4}, drop={0: 12, .1: 17, .26: 5, .6: 8, 1: 9}, step={0: .5, .12: .5, .26: 1, .6: .8, 1: .4}, turn=STILL, wave={0: 1.4, .28: 2.4, 1: 1.3}),
+    'strike3': dict(lead={0: (0, 18, 2), .1: (18, -10, -8), .24: (22, 28, -14), .5: (8, 34, -12), .8: (6, 28, 0), 1: (4, 13, 9)}, off={0: (14, -8, -2), .1: (18, 10, -5), .24: (22, -28, -12), .5: (8, -34, -10), .8: (6, -28, 0), 1: (4, -13, 9)},
+                    lean={0: 6, .1: 16, .26: -6, .5: -5, .8: 3, 1: 4}, drop={0: 21, .1: 25, .26: 7, .5: 11, .8: 20, 1: 9}, step={0: 1, .12: .9, .26: 1.15, .8: 1, 1: .4}, turn=STILL, wave={0: 1.4, .28: 2.4, 1: 1.3},
+                    # from the side arms thrown wide have no width: one stays out ahead, the other behind, and she sinks back into her knees
+                    **{d: dict(lead={0: (0, 18, 2), .1: (18, -10, -8), .24: (22, 28, -14), .5: (22, 26, -9), .8: (23, 12, 3), 1: (4, 13, 9)}, off={0: (14, -8, -2), .1: (18, 10, -5), .24: (-14, -28, -12), .5: (-18, -26, -8), .8: (-12, -20, 0), 1: (4, -13, 9)},
+                                   drop={0: 21, .1: 26, .26: 9, .5: 14, .8: 24, 1: 9}, step={0: 1, .12: .9, .26: 1.3, .8: 1.2, 1: .4}) for d in 'EW'}),
     # she coils over her back foot, hands gathered at the hip, and both shoot at the target
-    'strike4': dict(lead={0: (4, 22, 2), .14: (-6, 20, 6), .24: (-7, 19, 6), .36: (36, 8, -14), .6: (36, 8, -13), .82: (14, 13, 0), 1: (4, 13, 9)}, off={0: (4, -20, 2), .14: (4, 4, 8), .24: (3, 5, 8), .36: (36, -8, -14), .6: (36, -8, -13), .82: (14, -13, 0), 1: (4, -13, 9)},
-                    lean={0: 2, .15: -9, .24: -11, .37: 24, .62: 18, 1: 4}, drop={0: 9, .14: 24, .24: 27, .37: 18, .62: 15, 1: 8}, step={0: .4, .2: .6, .37: 1.5, .64: 1.2, 1: .4}, turn=STILL, wave={0: 1.4, .3: 2.6, 1: 1.3},
-                    N=dict(lead={0: (4, 22, 2), .14: (-6, 20, 6), .24: (-7, 19, 6), .36: (34, 14, -5), .6: (34, 14, -4), .82: (14, 13, 4), 1: (4, 13, 9)}, off={0: (4, -20, 2), .14: (4, -20, 8), .24: (3, -20, 8), .36: (34, -14, -5), .6: (34, -14, -4), .82: (14, -13, 4), 1: (4, -13, 9)})),
+    'strike4': dict(lead={0: (4, 22, 2), .14: (-6, 20, 6), .24: (-7, 19, 6), .36: (36, 8, -14), .6: (36, 8, -13), .82: (14, 13, 0), 1: (4, 13, 9)}, off={0: (4, -24, 0), .14: (4, 4, 8), .24: (3, 5, 8), .36: (36, -8, -14), .6: (36, -8, -13), .82: (14, -13, 0), 1: (4, -13, 9)},
+                    lean={0: 2, .15: -9, .24: -11, .37: 24, .62: 18, 1: 4}, drop={0: 19, .14: 25, .24: 28, .37: 20, .62: 18, 1: 8}, step={0: .9, .2: .8, .37: 1.5, .64: 1.2, 1: .4}, turn=STILL, wave={0: 1.4, .3: 2.6, 1: 1.3},
+                    # from the side her far hand stays below her chin while she coils
+                    **{d: dict(lead={0: (22, 12, 5), .14: (10, 14, 13), .24: (8, 14, 14), .36: (36, 8, -10), .6: (36, 8, -9), .82: (22, 13, 6), 1: (4, 13, 9)}, off={0: (-12, -20, 1), .14: (-6, -10, 9), .24: (-6, -10, 9), .36: (36, -8, -8), .6: (36, -8, -7), .82: (14, -13, 6), 1: (4, -13, 9)}) for d in 'EW'},
+                    N=dict(lead={0: (4, 22, 2), .14: (-6, 20, 6), .24: (-7, 19, 6), .36: (34, 14, 5), .6: (34, 14, 6), .82: (14, 13, 7), 1: (4, 13, 9)}, off={0: (4, -20, 2), .14: (4, -20, 8), .24: (3, -20, 8), .36: (34, -14, 5), .6: (34, -14, 6), .82: (14, -13, 7), 1: (4, -13, 9)}, drop={0: 19, .14: 14, .24: 8, .36: 42, .64: 38, .84: 18, 1: 8})),
     'dash_strike': dict(lead={0: (-6, 14, 2), .2: (36, 5, -12), .5: (36, 6, -11), 1: (4, 13, 9)}, off={0: (-6, -14, 2), .2: (32, -9, -15), .5: (33, -9, -14), 1: (4, -13, 9)},
                     lean={0: 24, .22: 26, .55: 19, 1: 5}, drop={0: 25, .22: 23, .56: 17, 1: 9}, step={0: 1.15, .24: 1.35, .56: 1.1, 1: .4}, turn=STILL, wave={0: 2, .3: 2.5, 1: 1.3}),
     # she becomes the bolt: low, long, arms swept back
@@ -376,6 +383,8 @@ EARTH = {
     # from low on her left it heaves upward
     'strike2': dict(lead={0: (10, -6, 8), .19: (4, -14, 14), .35: (30, 4, -10), .5: (18, 20, -30), .74: (12, 20, -19), 1: (5, 13, 5)}, off={0: (6, -14, 8), .19: (-2, -25, 12), .35: (28, -10, -4), .5: (12, 2, -26), .74: (9, -8, -14), 1: (3, -12, 6)},
                     lean={0: 5, .19: 12, .36: 10, .52: -12, .75: -5, 1: 2}, drop={0: 13, .19: 27, .36: 16, .52: 0, .76: 5, 1: 6}, step={0: .6, .19: .8, .36: 1.15, .6: .9, 1: .3}, turn=STILL, wave={0: 1.2, .4: 2.4, 1: 1.1},
+                    # from behind only the leading hand heaves; both go up once, for the last blow
+                    N=dict(off={0: (6, -14, 8), .19: (-2, -25, 12), .35: (28, -10, 2), .5: (12, -10, -4), .74: (9, -10, 0), 1: (3, -12, 6)}),
                     # facing right it falls from above first
                     E=dict(lead={0: (8, 4, -10), .1: (4, 4, -26), .22: (6, 4, -28), .32: (30, 3, -4), .4: (29, 3, 4), .54: (18, 8, -26), .74: (12, 12, -17), 1: (5, 13, 5)}, off={0: (4, -6, -6), .1: (0, -6, -22), .22: (2, -6, -23), .32: (25, -6, 0), .4: (24, -6, 7), .54: (12, -4, -22), .74: (9, -6, -12), 1: (3, -12, 6)},
                            lean={0: -2, .1: -9, .22: -11, .33: 17, .42: 14, .55: -10, .75: -5, 1: 2}, drop={0: 8, .1: 6, .22: 5, .33: 24, .42: 22, .56: 2, .76: 5, 1: 6})),
@@ -399,10 +408,13 @@ WATER = {
                     bow={0: 2, .14: -5, .3: -13, .37: 12, .5: 8, .7: 2, 1: 0},
                     # toward the viewer the bow arm goes up and out to the side, so the draw can be seen across her chest
                     S=dict(lead={0: (4, 9, 0), .14: (8, 22, -14), .3: (6, 29, -20), .5: (6, 28, -19), .78: (4, 20, -2), 1: (3, 11, 13)}, off={0: (6, -4, 2), .13: (12, 8, -8), .29: (4, -13, -8), .36: (-6, -30, -12), .54: (-6, -28, -6), .8: (0, -18, 8), 1: (0, -11, 14)},
-                           drop={0: 6, .16: 20, .3: 34, .37: 16, .5: 20, .8: 10, 1: 5}, roll={0: 0, .14: -4, .3: -10, .38: 8, .55: 5, .8: 0, 1: 0}, step={0: .5, .3: 1.6, .6: 1.3, 1: .25})),
+                           drop={0: 6, .16: 20, .3: 34, .37: 16, .5: 20, .8: 10, 1: 5}, roll={0: 0, .14: -4, .3: -10, .38: 8, .55: 5, .8: 0, 1: 0}, step={0: .5, .3: 1.6, .6: 1.3, 1: .25}),
+                    # from behind the draw is her weight going over the far foot, and the shot throws it back
+                    N=dict(lead={0: (12, 6, 4), .14: (26, 10, -4), .3: (27, 12, -7), .37: (33, 20, -22), .55: (32, 18, -19), .8: (16, 11, 3), 1: (3, 11, 13)}, drop={0: 6, .16: 24, .3: 36, .37: 14, .5: 19, .8: 11, 1: 5}, roll={0: 0, .16: -8, .3: -14, .38: 11, .55: 7, .8: 0, 1: 0}, step={0: .5, .3: 1.5, .6: 1.2, 1: .25})),
     # low and to the other side
     'strike2': dict(lead={0: (14, -4, 4), .14: (28, -6, -4), .3: (35, 0, -8), .55: (35, 0, -7), .8: (16, 8, 4), 1: (3, 11, 13)}, off={0: (8, -6, 4), .13: (18, 6, -5), .29: (-12, 14, -8), .36: (-20, 22, -6), .56: (-18, 23, -2), .8: (0, 2, 8), 1: (0, -11, 14)},
                     lean={0: 4, .3: 7, .42: 11, 1: 2}, bow={0: 3, .14: 6, .3: -6, .38: 18, .55: 13, .8: 3, 1: 0}, drop={0: 12, .3: 24, .5: 20, 1: 6}, step={0: .6, .3: 1.25, .6: 1.1, 1: .25}, turn=STILL, wave={0: 1.2, .4: 1.9, 1: 1.1},
+                    N=dict(lead={0: (14, 10, 6), .14: (24, 16, -10), .3: (24, 20, -20), .37: (34, 8, -8), .55: (33, 8, -6), .8: (16, 10, 4), 1: (3, 11, 13)}, drop={0: 12, .3: 14, .38: 38, .55: 33, .8: 16, 1: 6}, roll={0: 0, .16: 6, .3: 12, .38: -12, .55: -9, .8: 0, 1: 0}, step={0: .6, .3: 1.3, .38: 1.6, .6: 1.3, 1: .25}),
                     **{d: dict(off={0: (8, -6, 4), .13: (14, 6, 4), .29: (-14, 10, 3), .36: (-23, 14, -2), .56: (-20, 14, 3), .8: (-4, 2, 10), 1: (0, -11, 14)}) for d in 'EW'}),     # the drawing arm stays under her chin
     # she rises onto her toes, draws from the sky and lets three waves go
     'strike3': dict(lead={0: (10, 10, -8), .14: (18, 10, -32), .32: (34, 4, -17), .58: (33, 5, -15), .82: (15, 11, 2), 1: (3, 11, 13)}, off={0: (8, -8, -4), .14: (12, -13, -28), .32: (-18, -10, -17), .39: (-32, -16, -22), .6: (-30, -20, -14), 1: (0, -11, 14)},
@@ -441,7 +453,7 @@ def floating(i, f, n, element, clip):
         pose['stream'] = float(np.clip(.035*(late(t-.03)-late(t-.15)), -.6, 1.2)) if 'fly' not in P else float(v['fly'])                 # hair and scarf answer what her body did a moment ago
     pose['wave'] = float(v['wave']); bow = 0 if walking or spun else bow
     if view == 6 and not walking and not spun and 'N' in PHRASES[element][clip]: pose['drop'] *= 1+.15*float(np.clip((bow-8)/12, 0, 1))      # from behind the knees don't show, so the drop has to say it all
-    if view in (2, 6) and not walking and not spun and 'SN'[view//4] not in PHRASES[element][clip]:       # toward the viewer and away a lean doesn't show at all: she stretches up in the wind-up, dives into her knees with the blow, and her weight goes over one foot
+    if view in (2, 6) and not walking and not spun and 'drop' not in PHRASES[element][clip].get('SN'[view//4], {}):       # toward the viewer and away a lean doesn't show at all: she stretches up in the wind-up, dives into her knees with the blow, and her weight goes over one foot
         hit, back = (float(np.clip(q, 0, 1)) for q in ((bow-6)/11, -bow/10)); pose['drop'] = pose['drop']*(1-.55*back)+hit*max((40 if view == 6 else 34)-pose['drop'], 8); pose['sway'] = pose['sway']*1.5+8*hit*(1 if m_ else -1); pose['bow'] += 7*hit*(1 if m_ else -1)
     sink = max(pose['drop']-10, 0)*.25; ramp = lambda q, a, b: (lambda v: v*v*(3-2*v))(float(np.clip((q-a)/(b-a), 0, 1)))
     def at(p, side):
@@ -465,8 +477,9 @@ def floating(i, f, n, element, clip):
                 q = ramp(d, 14, 26); px += (64+out*(15 if side < 0 else min(max(out*(px-64), 5), 8))-px)*q; py += (75+.2*max(h, 0)+sink-(5 if side < 0 else 0)-py)*q
                 q = ramp(-d, 4, 16); px += (64+out*30-px)*q; py += (69+.5*h-py)*q
             if view == 6:
-                px = 64+out*max(out*(px-64), 19); q = ramp(tip, 8, 20)*ramp(h, -10, -2)*ramp(d, 14, 24); px += (64+out*20-px)*q; py += (53+sink-py)*q    # both hands stay out ahead of her, on the weapon's side                                          # seen from behind, her hair would hide a hand that stays close
-            if view == 6 and side < 0 and out < 0 and h > -18: px, py = min(px, 43), max(py, 81+.5*sink)       # below her scarf, or it hides the arm
+                px = 64+out*max(out*(px-64), 19); q = ramp(tip, 8, 20)*ramp(h, -10, -2)*ramp(d, 14, 24); px += (64+out*20-px)*q; py += (53+sink+17*ramp(h, -2, 4)-py)*q    # both hands stay out ahead of her, on the weapon's side                                          # seen from behind, her hair would hide a hand that stays close
+            if view == 6 and side < 0 and out < 0: q = ramp(h, -25, -17) if clip == 'strike3' else float(h > -18); px, py = px*(1-q)+min(px, 43)*q, py*(1-q)+max(py, 81+.5*sink)*q       # below her scarf, or it hides the arm
+            if view in (5, 7) and i == view and side < 0 and element == 'lightning' and h > -8: px = 64+out*max(out*(px-64), 19); py = max(py, 74+.6*sink)       # the hand held back shows beside her hip
             if i == 1 == view and side > 0 and d > 24: px, py = px+6, py-5
             if i in (0, 4) and view != i and side > 0 and t > .25: px = 64+x*max(x*(px-64), 24)              # the open hand stays out in front as her body turns past it
             if view == 7 and side > 0: q = ramp(h, -28, -14); px = max(px, min(67+.95*d, 95)); py = max(py, py*(1-q)+(53 if d > 8 else 64)*q)       # past her cheek, and behind her hip while it winds up
