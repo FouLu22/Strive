@@ -67,7 +67,7 @@ def pump_arm(i, k, s, s2):
     """Her arm as she runs toward or away from the viewer: the fist rises to her breastbone in front and the elbow flares out behind.
     A swing seen end on has no width of its own, so these poses are set by eye instead of by the angle."""
     side = 2*k-1; t, h = (s+1)/2, (s2+1)/2; out = math.sin(math.pi*h)
-    return dict(elbow=(side*(15-9*t), -15+4*t-4*out), hand=(side*(20-32*h+6*out), -16-44*h))
+    return dict(elbow=(side*(19-10*t), -17+3*t-5*out), hand=(side*(20-32*h), -30-34*h-5*out))
 
 
 def run(i, p, k=1., arms=True, lean=8, extra=0., bow=13., pump=1., press=.97):
