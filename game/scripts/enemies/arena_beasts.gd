@@ -51,6 +51,19 @@ static func install(sprite: AnimatedSprite2D) -> void:
 			if clip.begins_with("attack") and slots.has(path % first_extra):
 				for i in SETTLE.size():
 					library.add_frame(clip, _cut(page, slots[path % (first_extra + i)]), SETTLE[i])
+		# Clips drawn for the arena alone, with how long each frame stays as a fifth number:
+		# .../jelly/<clip>/ is the slime's jelly, .../added/<clip>/ the boar's pawing, toss and daze.
+		for slot: String in slots:
+			var jelly := slot.contains("/jelly/")
+			if not jelly and not slot.contains("/added/"):
+				continue
+			var folder := slot.get_base_dir().get_file()
+			var clip := StringName("jelly_" + folder if jelly else folder)
+			if not library.has_animation(clip):
+				library.add_animation(clip)
+				library.set_animation_loop(clip, clip == &"jelly_idle")
+				library.set_animation_speed(clip, 7.0 if clip == &"jelly_idle" else 20.0)
+			library.add_frame(clip, _cut(page, slots[slot]), slots[slot][4])
 		library.set_meta(&"arena_beast", true)
 		pages[key] = library
 	# Keep the size independent of material overrides such as damage flashes.
@@ -60,6 +73,8 @@ static func install(sprite: AnimatedSprite2D) -> void:
 		sprite.position.y += 3.0
 	elif key == "wolf":
 		sprite.position.y += 3.0   # its paws stand in its shadow, not behind it
+	elif key == "boar":
+		sprite.position.y += 2.0
 	sprite.sprite_frames = pages[key]
 
 

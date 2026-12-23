@@ -55,6 +55,9 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
 - The wolf's run and lunge are posed by `characters/wolf_motion.py` from its own standing drawing. Run
   it with `install` after `beasts.py`. `HOLDS` in `arena_beasts.gd` says how long each lunge drawing stays up,
   and `SETTLE` the three drawings after the landing, while the wolf recovers.
+- The slime's jelly (`characters/slime_motion.py`) and the boar's pawing, tusk toss and daze (`characters/boar_motion.py`)
+  are bent from their own standing drawings in the same way. Their frames sit on the same page as `/jelly/` and `/added/` slots,
+  whose fifth number says how long a frame stays. The clips last as long as the timers in `slime.gd` and `boar.gd`.
 - Look at new poses with `python characters/mage/sheet.py <folder> all <clip>` before exporting them. After a pose changes
   run `render.py` and then `full.py` with the same clip names, and never give `full.py` a clip where she holds a weapon.
 - Seen from the side she reaches with the far arm and swings the near one back, except in clips that turn her.
