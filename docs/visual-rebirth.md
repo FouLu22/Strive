@@ -46,7 +46,14 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
   infusion reuses draw frames and shield gameplay keeps its cardinal guard rule.
 - Walking and running frames follow the ground she covers. One drawn cycle is
   36 units walking and 48 running (`conjured_arsenal.gd`). Change those numbers
-  together with `STRIDE` and `RZ` in `characters/mage/clips.py`.
+  together with `STRIDE` and the run's `GZ` track in `characters/mage/clips.py`. The planted foot must
+  travel back as fast as the ground. Each has its own start and stop (`start`, `run_start`, `stop`, `run_stop`).
+- Her whole body takes part in every action. In a pose, `bow` tips her torso, `sway` moves her weight,
+  `stream` trails her hair and scarf and `look` turns her head against the tip. A strike without its own
+  `bow` track takes one from its `lean`. `twist` draws her from the neighbouring view for a wind-up or
+  follow-through, except where `FLIPS` says her scarf would change sides.
+- The wolf's run and lunge are posed by `characters/wolf_motion.py` from its own standing drawing. Run
+  it with `install` after `beasts.py`. `HOLDS` in `arena_beasts.gd` says how long each lunge drawing stays up.
 - Her dash is a phase. `characters/mage/phase.py` breaks the posed frames into slices of light
   and draws frames 4 to 9 as light only. The clip has one frame per game tick, and `dash_end` lets her
   rise from the slide when no direction is held. `DODGE` in `clips.py` holds the whole movement, and

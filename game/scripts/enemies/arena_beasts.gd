@@ -2,6 +2,12 @@ extends RefCounted
 ## Dress the three Arena sparring partners without mutating their original
 ## shared frames, playback clocks, movement or physical squash animations.
 const ROOT := "res://assets/rebirth/beasts/"
+## How long each drawing of a clip stays up, against the others. The wolf hangs in the air at full stretch and
+## comes down before its lunge ends (lunge_time in wolf.gd), instead of rushing through and sliding in its last pose.
+const LUNGE := [1.0, 0.8, 2.8, 2.4, 1.8, 1.0]
+const HOLDS := {"wolf": {"attack_east": LUNGE, "attack_west": LUNGE, "attack_south": LUNGE, "attack_north": LUNGE}}
+## Clips drawn for the Arena that the original frames never had: a lunge seen from behind.
+const ADDED := {"wolf": {"attack_north": ["attack_south", "res://assets/characters/enemies/wolf/animations/attack/north/frame_%03d.png"]}}
 static var pages := {}
 
 
@@ -27,12 +33,16 @@ static func install(sprite: AnimatedSprite2D) -> void:
 				var frame := source.get_frame_texture(clip, column)
 				if not slots.has(frame.resource_path):
 					return # The visual-swap test supplies flat, in-memory stand-ins.
-				var rect: Array = slots[frame.resource_path]
-				var tex := AtlasTexture.new()
-				tex.atlas = page
-				tex.region = Rect2(rect[0], rect[1], rect[2], rect[3])
-				tex.filter_clip = true
-				library.set_frame(clip, column, tex, source.get_frame_duration(clip, column))
+				var tex := _cut(page, slots[frame.resource_path])
+				var holds: Array = HOLDS.get(key, {}).get(String(clip), [])
+				library.set_frame(clip, column, tex, holds[column] if holds else source.get_frame_duration(clip, column))
+		for clip in ADDED.get(key, {}):
+			var like := StringName(ADDED[key][clip][0])
+			library.add_animation(clip)
+			library.set_animation_loop(clip, source.get_animation_loop(like))
+			library.set_animation_speed(clip, source.get_animation_speed(like))
+			for column in source.get_frame_count(like):
+				library.add_frame(clip, _cut(page, slots[ADDED[key][clip][1] % column]), HOLDS[key][clip][column])
 		library.set_meta(&"arena_beast", true)
 		pages[key] = library
 	# Keep the size independent of material overrides such as damage flashes.
@@ -41,3 +51,11 @@ static func install(sprite: AnimatedSprite2D) -> void:
 	if key == "slime":
 		sprite.position.y += 3.0
 	sprite.sprite_frames = pages[key]
+
+
+static func _cut(page: Texture2D, rect: Array) -> AtlasTexture:
+	var tex := AtlasTexture.new()
+	tex.atlas = page
+	tex.region = Rect2(rect[0], rect[1], rect[2], rect[3])
+	tex.filter_clip = true
+	return tex
