@@ -7,6 +7,8 @@ const ROOT := "res://assets/rebirth/beasts/"
 const LUNGE := [1.0, 0.8, 2.8, 2.4, 1.8, 1.0]
 const HOLDS := {"wolf": {"attack_east": LUNGE, "attack_west": LUNGE, "attack_south": LUNGE, "attack_north": LUNGE}}
 ## Clips drawn for the Arena that the original frames never had: a lunge seen from behind.
+## The attack also goes on after its last original frame: weight settling, then a breath, while the wolf recovers.
+const SETTLE := [2.5, 3.0, 4.0]
 const ADDED := {"wolf": {"attack_north": ["attack_south", "res://assets/characters/enemies/wolf/animations/attack/north/frame_%03d.png"]}}
 static var pages := {}
 
@@ -43,6 +45,12 @@ static func install(sprite: AnimatedSprite2D) -> void:
 			library.set_animation_speed(clip, source.get_animation_speed(like))
 			for column in source.get_frame_count(like):
 				library.add_frame(clip, _cut(page, slots[ADDED[key][clip][1] % column]), HOLDS[key][clip][column])
+		for clip in library.get_animation_names():
+			var path := "res://assets/characters/enemies/%s/animations/%s/frame_%%03d.png" % [key, String(clip).replace("_", "/")]
+			var first_extra := library.get_frame_count(clip)
+			if clip.begins_with("attack") and slots.has(path % first_extra):
+				for i in SETTLE.size():
+					library.add_frame(clip, _cut(page, slots[path % (first_extra + i)]), SETTLE[i])
 		library.set_meta(&"arena_beast", true)
 		pages[key] = library
 	# Keep the size independent of material overrides such as damage flashes.
@@ -50,6 +58,8 @@ static func install(sprite: AnimatedSprite2D) -> void:
 	sprite.scale *= 0.5
 	if key == "slime":
 		sprite.position.y += 3.0
+	elif key == "wolf":
+		sprite.position.y += 3.0   # its paws stand in its shadow, not behind it
 	sprite.sprite_frames = pages[key]
 
 

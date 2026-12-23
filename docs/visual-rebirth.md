@@ -53,7 +53,13 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
   `bow` track takes one from its `lean`. `twist` draws her from the neighbouring view for a wind-up or
   follow-through, except where `FLIPS` says her scarf would change sides.
 - The wolf's run and lunge are posed by `characters/wolf_motion.py` from its own standing drawing. Run
-  it with `install` after `beasts.py`. `HOLDS` in `arena_beasts.gd` says how long each lunge drawing stays up.
+  it with `install` after `beasts.py`. `HOLDS` in `arena_beasts.gd` says how long each lunge drawing stays up,
+  and `SETTLE` the three drawings after the landing, while the wolf recovers.
+- Look at new poses with `python characters/mage/sheet.py <folder> all <clip>` before exporting them. After a pose changes
+  run `render.py` and then `full.py` with the same clip names, and never give `full.py` a clip where she holds a weapon.
+- Seen from the side she reaches with the far arm and swings the near one back, except in clips that turn her.
+- Gathering an element (`LIFT`, `CALL` in `clips.py`) and summoning a weapon move her whole body. A summon keeps
+  playing while she stands after the weapon switch is over; the switch itself takes as long as before.
 - Her dash is a phase. `characters/mage/phase.py` breaks the posed frames into slices of light
   and draws frames 4 to 9 as light only. The clip has one frame per game tick, and `dash_end` lets her
   rise from the slide when no direction is held. `DODGE` in `clips.py` holds the whole movement, and

@@ -179,13 +179,15 @@ func locomotion(delta: float, dir: Vector2) -> void:
 	var moving := dir.length() > 0.1
 	var clip: StringName = hero._stand_action()
 	if moving:
-		if _travel == 0:
+		var moved: bool = _travel > 0 or (_transition_left > 0 and _transition.ends_with("stop"))   # still braking counts: a stick flicked across lets go for a moment
+		if moved and absf(_last_heading.angle_to(hero.facing)) > PI * 0.42:
+			_transition = "run_turn" if hero.running else "turn"
+			_transition_left = 0.1
+			_motion = 0.0  # the stride picks up where the drawn turn or start leaves it
+		elif _travel == 0:
 			_transition = "run_start" if hero.running else "start"
 			_transition_left = 0.085
-			_motion = 0.0  # the stride picks up where the drawn start leaves it
-		elif absf(_last_heading.angle_to(hero.facing)) > PI * 0.42:
-			_transition = "turn"
-			_transition_left = 0.05
+			_motion = 0.0
 		_last_heading = hero.facing
 		_travel += delta
 		_motion += hero.get_position_delta().length()
@@ -200,7 +202,7 @@ func locomotion(delta: float, dir: Vector2) -> void:
 	_transition_left = maxf(0, _transition_left - delta)
 	if phase == "summon" and not moving:
 		hero._play(pose(&"summon"))
-		_frame(progress)
+		_frame(progress * 0.6)   # up to the call; her hand comes down after the switch, while she stands
 		return
 	if _transition_left > 0 and hero._has_action(_transition) and (moving or clip == &"idle"):
 		clip = _transition
@@ -210,6 +212,9 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		clip = &"dash_end"
 		_transition_left = 0.0
 	hero.sprite.speed_scale = 1.0
+	if clip == &"idle" and weapon != "" and shown.contains("_summon_") and aim == hero.facing and hero.sprite.frame < hero.sprite.sprite_frames.get_frame_count(shown) - 1:
+		hero.sprite.play()
+		return
 	hero._play(clip)
 	if clip in [&"walk",&"run",&"sprint"]:
 		var length := 48.0 if hero.running else 36.0  # ground covered by one cycle of the drawn stride

@@ -133,10 +133,13 @@ def body(i, f, n, name):
     if name in ('dash', 'dash_end'): return dodge(i, f if name == 'dash' else 20+f*1.25)
     if name == 'start': return blend(dict(drop=8), {**walk(i, .03+f*.055), 'bow': 0 if i in (2, 6) else 5.}, (f+1.4)/4.4)
     if name == 'run_start': return blend(dict(drop=19, lean=4, bow=0 if i in (2, 6) else 9), run(i, .05+f*.065, .9, lean=12, bow=19.), (f+1.4)/4.4)       # she falls into the run: the body goes first and the hair is late
-    if name == 'turn': return dict(legs=((16-10*f, 0, 0, 1), (-18+8*f, 0, -18+6*f, .5)), stance=.5, drop=14-4*f, lean=[-6, 2, 8][f], tilt=[-.7, 0, .7][f], w=f*.7, wave=1.4, arms=(back_arm(i, 0, .5-.5*f), back_arm(i, 1, -.5+.5*f)))
+    if name in ('turn', 'run_turn'):                      # she was going the other way: the foot behind her stops that, her hips sink, and she drives off it into the new stride. The hair comes round last.
+        hard = 1. if name == 'run_turn' else .55; brace = dict(legs=((14*hard, 0, 0, 1), (-62*hard, 0, -34*hard, .5))[::-1 if i in (3, 7) else 1], stance=1-.7*hard, drop=36*hard, lean=5*hard, bow=0 if i in (2, 6) else 17*hard, press=1-.05*hard*(i in (2, 6)), sway=0, w=0., arms=(back_arm(i, 0, 1.1*hard), back_arm(i, 1, -.8*hard)))
+        on = run(i, .03+f*.055, .9, lean=12, bow=19.) if hard == 1 else {**walk(i, .02+f*.05), 'bow': 0 if i in (2, 6) else 5.}
+        return {**blend(brace, on, [0, .16, .45, .78, 1][f]), 'stream': [-.7, -.35, .5, 1, .8][f]*hard, 'wave': 1.8}
     if name in ('stop', 'run_stop'):
         a = [1, .85, .55, .25, .06][f]; hard = 1. if name == 'run_stop' else .5; tip = ([5, -9, -9, -5, -1] if hard == 1 else [-3, -5, -4, -2, 0])[f]*(1 if i % 4 == 0 else .8)       # heels in, weight back, and what trailed behind her swings past
-        return dict(legs=((26*a+36*a*hard, 0, 17*a, 1), (-30*a, 0, -24*a, .5)), stance=1-.8*a, drop=[24, 26, 18, 8, 2][f]*(.4+.6*hard), lean=-9*a*(hard < 1 or f > 0), bow=0 if i in (2, 6) else tip, stream=[.8, .35, -.3, -.45, -.12][f]*hard, tilt=.5*a, w=2+f*.5, wave=1.5,
+        return dict(legs=((26*a+36*a*hard, 0, 17*a, 1), (-30*a, 0, -24*a, .5))[::-1 if i in (3, 7) else 1], stance=1-.8*a, drop=[24, 26, 18, 8, 2][f]*(.4+.6*hard), lean=-9*a*(hard < 1 or f > 0), bow=0 if i in (2, 6) else tip, stream=[.8, .35, -.3, -.45, -.12][f]*hard, tilt=.5*a, w=2+f*.5, wave=1.5,
                     arms=(back_arm(i, 0, .9*a), back_arm(i, 1, (.55-1.1*(hard == 1 and f == 0))*a)))
     raise KeyError(name)
 
@@ -191,6 +194,10 @@ THRUST = dict(reach={0: .8, 1: 1.12, 2: 1.1, 4: 1, 7: .9, 9: .6, 11: .25}, up={0
 BURST = dict(up={0: .35, 1: .85, 2: 1.05, 3: 1, 6: .9, 8: .45, 10: .1, 13: 0}, out={0: .2, 1: .8, 2: 1.1, 3: 1, 6: 1.05, 8: 1, 10: .5, 13: 0}, drop={0: 30, 1: 8, 2: -5, 3: -4, 5: 0, 8: 20, 9: 21, 11: 10, 13: 2},
              bow={0: 14, 1: -8, 2: -17, 3: -16, 6: -9, 8: 8, 9: 9, 11: 3, 13: 0}, step={0: 26, 2: 20, 6: 22, 9: 24, 13: 4}, stream={0: 0, 1: .2, 2: .7, 4: 1.1, 6: .5, 8: -.4, 10: -.2, 13: 0}, wave={0: 1.2, 2: 2.2, 6: 1.8, 13: 1})
 
+#           the hand goes up to gather magic (from standing), and calls one more element (from the gathered stance)
+LIFT = dict(up={0: .1, .25: -.05, .6: 1.12, .8: 1.05, 1: 1}, drop={0: 12, .25: 25, .6: 8, .8: 14, 1: 17}, bow={0: 5, .25: 12, .6: -12, .8: -8, 1: -6}, step={0: 16, .4: 34, 1: 34}, stream={0: 0, .25: .2, .6: -.3, .8: .5, 1: .3}, wave={0: 1.2, .6: 2, 1: 1.6})
+CALL = dict(up={0: .55, .15: .25, .45: 1.25, .65: 1.15, 1: 1}, drop={0: 24, .15: 28, .45: 3, .65: 9, 1: 17}, bow={0: 6, .15: 10, .45: -15, .65: -11, 1: -6}, step={0: 36, .45: 32, 1: 34}, stream={0: .2, .15: .1, .45: -.4, .65: .7, 1: .3}, wave={0: 1.7, .45: 2.3, 1: 1.6})
+
 
 FALL = dict(hit={0: 1, .08: 1, .22: .3, .34: 0, 1: 0}, one={0: 0, .12: 0, .34: 1, 1: 1}, two={0: 0, .26: 0, .42: 1, 1: 1}, land={0: 0, .4: 0, .45: 7, .54: 0, 1: 0}, bow={0: -16, .08: -22, .24: -8, .42: 10, .5: 5, .58: 12, .76: 52, .84: 60, .91: 55, 1: 57},
             look={0: -.4, .15: -.4, .4: .1, .6: -.1, .8: -.4, 1: -.4}, stream={0: -.5, .1: -.6, .3: .3, .42: -.4, .6: .1, .72: .4, .84: -.4, 1: -.5}, limp={0: 0, .6: 0, .72: -6, .8: 10, .88: 38, .94: 52, 1: 48})
@@ -211,11 +218,11 @@ def gesture(i, f, n, name):
         arms = tuple(swing_arm(i, j, 1.1*hit+limp*(1 if not depth else .1)-.12*two, -.3*(1-limp), 60, 14+20*hit, 10*hit) for j in (0, 1))
         if depth:                             # seen end on, a fold is a body that gets shorter over her knees, with one hand down to hold it
             down = lambda j, o: dict(elbow=((2*j-1)*(10+8*limp)*o, 6*limp*o), hand=((2*j-1)*((20 if i == 2 else 26)*o), (40 if j == k else 6)*limp*o)); arms = tuple({a: tuple(np.array(arms[j][a])*(1-limp)+np.array(down(j, 1)[a])*limp) for a in ('elbow', 'hand')} for j in (0, 1))
-        return dict(legs=legs, stance=1-.45*one, drop=54*one+26*two+q['land'], lean=-14*hit+8*one, limp=q['limp'], bow=q['bow']*(-.2*SIN[i] if depth else .9 if i % 4 else 1), press=1-(.0078 if i == 2 else .0068)*max(q['bow'], 0)*depth, look=q['look']*(1 if not depth else 1.5), stream=q['stream'],
+        return dict(legs=legs, stance=1-.45*one, drop=54*one+26*two+q['land'], lean=-14*hit+8*one, limp=q['limp']*(.35 if depth else .6 if i % 4 else 1), bow=q['bow']*(-.2*SIN[i] if depth else .9 if i % 4 else 1), press=1-(.0078 if i == 2 else .0068)*max(q['bow'], 0)*depth, look=q['look']*(1 if not depth else 1.5), stream=q['stream'],
                     w=w*.6, wave=1+hit, blink=g > .05, arms=arms), i, k
     if name == "hurt":                        # the first frame is already the blow; the rest is getting over it
         a = [1, 1, .92, .76, .54, .32, .14, .03][f]; late = [1, .9, .5, 0, -.35, -.4, -.2, 0][f]; depth = i in (2, 6)
-        return dict(legs=((26*a, 8*a*(f < 3), 18*a, 1), (-58*a, 0, -24*a, .5)), stance=1-.6*a, drop=(34 if depth else 22)*a, lean=-20*a, bow=9*SIN[i]*a if depth else -20*a*(.8 if i % 4 else 1), press=1-.05*a*depth, look=.35-.9*a, stream=-.55*late, tilt=.9*a*depth, w=1+.7*f, wave=1.8,
+        return dict(legs=((26*a, 8*a*(f < 3), 18*a, 1), (-58*a, 0, -24*a, .5))[::-1 if i in (3, 7) else 1], stance=1-.6*a, drop=(34 if depth else 22)*a, lean=-20*a, bow=9*SIN[i]*a if depth else -20*a*(.8 if i % 4 else 1), press=1-.05*a*depth, look=.35-.9*a, stream=-.55*late, tilt=.9*a*depth, w=1+.7*f, wave=1.8,
                     blink=f < 5, sway=(16*SIN[i]*a if depth else 0), arms=(dict(elbow=(-22*a, -8*a), hand=(-46*a, -26*a)), dict(elbow=(20*a, -14*a), hand=(40*a, -50*a))) if depth else (swing_arm(i, 0, 1.35*a, .4, 46, 34, 6*a), swing_arm(i, 1, 1.05*a, .4, 46, 48, 6*a))), i, k
     if name == "item_get": x, y = 64+sg*(17-5*t), 70-44*t; both = (128-x, y); pose = dict(breath=t, w=w)
     elif name == "self_shock": x, y = 64+sg*(22+4*(f % 2)), 52+8*(f % 2); both = (128-x, y+4); pose = dict(legs=((12, 0, 0, 1), (-14, 0, -10, .5)), drop=12+4*(f % 2), lean=12*(-1)**f, w=w*2, wave=2.)
@@ -223,9 +230,15 @@ def gesture(i, f, n, name):
         q = {j: float(track(v, f)) for j, v in BURST.items()}; depth = i in (2, 6); a = q['up']; x, y = 64+sg*(15+13*q['out']), 76-44*a+q['drop']*.2; both = (128-x+(sg*7 if i in (5, 7) else 0), y+3)      # from behind, the far hand stays hidden instead of showing a scrap
         pose = dict(legs=lunge(i, q['step'], q['step']*.9, lead='right' if i in (3, 7) else None, heel=.5*q['step']), stance=1-.006*q['step'], drop=q['drop'], bow=0 if depth else q['bow']*(.8 if i % 4 else 1), press=1+.002*q['bow']*(i == 2), breath=max(a, 0), look=.35, stream=q['stream'], w=.7*f, wave=q['wave'])
     elif name in ("cast_raise", "cast_charge", "cast_queue"):
-        r = t if name == "cast_raise" else .85+.15*math.sin(t*TAU); x, y = 64+sg*(16+7*r), 74-34*r; pose = dict(legs=lunge(i, 10*r, 12*r), stance=1-.15*r, drop=5*r, breath=r, w=w, wave=1.3)
+        # one planted stance for all three: she sinks and draws the hand in, drives it up out of her knees, then stands under the gathered magic
+        swell = math.sin(TAU*f/n); q = dict(up=1+.05*swell, drop=17-3.5*swell, bow=-6-1.5*swell, step=34, stream=.25+.12*math.sin(TAU*f/n-1.2), wave=1.6) if name == "cast_charge" else {j: float(track(v, t)) for j, v in (LIFT if name == "cast_raise" else CALL).items()}
+        if i % 4 == 0: k = 1-k                # from the side it is the arm nearest the viewer: the far one would seem to grow out of her neck
+        depth = i in (2, 6); a = q['up']; x, y = (64+dx*(18+6*a), 78-32*a+.2*q['drop']) if i % 4 == 0 else (64+sg*(17+7*a), 78-34*a+.2*q['drop']); w = TAU*f/n if name == "cast_charge" else t*3
+        pose = dict(legs=lunge(i, q['step'], q['step']*.8, lead='right' if i in (3, 7) else None, heel=.4*q['step']), stance=1-.007*q['step'], drop=q['drop'], bow=sg*.35*q['bow'] if depth else q['bow']*(.85 if i % 4 else 1), press=1-.004*max(q['bow'], 0)*depth,
+                    breath=max(a-.3, 0), look=.3*a, stream=q['stream'], w=w, wave=q['wave'])
     elif name in ("cast_forward", "cast_hold"):          # the spell leaves with the button, so there is no wind up: she snaps past the pose, settles, and lets it go
         q = {j: float(track(v, f if name == "cast_forward" else 7)) for j, v in THRUST.items()}; depth = i in (2, 6); th = q['reach']; sway = .3*math.sin(TAU*f/n) if name == "cast_hold" else 0
+        if i % 4 == 0: k = 1-k                # as above
         x = 64+dx*28*th+sg*8*abs(dy); y = 56+dy*15*th+sway*3; x, y = (64+sg*(13-7*th), 76-3*th) if i == 2 else (64+sg*19, 78-36*th) if i == 6 else (x, y); y += (1-min(q['up'], 1))*12*(i != 2)
         pose = dict(legs=lunge(i, q['step'], q['step']*.8, lead='right' if i in (3, 7) else None, heel=.42*q['step']), stance=1-.0085*q['step'], drop=q['drop']*(.7 if i == 2 else 1)+sway*4, lean=.35*q['bow'], bow=sg*.3*q['bow'] if depth else q['bow']*(.85 if i % 4 else 1),
                     press=1-.007*q['bow'] if i == 2 else 1, stream=q['stream'], w=w if name == "cast_hold" else .8*f, wave=q['wave'])
@@ -234,7 +247,7 @@ def gesture(i, f, n, name):
         pose = dict(legs=lunge(i, 34*th, 34*th, heel=18*th), stance=.55, drop=15*th, lean=16*th, w=w, wave=1.5)
         if name == "push": pose = walk(i, f/n, .6, False, 14); pose['lean'] = 26; both = (x-sg*16*abs(dy), y-2) if abs(dy) > .1 else (x-2*dx, y-5)
     else: raise KeyError(name)
-    hands = [None, None]; hands[k] = cell((x, y)); hands[1-k] = cell(both) if both else flung(i, 1-k, q['off']) if name in ("cast_forward", "cast_hold") else back_arm(i, 1-k, -.7 if name == "hook" else -.2)
+    hands = [None, None]; hands[k] = cell((x, y)); hands[1-k] = cell(both) if both else flung(i, 1-k, q['off']) if name in ("cast_forward", "cast_hold") else flung(i, 1-k, .35+.45*q['up']) if name in ("cast_raise", "cast_charge", "cast_queue") else back_arm(i, 1-k, -.7 if name == "hook" else -.2)
     if i == 2 and name in ("cast_forward", "cast_hold"): hands[k] = (cell((64+sg*(15+2*th), 71-2*th)), hands[k])       # palm to the viewer: the short forearm says how far it reaches
     pose['arms'] = tuple(hands); pose['open'] = tuple(opened and (q == k or both is not None) for q in (0, 1)); return pose, i, k
 
@@ -277,7 +290,7 @@ FIRE = {
                     N=dict(lead={0: (5, 9, 6), .16: (9, 20, -16), .31: (15, 21, -33), .36: (24, 21, -14), .42: (24, 21, 15), .56: (22, 22, 19), .74: (12, 20, 12), 1: (3, 11, 13)}, off={0: (5, -9, 6), .19: (9, -20, -14), .33: (12, -21, -32), .38: (24, -21, -12), .44: (24, -21, 16), .57: (22, -22, 20), .78: (6, -21, 12), 1: (2, -11, 13)},
                            drop={0: 6, .16: 14, .31: -2, .43: 42, .56: 44, .8: 18, 1: 5}, step={0: .2, .2: .15, .31: .2, .43: 1.9, .7: 1.7, 1: .3})),
     # out of a dodge: one hand sends the weapon ahead like a thrown spear
-    'dash_strike': dict(lead={0: (-4, 13, 2), .12: (0, 13, -7), .28: (38, 2, -10), .5: (37, 3, -10), .78: (17, 10, 3), 1: (4, 11, 13)},
+    'dash_strike': dict(lead={0: (-6, 13, 5), .12: (-9, 14, 7), .17: (0, 13, 3), .28: (38, 2, -10), .5: (37, 3, -10), .78: (17, 10, 3), 1: (4, 11, 13)},
                     off={0: (-8, -12, 6), .28: (-32, -14, -6), .54: (-30, -15, -2), 1: (0, -11, 14)},
                     lean={0: 22, .28: 24, .52: 18, 1: 3}, drop={0: 24, .28: 22, .55: 17, 1: 6}, step={0: 1.1, .3: 1.3, .56: 1.1, 1: .3}, turn={0: 0, 1: 0}, wave={0: 1.9, .3: 2.4, 1: 1.2}),
     # the raised hand falls and points; the weapon dives into the ground ahead of her
@@ -285,8 +298,8 @@ FIRE = {
                     off={0: (6, -14, 4), .2: (4, -15, -10), .42: (-26, -22, -8), .68: (-22, -20, 0), 1: (0, -11, 14)},
                     lean={0: -7, .15: -13, .42: 24, .68: 20, 1: 3}, drop={0: 14, .15: 5, .43: 27, .68: 26, 1: 6}, step={0: .6, .18: .5, .43: 1.25, .7: 1.2, 1: .3}, turn={0: 0, 1: 0}, wave={0: 1.6, .45: 2.7, 1: 1.2}),
     # choosing a weapon: a small turn of the wrist
-    'summon': dict(lead={0: (3, 11, 13), .35: (21, 16, -10), .62: (17, 25, -20), 1: (3, 12, 12)}, off={0: (0, -11, 14), .5: (-3, -14, 9), 1: (0, -11, 14)},
-                    lean={0: 1, .5: -3, 1: 1}, drop={0: 4, .5: 1, 1: 4}, step={0: .2, 1: .2}, turn={0: 0, 1: 0}, wave={0: 1, .5: 1.7, 1: 1}),
+    'summon': dict(lead={0: (3, 11, 13), .18: (5, 14, 15), .4: (16, 22, -10), .58: (16, 26, -25), .78: (15, 23, -17), 1: (3, 12, 12)}, off={0: (0, -11, 14), .18: (7, -13, 9), .5: (-14, -20, 4), .75: (-12, -19, 7), 1: (0, -11, 14)},
+                    lean={0: 2, .18: 11, .55: -10, .78: -6, 1: 1}, drop={0: 6, .18: 21, .55: -1, .78: 8, 1: 5}, step={0: .25, .2: .8, .7: .8, 1: .25}, turn={0: 0, 1: 0}, wave={0: 1, .5: 1.7, 1: 1}),
     # gathering heat: the hand climbs and stays, open, under the hovering weapon
     'charge': dict(lead={0: (5, 14, 4), .5: (11, 17, -18), 1: (12, 16, -30)}, off={0: (3, -12, 11), .6: (6, -15, 6), 1: (6, -14, 4)},
                     lean={0: 2, 1: -7}, drop={0: 6, .4: 15, 1: 14}, step={0: .3, 1: .6}, turn={0: 0, 1: 0}, wave={0: 1, 1: 1.6}),
@@ -309,8 +322,8 @@ ICE = {
     # one hand sweeps up from the ground and the ice answers
     'release': dict(lead={0: (10, 16, -26), .18: (-4, 18, 8), .3: (4, 15, 12), .42: (34, 5, -10), .58: (30, 8, -26), .78: (20, 14, -20), 1: (3, 11, 13)}, off={0: (6, -14, 0), .22: (12, -14, 8), .42: (-24, -20, -8), .6: (-18, -24, -16), 1: (0, -11, 14)},
                     lean={0: -5, .22: 8, .42: 20, .6: 2, .8: -3, 1: 2}, drop={0: 10, .24: 26, .42: 20, .6: 4, 1: 5}, step={0: .5, .2: .5, .42: 1.3, .66: 1.1, 1: .3}, turn=STILL, wave={0: 1.4, .45: 2.6, 1: 1.2}),
-    'summon': dict(lead={0: (3, 11, 13), .3: (16, 13, 4), .62: (15, 20, -26), 1: (3, 12, 12)}, off={0: (0, -11, 14), .5: (2, -12, 10), 1: (0, -11, 14)},
-                   lean={0: 1, .5: -4, 1: 1}, drop={0: 5, .3: 8, .6: 0, 1: 4}, step={0: .2, 1: .2}, turn=STILL, wave={0: 1, .5: 1.8, 1: 1}),
+    'summon': dict(lead={0: (3, 11, 13), .2: (6, 13, 15), .42: (15, 18, -14), .6: (15, 21, -30), .8: (15, 20, -21), 1: (3, 12, 12)}, off={0: (0, -11, 14), .2: (4, -13, 12), .55: (-16, -17, 6), .8: (-13, -17, 8), 1: (0, -11, 14)},
+                   lean={0: 2, .2: 10, .58: -11, .8: -6, 1: 1}, drop={0: 6, .2: 19, .58: -3, .8: 6, 1: 4}, step={0: .25, .22: .75, .72: .75, 1: .25}, turn=STILL, wave={0: 1, .5: 1.8, 1: 1}),
     'charge': dict(lead={0: (4, 14, 4), .5: (0, 19, -10), 1: (-6, 19, -14)}, off={0: (3, -12, 11), .5: (18, -8, -6), 1: (26, -5, -11)},
                    lean={0: 2, 1: -8}, drop={0: 6, .5: 16, 1: 16}, step={0: .3, 1: .95}, turn=STILL, wave={0: 1, 1: 1.5}),
 }
@@ -333,7 +346,7 @@ LIGHTNING = {
     'release': dict(lead={0: (8, 16, -6), .12: (12, 14, -8), .26: (-26, 18, -8), .66: (-28, 18, -6), .82: (14, 22, -8), 1: (4, 13, 9)}, off={0: (8, -16, -6), .12: (12, -14, -8), .26: (-26, -18, -8), .66: (-28, -18, -6), .82: (14, -22, -8), 1: (4, -13, 9)},
                     lean={0: 8, .14: 12, .3: 34, .66: 32, .84: -6, 1: 4}, drop={0: 16, .14: 24, .3: 24, .66: 26, .84: 18, 1: 9}, step={0: .6, .14: .7, .3: 1.6, .66: 1.6, .84: 1.1, 1: .4}, turn=STILL, wave={0: 1.6, .35: 2.9, .7: 2.8, 1: 1.3}),
     'summon': dict(lead={0: (3, 11, 13), .3: (16, 4, -2), .6: (12, 26, -16), 1: (4, 12, 11)}, off={0: (0, -11, 14), .3: (16, -4, -2), .6: (12, -26, -16), 1: (1, -11, 13)},
-                   lean={0: 1, .3: 6, .6: -3, 1: 2}, drop={0: 5, .3: 11, .6: 2, 1: 6}, step={0: .2, .6: .5, 1: .3}, turn=STILL, wave={0: 1, .5: 1.9, 1: 1.1}),
+                   lean={0: 2, .25: 13, .58: -8, .8: -4, 1: 2}, drop={0: 6, .25: 22, .58: 8, .8: 14, 1: 6}, step={0: .25, .28: .95, .75: 1, 1: .3}, turn=STILL, wave={0: 1, .5: 1.9, 1: 1.1}),
     'charge': dict(lead={0: (6, 15, 4), .5: (4, 24, -10), 1: (0, 27, -13)}, off={0: (6, -15, 4), .5: (4, -24, -10), 1: (0, -27, -13)},
                    lean={0: 5, 1: 12}, drop={0: 10, .5: 20, 1: 21}, step={0: .4, 1: 1.05}, turn=STILL, wave={0: 1.2, 1: 1.9}),
 }
@@ -342,9 +355,9 @@ EARTH = {
     'strike1': dict(lead={0: (4, 14, 4), .18: (0, 30, -8), .33: (30, 8, -4), .46: (24, -14, 0), .72: (12, -8, 5), 1: (3, 11, 13)}, off={0: (5, -6, 7), .18: (4, 14, -2), .33: (28, -8, 1), .46: (14, -26, 3), .72: (4, -18, 8), 1: (0, -11, 14)},
                     lean={0: 1, .18: -12, .34: 20, .52: 14, 1: 2}, drop={0: 7, .18: 15, .34: 22, .56: 18, 1: 6}, step={0: .4, .18: .6, .35: 1.2, .66: 1, 1: .3}, turn=STILL, wave={0: 1, .36: 2.3, 1: 1.1}),
     # from low on her left it heaves upward
-    'strike2': dict(lead={0: (10, -6, 8), .19: (4, -14, 14), .35: (30, 4, -10), .5: (18, 20, -30), .74: (10, 20, -14), 1: (3, 11, 13)}, off={0: (6, -14, 8), .19: (-2, -25, 12), .35: (28, -10, -4), .5: (12, 2, -26), .74: (6, -4, -6), 1: (0, -11, 14)},
+    'strike2': dict(lead={0: (10, -6, 8), .19: (4, -14, 14), .35: (30, 4, -10), .5: (18, 20, -30), .74: (12, 20, -19), 1: (5, 13, 5)}, off={0: (6, -14, 8), .19: (-2, -25, 12), .35: (28, -10, -4), .5: (12, 2, -26), .74: (9, -8, -14), 1: (3, -12, 6)},
                     lean={0: 5, .19: 12, .36: 10, .52: -12, .75: -5, 1: 2}, drop={0: 13, .19: 27, .36: 16, .52: 0, .76: 5, 1: 6}, step={0: .6, .19: .8, .36: 1.15, .6: .9, 1: .3}, turn=STILL, wave={0: 1.2, .4: 2.4, 1: 1.1}),
-    'strike3': dict(lead={0: (4, 12, 6), .2: (6, 20, -20), .36: (8, 16, -36), .45: (32, 7, 2), .6: (30, 9, 8), .8: (16, 14, 9), 1: (3, 11, 13)}, off={0: (4, -10, 6), .2: (6, -18, -19), .36: (8, -14, -35), .45: (31, -7, 3), .6: (29, -9, 9), .8: (14, -14, 10), 1: (2, -11, 13)},
+    'strike3': dict(lead={0: (9, 16, -10), .2: (6, 20, -22), .36: (8, 16, -36), .45: (32, 7, 2), .6: (30, 9, 8), .8: (16, 14, 9), 1: (3, 11, 13)}, off={0: (8, -14, -8), .2: (6, -18, -21), .36: (8, -14, -35), .45: (31, -7, 3), .6: (29, -9, 9), .8: (14, -14, 10), 1: (2, -11, 13)},
                     lean={0: 1, .2: -8, .36: -18, .46: 27, .62: 24, .84: 10, 1: 2}, drop={0: 7, .18: 18, .36: -2, .46: 30, .64: 31, .84: 15, 1: 6}, step={0: .3, .2: .4, .36: .3, .46: 1.3, .72: 1.2, 1: .3}, turn=STILL, wave={0: 1, .34: 1.7, .5: 2.8, 1: 1.2}),
     # both palms shove it ahead of her
     'dash_strike': dict(lead={0: (-8, 14, 2), .12: (-6, 14, -2), .27: (32, 8, -6), .52: (32, 8, -5), .8: (14, 11, 5), 1: (3, 11, 13)}, off={0: (-8, -14, 2), .12: (-6, -14, -2), .27: (32, -8, -6), .52: (32, -8, -5), .8: (14, -11, 6), 1: (0, -11, 14)},
@@ -352,7 +365,8 @@ EARTH = {
     'release': dict(lead={0: (4, 17, -34), .2: (2, 19, -37), .36: (6, 17, -37), .45: (24, 12, 10), .66: (22, 14, 13), .85: (12, 14, 10), 1: (3, 11, 13)}, off={0: (4, -17, -32), .2: (2, -19, -35), .36: (6, -17, -36), .45: (24, -12, 10), .66: (22, -14, 13), .85: (10, -14, 11), 1: (0, -11, 14)},
                     lean={0: -8, .2: -14, .36: -18, .46: 24, .68: 22, 1: 3}, drop={0: 8, .2: 14, .36: -3, .46: 38, .68: 37, .86: 18, 1: 7}, step={0: .5, .3: .4, .46: 1.4, .74: 1.35, 1: .3}, turn=STILL, wave={0: 1.5, .4: 1.9, .5: 3, 1: 1.2}),
     'summon': dict(lead={0: (3, 11, 13), .35: (15, 14, 12), .68: (14, 17, -14), 1: (3, 12, 12)}, off={0: (0, -11, 14), .35: (13, -12, 13), .68: (12, -15, -12), 1: (0, -11, 14)},
-                   lean={0: 1, .35: 8, .68: -5, 1: 1}, drop={0: 5, .35: 16, .68: 1, 1: 5}, step={0: .2, .4: .6, 1: .25}, turn=STILL, wave={0: 1, .6: 1.7, 1: 1}),
+                   lean={0: 2, .32: 14, .66: -10, .82: -6, 1: 1}, drop={0: 6, .32: 27, .66: 0, .82: 9, 1: 5}, step={0: .25, .32: .95, .75: .9, 1: .25}, turn=STILL, wave={0: 1, .6: 1.7, 1: 1},
+                   S=dict(lead={0: (3, 11, 13), .32: (13, 12, 14), .5: (13, 20, -10), .66: (13, 24, -26), .82: (11, 21, -14), 1: (3, 12, 12)}, off={0: (0, -11, 14), .32: (12, -12, 14), .5: (13, -20, -9), .66: (13, -24, -24), .82: (11, -21, -12), 1: (0, -11, 14)})),
     'charge': dict(lead={0: (4, 14, 4), .5: (6, 19, -20), 1: (4, 17, -34)}, off={0: (4, -13, 6), .5: (6, -18, -18), 1: (4, -17, -32)},
                    lean={0: 2, 1: -8}, drop={0: 7, .5: 17, 1: 12}, step={0: .4, 1: .9}, turn=STILL, wave={0: 1, 1: 1.5}),
 }
@@ -372,7 +386,8 @@ WATER = {
     'release': dict(lead={0: (32, 3, -13), .3: (34, 3, -15), .4: (37, 2, -14), .64: (35, 4, -20), .84: (16, 12, -4), 1: (3, 11, 13)}, off={0: (-14, -10, -12), .3: (-20, -10, -16), .4: (-20, -10, -16), .47: (-34, -18, -26), .68: (-28, -24, -22), 1: (0, -11, 14)},
                     lean={0: -6, .38: -12, .48: 10, .7: 4, 1: 2}, drop={0: 14, .38: 18, .5: 12, 1: 5}, step={0: 1, .4: 1.2, .7: 1.1, 1: .3}, turn=STILL, wave={0: 1.4, .5: 2.8, 1: 1.2}),
     'summon': dict(lead={0: (3, 11, 13), .3: (14, -6, 4), .65: (26, 14, -12), 1: (3, 12, 12)}, off={0: (0, -11, 14), .3: (10, -10, 8), .65: (-8, -18, 2), 1: (0, -11, 14)},
-                   lean={0: 1, .65: -2, 1: 1}, drop={0: 5, .3: 8, .65: 3, 1: 4}, step={0: .2, .65: .5, 1: .2}, turn=STILL, wave={0: 1, .5: 1.9, 1: 1}),
+                   lean={0: 2, .25: 9, .62: -8, .82: -4, 1: 1}, drop={0: 6, .25: 19, .62: 5, .82: 11, 1: 5}, step={0: .25, .3: .8, .72: .9, 1: .25}, turn=STILL, wave={0: 1, .5: 1.9, 1: 1},
+                   S=dict(lead={0: (3, 11, 13), .28: (10, 4, 10), .46: (13, 18, -10), .62: (14, 25, -25), .8: (12, 22, -14), 1: (3, 12, 12)})),
     'charge': dict(lead={0: (14, 7, 2), .4: (31, 3, -11), 1: (32, 3, -13)}, off={0: (12, -5, 4), .4: (20, -3, -9), 1: (-14, -10, -12)},
                    lean={0: 1, 1: -6}, drop={0: 6, 1: 14}, step={0: .4, 1: 1}, turn=STILL, wave={0: 1, 1: 1.5}),
 }
@@ -396,6 +411,7 @@ def floating(i, f, n, element, clip):
         pose['sway'] = -SIN[i]*roll*(.9 if view == i else .3)
         pose['stream'] = float(np.clip(.035*(late(t-.03)-late(t-.15)), -.6, 1.2)) if 'fly' not in P else float(v['fly'])                 # hair and scarf answer what her body did a moment ago
     pose['wave'] = float(v['wave']); bow = 0 if walking or spun else bow
+    if view == 6 and not walking and not spun: pose['drop'] *= 1+.4*float(np.clip((bow-8)/12, 0, 1))      # from behind the knees don't show, so the drop has to say it all
     sink = max(pose['drop']-10, 0)*.25; ramp = lambda q, a, b: (lambda v: v*v*(3-2*v))(float(np.clip((q-a)/(b-a), 0, 1)))
     def at(p, side):
         d, l, h = p; h = h-1.2*math.sin(w) if walking else h; flat = not walking and not spun; tip = max(bow, 0)
@@ -406,7 +422,7 @@ def floating(i, f, n, element, clip):
         if view in (5, 6, 7) and side*l < 0 and d < 26: l *= .3; h += 5            # arms crossed in front of her are out of sight from behind
         px, py = 64+x*d-y*l, 62+y*.42*d+(abs(x) if i == 4 else x)*.40*l+h
         if flat and d > 20: px += .25*tip*x; py += .1*tip*y                                  # leaning into it takes her shoulder along, so the hand goes further too
-        if flat and SIN[view] < -.3: py += (sink+.28*tip+7*(view == 6)*ramp(tip, 8, 20))*ramp(h, -15, -4)      # a hand that isn't held high comes down with her body
+        if flat and SIN[view] < -.3: py += (sink+.28*tip*(view != 6))*ramp(h, -15, -4)      # a hand that isn't held high comes down with her body
         if i in (1, 2, 3):                       # never in front of her face: past it to the side, or below it, whichever is nearer. A torso tipped back takes the face along.
             high = h <= -16 and d < 18; fx = 72-4*i+x*(.25*pose['lean']+.38*bow*.85); clear = 19 if element == 'fire' else 17; aside, below = clear-abs(px-fx), 60+sink-py
             if aside > 0 and below > 0:
@@ -416,26 +432,34 @@ def floating(i, f, n, element, clip):
             near_ = math.hypot(px-64-out*8, py-54); py += .55*max(0, 20-near_)*(SIN[view] > .3)*(h > -16)
             if view == 2:                                              # thrown at the viewer: low in front of her; swept back: out to the side, never on her hips
                 q = ramp(d, 14, 26); px += (64+out*min(max(out*(px-64), 4), 7)-px)*q; py += (80+.5*max(h, 0)+.6*sink-py)*q
-                q = ramp(-d, 4, 16); px += (64+out*25-px)*q; py += (70-py)*q
-            if view == 6: px = 64+out*max(out*(px-64), 19+4*ramp(tip, 8, 20))                                          # seen from behind, her hair would hide a hand that stays close
+                q = ramp(-d, 4, 16); px += (64+out*21-px)*q; py += (74-py)*q
+            if view == 6:
+                px = 64+out*max(out*(px-64), 19); q = ramp(tip, 8, 20)*ramp(h, -10, -2)*ramp(d, 14, 24); px += (64+out*20-px)*q; py += (53+sink-py)*q    # both hands stay out ahead of her, on the weapon's side                                          # seen from behind, her hair would hide a hand that stays close
             if i == 1 == view and side > 0 and d > 24: px, py = px+6, py-5
             if i in (0, 4) and view != i and side > 0 and t > .25: px = 64+x*max(x*(px-64), 24)              # the open hand stays out in front as her body turns past it
-            if view == 7 and side > 0: q = ramp(h, -28, -14); px = max(px, min(66+.85*d, 91)); py = max(py, py*(1-q)+(50 if d > 8 else 64)*q)       # past her cheek, and behind her hip while it winds up
+            if view == 7 and side > 0: q = ramp(h, -28, -14); px = max(px, min(67+.95*d, 95)); py = max(py, py*(1-q)+(53 if d > 8 else 64)*q)       # past her cheek, and behind her hip while it winds up
             if side < 0 and i == 1 == view: q = ramp(-h, 8, 20); px, py = max(px, 83*(1-q)+(fx+clear)*q), max(py, 77*(1-q)+py*q)      # the far arm balances outside her hip, where it can be seen
             if side < 0 and i == 5 == view and d < 10: px = min(px, 45)
         return (px, py)
     hands = [None, None]; m = right(view); lead, off = np.array(v['lead'], float), np.array(v['off'], float)
+    if i % 4 == 0 and not any(P[q_][k_] for q_ in ('turn', 'twist') if q_ in P for k_ in P[q_]):      # From the side the far arm goes out and the near one swings back, so both show. The near one would seem to grow out of her neck.
+        m = 1-m; lead[1] *= -1; off[1] *= -1          # Not where she turns: there it would change arms between two frames.
     if i == 5 == view:                                                 # from behind, her body hides the far arm: the near one throws, and the far one swings back
         k = 1. if clip.startswith('charge') else ramp(lead[0], 14, 26)*ramp(lead[0]-off[0], -2, 8)
         lead, off = lead*(1-k)+np.array((-4, 20, 10))*k, off*(1-k)+np.array((lead[0]+4, -6-4*walking, min(lead[2], -4)))*k
     if i == 7 == view:
         k = ramp(off[0], 14, 26)*ramp(off[0]-lead[0], -2, 8); lead, off = lead*(1-k)+np.array((off[0], abs(off[1]), off[2]))*k, off*(1-k)+np.array((-8, -14, 10))*k
     hands[m] = cell(at(lead, 1)); hands[1-m] = cell(at(off, -1)); pose['arms'] = tuple(hands); pose['open'] = (True, True)
+    if clip == 'summon' and i in (1, 5):                                # the weapon rises on the side of her nearest hand here (conjured_blade.gd), so that hand calls it
+        m = 1-m
+        for k, p in ((m, v['lead']), (1-m, v['off'])):
+            q = float(np.clip((13-p[2])/36, 0, 1)); hands[k] = cell((64+(2*k-1)*(18+7*q), 77-34*q+.2*pose['drop']))
+        pose['arms'] = tuple(hands)
     if view == 1 and i == 0 and not spun: hide = [False, False]; hide[1-m] = bool(v['off'][0] < -5); pose['hide'] = tuple(hide)      # the far arm swung back goes behind her
     return pose, view, m
 
 
-BODY = dict(idle=24, walk=24, run=16, sprint=16, dash=20, dash_end=8, start=4, run_start=4, turn=3, stop=5, run_stop=5)
+BODY = dict(idle=24, walk=24, run=16, sprint=16, dash=20, dash_end=8, start=4, run_start=4, turn=5, run_turn=5, stop=5, run_stop=5)
 HELD = dict(charge=4, charge_walk=8, imbue_sword=8, magic_slash_1=14, magic_slash_2=14, magic_slash_3=18, magic_spin=22, magic_bow=4, imbue_bow=6, shield=4, shield_walk=8, shield_hit=4, parry=4, shield_lower=4, attack=6, spin=8, bow=6)
-GESTURES = dict(death=16, respawn=10, cast_area=14, cast_charge=4, cast_forward=12, cast_hold=2, cast_queue=4, cast_raise=3, hook=4, hurt=8, item_get=3, push=6, self_shock=8)
+GESTURES = dict(death=16, respawn=10, cast_area=14, cast_charge=16, cast_forward=12, cast_hold=2, cast_queue=8, cast_raise=6, hook=4, hurt=8, item_get=3, push=6, self_shock=8)
 CLIPS = {**{k: ('body', n) for k, n in BODY.items()}, **{k: ('held', n) for k, n in HELD.items()}, **{k: ('gesture', n) for k, n in GESTURES.items()}, **{f'arsenal_{e}_{c}': ('floating', n) for e, v in GESTURE_FRAMES.items() for c, n in v.items()}}

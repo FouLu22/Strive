@@ -88,7 +88,7 @@ class Ends:
         south = s.view == 'south'; near, far = (chest[1], hips[1]) if south else (hips[1] if rear is None else rear, chest[1]); far = int(np.clip(far, near-6, near+3))      # the body moves as one: its back is drawn, so it can't be pulled long like rubber
         feet = fore if south else hind; ahead = 1 if south else -1; top = 80 if south else 84; o = np.zeros((SIZE, SIZE, 4), np.uint8); L = []
         # The animal rises and sinks as a whole. Only the difference between its two paws is left to the legs, one ahead while the other pushes.
-        high = [h-ahead*z*.12 for z, h in feet]; mean = sum(high)/2; up = int(round(mean*.55-body[1]*.4)); part = 5 if (feet[0][0]+feet[1][0])*ahead > 0 else -5
+        high = [h-ahead*z*.12 for z, h in feet]; mean = sum(high)/2; up = int(round(mean*.75-body[1]*.4)); part = 5 if (feet[0][0]+feet[1][0])*ahead > 0 else -5
         for q, side in zip(s.legs, (-1, 1)): L.append(s.stretch(q, top, 100, top+near, 100+int(round(near*.35+side*part)), side*int(round(max(near, 0)*.3))))
         trunk = s.stretch(s.body, 48, 84, 48+far, 84+near); nod = int(round(np.clip(near*.9+neck*.35, far-2, far+4))) if south else int(round(far-neck*.2)); head = shift(s.head, aside*south, nod)
         for q in ([trunk]+L+[head] if south else [head, trunk]+L): m = q[..., 3] > 0; o[m] = q[m]
@@ -109,21 +109,32 @@ ATTACK = [dict(hips=(-6, 3), chest=(-6, 14), arch=2, hind=((4, 0), (12, 0)), for
           dict(hips=(6, -9), chest=(17, -5), arch=-1, hind=((-24, 16), (-14, 20)), fore=((46, 10), (38, 14)), neck=12, tail=24),    # the bite comes down
           dict(hips=(8, -10), chest=(13, 8), arch=4, hind=((4, 20), (14, 18)), fore=((34, 0), (42, 0)), neck=10, tail=2, body=(0, 5)),           # front feet brake, rump rides up
           dict(hips=(3, 5), chest=(7, 10), arch=4, hind=((22, 0), (30, 0)), fore=((26, 0), (34, 0)), neck=2, tail=-14, rear=8, aside=3)]             # skidding, everything low
+# While it catches its breath after a lunge the weight goes on settling. These follow the last drawing and stay up (frames, against a twentieth of a second) as arena_beasts.gd says.
+SETTLE = [dict(hips=(3, 8), chest=(7, 13), arch=4, hind=((22, 0), (30, 0)), fore=((26, 0), (34, 0)), neck=5, tail=-10, rear=11, aside=3),              # the weight arrives
+          dict(hips=(3, 4), chest=(6, 7), arch=3, hind=((20, 0), (16, 8)), fore=((10, 9), (30, 0)), neck=5, tail=-4, rear=5, aside=3),               # one paw at a time comes back under it
+          dict(hips=(1, 2), chest=(4, 5), arch=2, hind=((8, 0), (18, 0)), fore=((8, 0), (20, 0)), neck=7, tail=-2, rear=2, aside=2)]                 # stands low, head down, on all four
 
 
 def drawn():
     """Every frame as (clip, direction, number, picture)."""
     side, ends = Wolf(), {v: Ends(v) for v in ('south', 'north')}
-    for n, K in (('run', RUN), ('attack', ATTACK)):
+    for n, K in (('run', RUN), ('attack', ATTACK+SETTLE)):
         for f, k in enumerate(K):
             a = side.pose(**k); yield n, 'east', f, a; yield n, 'west', f, a[:, ::-1]; yield n, 'south', f, ends['south'].pose(**k)
             yield n, 'north', f, ends['north'].pose(**k)
 
 
 def install():
-    page = np.asarray(Image.open(ROOT/'wolf.png').convert('RGBA')).copy(); j = json.loads((ROOT/'wolf.json').read_text()); slot = 'res://assets/characters/enemies/wolf/animations/{}/{}/frame_{:03d}.png'.format; new = [slot('attack', 'north', f) for f in range(6)]
+    page = np.asarray(Image.open(ROOT/'wolf.png').convert('RGBA')).copy(); j = json.loads((ROOT/'wolf.json').read_text()); slot = 'res://assets/characters/enemies/wolf/animations/{}/{}/frame_{:03d}.png'.format; new = [slot('attack', 'north', f) for f in range(6)]; extra = [(d, f) for d in ('east', 'west', 'south', 'north') for f in range(6, 6+len(SETTLE))]
     if new[0] not in j:                                                # the game never had a lunge seen from behind: a row of its own at the foot of the page
         w, h = j[slot('attack', 'south', 0)][2:]; y = page.shape[0]; page = np.pad(page, ((0, h), (0, max(0, 6*w-page.shape[1])), (0, 0))); j.update({k: [f*w, y, w, h] for f, k in enumerate(new)}); (ROOT/'wolf.json').write_text(json.dumps(j, indent=2)+'\n')
+    if slot('attack', *extra[0]) not in j:
+        y, x = page.shape[0], 0; page = np.pad(page, ((0, 320), (0, 0), (0, 0)))
+        for d, f in extra:
+            w, h = j[slot('attack', d, 0)][2:]
+            if x+w > page.shape[1]: x, y = 0, y+160
+            j[slot('attack', d, f)] = [x, y, w, h]; x += w
+        (ROOT/'wolf.json').write_text(json.dumps(j, indent=2)+'\n')
     tones = np.unique(page[page[..., 3] > 0][:, :3], axis=0).astype(int)
     for n, d, f, a in drawn():
         a = a.copy(); m = a[..., 3] > 0; c = a[m][:, :3].astype(int); a[m, :3] = tones[((c[:, None]-tones[None])**2).sum(2).argmin(1)]; x, y, w, h = j[slot(n, d, f)]
@@ -132,11 +143,11 @@ def install():
 
 
 def main(out):
-    out = Path(out); sheet = Image.new('RGB', (SIZE*6, SIZE*6), (200, 180, 130)); row = [('run', 'east'), ('attack', 'east'), ('run', 'south'), ('attack', 'south'), ('run', 'north'), ('attack', 'north')]
+    out = Path(out); sheet = Image.new('RGB', (SIZE*9, SIZE*6), (200, 180, 130)); row = [('run', 'east'), ('attack', 'east'), ('run', 'south'), ('attack', 'south'), ('run', 'north'), ('attack', 'north')]
     for n, d, f, a in drawn():
         im = Image.fromarray(a.copy()); p = out/n/d; p.mkdir(parents=True, exist_ok=True); im.save(p/f'frame_{f:03d}.png')
         if (n, d) in row: sheet.paste(im, (f*SIZE, row.index((n, d))*SIZE), im)
-    sheet.resize((SIZE*9, SIZE*9), 0).save(out/'sheet.png')
+    sheet.resize((SIZE*27//2, SIZE*9), 0).save(out/'sheet.png')
 
 
 if __name__ == '__main__': install() if sys.argv[1] == 'install' else main(sys.argv[1])
