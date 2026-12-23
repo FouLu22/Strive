@@ -52,32 +52,58 @@ size = os.path.getsize(full)
 assert size == cfg["fileSizes"][pck] == sum(os.path.getsize(os.path.join(os.path.dirname(path), p)) for p in parts)
 os.remove(full)
 JOIN = """<script>/* Kiana: the game data is stored in parts, see tools/deploy_web.sh */(function(){
-const NAME=%s,PARTS=%s,SIZE=%d,real=window.fetch.bind(window);
+const NAME=%s,PARTS=%s,PART=%d,SIZE=%d,real=window.fetch.bind(window);
 window.fetch=function(input,init){
 	const url=new URL(typeof input==='string'?input:(input.url||input),location.href);
 	if(url.pathname.split('/').pop()!==NAME)return real(input,init);
-	const get=async function(i){
+	const open=async function(i,skip){
 		const r=await real(new URL(PARTS[i],url).href,init);
 		if(!r.ok)throw new Error('Could not load '+PARTS[i]+' ('+r.status+')');
-		return r.body.getReader();
+		return {body:r.body.getReader(),skip:skip};
 	};
-	return get(0).then(function(reader){
-		let i=0;
+	/* The engine retries a failed start by itself but ignores errors after that, so later
+	   failures are retried here from the byte already reached, then shown to the player. */
+	const fail=function(err){
+		const box=document.getElementById('status'),note=document.getElementById('status-notice'),bar=document.getElementById('status-progress');
+		if(box&&note){box.style.visibility='visible';note.style.display='block';note.textContent='The game could not finish downloading. Check your connection and reload the page.';}
+		if(bar)bar.style.display='none';
+		console.error(err);
+	};
+	return open(0,0).then(function(part){
+		let i=0,got=0,tries=0;
 		return new Response(new ReadableStream({
 			async pull(out){
 				for(;;){
-					const step=await reader.read();
-					if(!step.done){out.enqueue(step.value);return;}
-					if(++i>=PARTS.length){out.close();return;}
-					reader=await get(i);
+					try{
+						if(!part)part=await open(i,got);
+						const step=await part.body.read();
+						if(step.done){
+							if(got<Math.min(PART,SIZE-i*PART))throw new Error(PARTS[i]+' ended early');
+							if(++i>=PARTS.length){out.close();return;}
+							part=null;got=0;tries=0;
+							continue;
+						}
+						const drop=Math.min(part.skip,step.value.length);
+						part.skip-=drop;
+						if(drop===step.value.length)continue;
+						const data=step.value.subarray(drop);
+						got+=data.length;tries=0;
+						out.enqueue(data);
+						return;
+					}catch(err){
+						if(part)part.body.cancel().catch(function(){});
+						part=null;
+						if(++tries>=4){fail(err);out.error(err);return;}
+						await new Promise(function(done){setTimeout(done,1000*tries);});
+					}
 				}
 			},
-			cancel(why){return reader.cancel(why);}
+			cancel(why){return part?part.body.cancel(why):undefined;}
 		}),{headers:{'Content-Type':'application/octet-stream','Content-Length':String(SIZE)}});
 	});
 };
 })();</script>
-""" % (json.dumps(pck), json.dumps(parts), size)
+""" % (json.dumps(pck), json.dumps(parts), PART, size)
 tag = f'<script src="index.js?v={ver}"></script>'
 html = html.replace(tag, JOIN + tag)
 open(path, "w").write(html)
