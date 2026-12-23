@@ -275,7 +275,9 @@ func conjure(key: String) -> bool:
 		_pending = key
 		_pending_release = true
 		return true
+	var walked := _travel if hero.state == hero.State.MOVE and phase in ["idle", "summon", "dismiss"] else 0.0
 	_finish()
+	_travel = walked   # her stride goes on; she doesn't set off anew
 	if key == "":
 		blade.let_go()
 	hero.state = hero.State.MOVE
