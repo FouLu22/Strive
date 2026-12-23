@@ -102,8 +102,8 @@ func _run() -> void:
 	_key(&"dash", false)
 	var began: Vector2 = hero.global_position
 	await _until(func(): return hero.sprite.frame == 3)
-	var streaks := get_nodes_in_group(&"directional_part").filter(func(part): return part.path.ends_with("/streak"))
-	_check(streaks.size() == 1 and streaks[0].path == "E/streak" and streaks[0].global_position.distance_to(began) < 6.0, "one streak stays where the dash began")
+	var streaks := get_nodes_in_group(&"directional_part").filter(func(part): return part.path.begins_with("streak_"))
+	_check(streaks.size() == 1 and streaks[0].path == "streak_00" and streaks[0].global_position.distance_to(began) < 6.0, "one streak stays where the dash began")
 	_check(not hero.get_node("Shadow").visible, "no shadow while she is light")
 	await _until(func(): return hero.state != hero.State.DASH)
 	_check(hero.get_node("Shadow").visible and hero.global_position.x - HOME.x > 60.0, "whole again at the end of the dash")

@@ -1,15 +1,21 @@
 """phase_dash - what her dash leaves behind (game: Kiana._start_dash in the arena). She turns to light and is gone; this is the ribbon she travelled as.
-streak, one part per direction, from her feet at the moment she dashed: pixels burst where she stood, a thin white-hot ribbon snaps out ahead at hip height, stops short, and breaks into shards that shrink away.
+streak_00 to streak_15, one part per heading (0 = right, 4 = down, 8 = left, 12 = up: an analog stick dashes between the eight directions), from her feet at the moment she dashed: pixels burst where she stood, a thin white-hot ribbon snaps out ahead at hip height, stops short, and breaks into shards that shrink away.
 The floor between its end and the place where she stands again stays empty: that gap is what makes it a phase. No flash, no star (Lead Designer, 2026-12-23)."""
 from dirs import *
 
 ID, NAME, TIER = 'phase_dash', 'Phase dash', 0
 WHITE, CREAM, GOLD, LILAC, VIOLET, DEEP = (255, 252, 240), (255, 238, 158), (255, 206, 72), (206, 150, 255), (150, 70, 240), (88, 28, 176)      # phase.LIGHT, the colours of the slices on her body
 MS = [33, 33, 33, 33, 33, 33, 34, 34, 34, 34]; LONG, HIP = 27, 17        # px; she stands again about 42 px on and slides to about 72
-ANIMS = {'reaction': {'dirs': tuple(DIRS), 'folder': 'reactions/phase_dash', 'origin': 'caster_feet', 'kind': 'movement_trail', 'phases': {'streak': (len(MS), MS, False)}}}
-VIEW = {'reaction': ((190, 190), lambda dn: (round(95-DIRS[dn][0]*45), round(110-DIRS[dn][1]*45)))}
+HEADINGS = [f'streak_{h:02d}' for h in range(16)]
+ANIMS = {'reaction': {'dirs': ('any',), 'folder': 'reactions/phase_dash', 'origin': 'caster_feet', 'kind': 'movement_trail', 'phases': {p: (len(MS), MS, False) for p in HEADINGS}}}
+VIEW = {'reaction': ((330, 330), lambda dn: (165, 165))}
 #        tail, head, half thickness: it opens, holds one beat, then draws back toward the start, so the empty floor grows
-RIB = [None, (-2, 17, 2.), (-3, LONG, 3.1), (-3, LONG, 2.7), (-3, LONG-2, 2.), (-3, LONG-7, 1.4), None, None, None, None]
+RIB = [None, (-2, 17, 2.), (-3, LONG, 3.1), (-3, LONG, 2.7), (-3, LONG-9, 2.), (-3, LONG-15, 1.4), None, None, None, None]
+
+
+class Heading:
+    """the way of one part: the exact angle, where Dir knows only the eight"""
+    def __init__(s, phase): a = int(phase[-2:])*math.pi/8; s.dx, s.dy = math.cos(a), math.sin(a)
 
 
 def along(d): return d.dx, d.dy, -d.dy, d.dx
@@ -28,8 +34,8 @@ def dash(lay, d, u, v, long, tone, thick=1):
 
 
 def draw(anim, d, phase, f):
-    st = Stage(); st.mark('caster_feet', FX, FY); u, v = field(d); lay = st.back
-    r = np.random.default_rng(31+list(DIRS).index(d.name))
+    d = Heading(phase); st = Stage(); st.mark('caster_feet', FX, FY); u, v = field(d); lay = st.back
+    r = np.random.default_rng(31+int(phase[-2:]))
     if RIB[f]:
         tail, head, w = RIB[f]; t = np.clip((u-tail)/(head-tail), 0, 1); run = (u >= tail) & (u <= head); th = w*np.where(t < .62, .25+.75*(t/.62)**.8, np.sqrt(np.clip((1-t)/.38, 0, 1)))+.35
         q = np.abs(v+.01)
@@ -53,4 +59,6 @@ def meta(anim, d, phase):
     return {'events': [(0, 'release'), (2, 'full_reach')], 'streak_px': LONG, 'ground_footprint': None, 'collision': None, 'next': None}
 
 
-def timeline(anim, d): return {'hero': None, 'clips': [{'part': 'streak', 'at': 0, 'pos': (0, 0)}], 'len': 400, 'moments': [0, 35, 70, 105, 140, 170, 205, 240, 275]}
+def timeline(anim, d):
+    ring = [(round(100*math.cos(h*math.pi/8)), round(100*math.sin(h*math.pi/8))) for h in range(16)]
+    return {'hero': None, 'clips': [{'part': p, 'at': 0, 'pos': q} for p, q in zip(HEADINGS, ring)], 'len': 400, 'moments': [35, 70, 105, 140, 170]}
