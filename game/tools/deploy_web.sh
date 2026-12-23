@@ -9,6 +9,8 @@
 #   worker one earlier deploy installed (see that file). Never delete it from gh-pages.
 # - names the game data index-<commit>.pck and adds ?v=<commit> to the page's
 #   scripts, so a browser can never mix files from two builds after a deploy.
+# - splits the game data into 45 MB parts (GitHub refuses files over 100 MB); a small
+#   script in index.html streams them back together as one file while it loads.
 set -euo pipefail
 
 GODOT=${GODOT:-godot}
@@ -24,7 +26,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 
 mv "$OUT/index.pck" "$OUT/index-$VER.pck"
 python3 - "$OUT/index.html" "$VER" <<'PY'
-import json, re, sys
+import json, os, re, sys
 path, ver = sys.argv[1], sys.argv[2]
 html = open(path).read()
 m = re.search(r"const GODOT_CONFIG = (\{.*?\});", html)
@@ -36,12 +38,54 @@ cfg["fileSizes"][pck] = cfg["fileSizes"].pop("index.pck")
 html = html.replace(m.group(0), "const GODOT_CONFIG = " + json.dumps(cfg, separators=(",", ":")) + ";")
 html = html.replace('<script src="index.js"></script>', f'<script src="index.js?v={ver}"></script>')
 assert f"index.js?v={ver}" in html
+
+# split the data file and join the parts again in the page
+PART = 45_000_000
+full = os.path.join(os.path.dirname(path), pck)
+parts = []
+with open(full, "rb") as src:
+    while chunk := src.read(PART):
+        parts.append(f"{pck}.{len(parts):02d}")
+        with open(os.path.join(os.path.dirname(path), parts[-1]), "wb") as dst:
+            dst.write(chunk)
+size = os.path.getsize(full)
+assert size == cfg["fileSizes"][pck] == sum(os.path.getsize(os.path.join(os.path.dirname(path), p)) for p in parts)
+os.remove(full)
+JOIN = """<script>/* Kiana: the game data is stored in parts, see tools/deploy_web.sh */(function(){
+const NAME=%s,PARTS=%s,SIZE=%d,real=window.fetch.bind(window);
+window.fetch=function(input,init){
+	const url=new URL(typeof input==='string'?input:(input.url||input),location.href);
+	if(url.pathname.split('/').pop()!==NAME)return real(input,init);
+	const get=async function(i){
+		const r=await real(new URL(PARTS[i],url).href,init);
+		if(!r.ok)throw new Error('Could not load '+PARTS[i]+' ('+r.status+')');
+		return r.body.getReader();
+	};
+	return get(0).then(function(reader){
+		let i=0;
+		return new Response(new ReadableStream({
+			async pull(out){
+				for(;;){
+					const step=await reader.read();
+					if(!step.done){out.enqueue(step.value);return;}
+					if(++i>=PARTS.length){out.close();return;}
+					reader=await get(i);
+				}
+			},
+			cancel(why){return reader.cancel(why);}
+		}),{headers:{'Content-Type':'application/octet-stream','Content-Length':String(SIZE)}});
+	});
+};
+})();</script>
+""" % (json.dumps(pck), json.dumps(parts), size)
+tag = f'<script src="index.js?v={ver}"></script>'
+html = html.replace(tag, JOIN + tag)
 open(path, "w").write(html)
 PY
 cp "$ROOT/game/tools/web/index.service.worker.js" "$OUT/"
 touch "$OUT/.nojekyll"
 
-# replace the site's files; old index*.pck builds go too
+# replace the site's files; old game data goes too
 find "$DEST" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -a "$OUT/." "$DEST/"
 echo "web build $VER ready in $DEST"
