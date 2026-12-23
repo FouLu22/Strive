@@ -1223,8 +1223,8 @@ func cast_pose(action: StringName) -> void:
 ## What she shows standing still: a pose still playing, the spray hold, the charge
 ## loop while the element hold is down, or idle.
 func _stand_action() -> StringName:
-	if _pose_left > 0.0:
-		return _pose
+	if _pose_left > 0.0 and not (_pose == &"cast_forward" and _pose_left < 0.13 and elements.spraying()):
+		return _pose   # a spray holds the thrust instead of letting her draw the hand back
 	if elements.spraying() and _has_action(&"cast_hold"):
 		return &"cast_hold"
 	if ElementMagic.holding and elements.active() and _has_action(&"cast_charge"):

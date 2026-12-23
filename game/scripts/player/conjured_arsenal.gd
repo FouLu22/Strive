@@ -64,6 +64,7 @@ var _charge_travel := 0.0
 var _transition := ""
 var _transition_left := 0.0
 var _motion := 0.0
+var _ran := false              ## she was running, so she has more to brake
 var _bonus := 0
 var _move: Array
 var _held := false
@@ -179,8 +180,9 @@ func locomotion(delta: float, dir: Vector2) -> void:
 	var clip: StringName = hero._stand_action()
 	if moving:
 		if _travel == 0:
-			_transition = "start"
+			_transition = "run_start" if hero.running else "start"
 			_transition_left = 0.085
+			_motion = 0.0  # the stride picks up where the drawn start leaves it
 		elif absf(_last_heading.angle_to(hero.facing)) > PI * 0.42:
 			_transition = "turn"
 			_transition_left = 0.05
@@ -188,10 +190,11 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		_travel += delta
 		_motion += hero.get_position_delta().length()
 		clip = &"run" if hero.running else &"walk"
+		_ran = hero.running
 		if hero.running and _travel > 0.28 and hero._has_action(&"sprint"):
 			clip = &"sprint"
 	elif _travel > 0:
-		_transition = "stop"
+		_transition = "run_stop" if _ran else "stop"
 		_transition_left = 0.12
 		_travel = 0.0
 	_transition_left = maxf(0, _transition_left - delta)
@@ -203,7 +206,7 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		clip = _transition
 	# Standing still after a dodge she rides out the slide and rises before she idles.
 	var shown: String = hero.sprite.animation
-	if clip in [&"idle", &"stop"] and shown.begins_with("dash_") and (not shown.begins_with("dash_end_") or hero.sprite.is_playing()):
+	if clip in [&"idle", &"stop", &"run_stop"] and shown.begins_with("dash_") and (not shown.begins_with("dash_end_") or hero.sprite.is_playing()):
 		clip = &"dash_end"
 		_transition_left = 0.0
 	hero.sprite.speed_scale = 1.0
