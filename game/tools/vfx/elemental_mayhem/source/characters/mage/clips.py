@@ -248,8 +248,9 @@ def gesture(i, f, n, name):
         if name == "push": pose = walk(i, f/n, .6, False, 14); pose['lean'] = 26; both = (x-sg*16*abs(dy), y-2) if abs(dy) > .1 else (x-2*dx, y-5)
     else: raise KeyError(name)
     hands = [None, None]; hands[k] = cell((x, y)); hands[1-k] = cell(both) if both else flung(i, 1-k, q['off']) if name in ("cast_forward", "cast_hold") else flung(i, 1-k, .35+.45*q['up']) if name in ("cast_raise", "cast_charge", "cast_queue") else back_arm(i, 1-k, -.7 if name == "hook" else -.2)
-    if i == 2 and name in ("cast_forward", "cast_hold"): hands[k] = (cell((64+sg*(15+2*th), 71-2*th)), hands[k])       # palm to the viewer: the short forearm says how far it reaches
-    pose['arms'] = tuple(hands); pose['open'] = tuple(opened and (q == k or both is not None) for q in (0, 1)); return pose, i, k
+    if i == 2 and name in ("cast_forward", "cast_hold"):      # palms to the viewer, on both sides of where the spell leaves her
+        for j in (0, 1): o = 2*j-1; hands[j] = (cell((64+o*(19+3*th), 73-3*th)), cell((64+o*(17-4*th), 78-14*th+(o == sg))))
+    pose['arms'] = tuple(hands); pose['open'] = tuple(opened and (q == k or both is not None or i == 2 and name in ("cast_forward", "cast_hold")) for q in (0, 1)); return pose, i, k
 
 
 # ---- weapons that fight on their own ------------------------------------------------------------------------------
@@ -291,7 +292,7 @@ FIRE = {
                            drop={0: 6, .16: 14, .31: -2, .43: 42, .56: 44, .8: 18, 1: 5}, step={0: .2, .2: .15, .31: .2, .43: 1.9, .7: 1.7, 1: .3})),
     # out of a dodge: one hand sends the weapon ahead like a thrown spear
     'dash_strike': dict(lead={0: (-6, 13, 5), .12: (-9, 14, 7), .17: (0, 13, 3), .28: (38, 2, -10), .5: (37, 3, -10), .78: (17, 10, 3), 1: (4, 11, 13)},
-                    off={0: (-8, -12, 6), .28: (-32, -14, -6), .54: (-30, -15, -2), 1: (0, -11, 14)},
+                    off={0: (-8, -12, 6), .26: (-32, -14, -4), .36: (-31, -15, 0), .56: (-22, -15, 8), .78: (-9, -13, 13), 1: (0, -11, 14)},
                     lean={0: 22, .28: 24, .52: 18, 1: 3}, drop={0: 24, .28: 22, .55: 17, 1: 6}, step={0: 1.1, .3: 1.3, .56: 1.1, 1: .3}, turn={0: 0, 1: 0}, wave={0: 1.9, .3: 2.4, 1: 1.2}),
     # the raised hand falls and points; the weapon dives into the ground ahead of her
     'release': dict(lead={0: (12, 16, -30), .15: (8, 18, -34), .34: (26, 6, -20), .44: (35, 3, 2), .66: (33, 4, 3), .84: (15, 9, 8), 1: (3, 11, 13)},
@@ -353,10 +354,16 @@ LIGHTNING = {
 # The hammer is heavy, and she lets it show: both hands, wide feet, her whole back in every blow.
 EARTH = {
     'strike1': dict(lead={0: (4, 14, 4), .18: (0, 30, -8), .33: (30, 8, -4), .46: (24, -14, 0), .72: (12, -8, 5), 1: (3, 11, 13)}, off={0: (5, -6, 7), .18: (4, 14, -2), .33: (28, -8, 1), .46: (14, -26, 3), .72: (4, -18, 8), 1: (0, -11, 14)},
-                    lean={0: 1, .18: -12, .34: 20, .52: 14, 1: 2}, drop={0: 7, .18: 15, .34: 22, .56: 18, 1: 6}, step={0: .4, .18: .6, .35: 1.2, .66: 1, 1: .3}, turn=STILL, wave={0: 1, .36: 2.3, 1: 1.1}),
+                    lean={0: 1, .18: -12, .34: 20, .52: 14, 1: 2}, drop={0: 7, .18: 15, .34: 22, .56: 18, 1: 6}, step={0: .4, .18: .6, .35: 1.2, .66: 1, 1: .3}, turn=STILL, wave={0: 1, .36: 2.3, 1: 1.1},
+                    # facing right the hammer comes from below and ends above her
+                    E=dict(lead={0: (4, 6, 9), .1: (-2, 6, 15), .24: (0, 6, 17), .34: (26, 4, 6), .44: (30, 2, -10), .56: (20, 2, -24), .72: (12, 6, -10), 1: (3, 11, 13)}, off={0: (2, -8, 11), .1: (-8, -6, 14), .24: (-7, -6, 16), .34: (18, -6, 8), .44: (24, -6, -5), .56: (14, -6, -18), .72: (6, -8, -4), 1: (0, -11, 14)},
+                           lean={0: 5, .12: 11, .24: 12, .36: 10, .5: -7, .72: -3, 1: 2}, drop={0: 9, .14: 24, .25: 25, .4: 12, .54: 4, .74: 8, 1: 6})),
     # from low on her left it heaves upward
     'strike2': dict(lead={0: (10, -6, 8), .19: (4, -14, 14), .35: (30, 4, -10), .5: (18, 20, -30), .74: (12, 20, -19), 1: (5, 13, 5)}, off={0: (6, -14, 8), .19: (-2, -25, 12), .35: (28, -10, -4), .5: (12, 2, -26), .74: (9, -8, -14), 1: (3, -12, 6)},
-                    lean={0: 5, .19: 12, .36: 10, .52: -12, .75: -5, 1: 2}, drop={0: 13, .19: 27, .36: 16, .52: 0, .76: 5, 1: 6}, step={0: .6, .19: .8, .36: 1.15, .6: .9, 1: .3}, turn=STILL, wave={0: 1.2, .4: 2.4, 1: 1.1}),
+                    lean={0: 5, .19: 12, .36: 10, .52: -12, .75: -5, 1: 2}, drop={0: 13, .19: 27, .36: 16, .52: 0, .76: 5, 1: 6}, step={0: .6, .19: .8, .36: 1.15, .6: .9, 1: .3}, turn=STILL, wave={0: 1.2, .4: 2.4, 1: 1.1},
+                    # facing right it falls from above first
+                    E=dict(lead={0: (8, 4, -10), .1: (4, 4, -26), .22: (6, 4, -28), .32: (30, 3, -4), .4: (29, 3, 4), .54: (18, 8, -26), .74: (12, 12, -17), 1: (5, 13, 5)}, off={0: (4, -6, -6), .1: (0, -6, -22), .22: (2, -6, -23), .32: (25, -6, 0), .4: (24, -6, 7), .54: (12, -4, -22), .74: (9, -6, -12), 1: (3, -12, 6)},
+                           lean={0: -2, .1: -9, .22: -11, .33: 17, .42: 14, .55: -10, .75: -5, 1: 2}, drop={0: 8, .1: 6, .22: 5, .33: 24, .42: 22, .56: 2, .76: 5, 1: 6})),
     'strike3': dict(lead={0: (9, 16, -10), .2: (6, 20, -22), .36: (8, 16, -36), .45: (32, 7, 2), .6: (30, 9, 8), .8: (16, 14, 9), 1: (3, 11, 13)}, off={0: (8, -14, -8), .2: (6, -18, -21), .36: (8, -14, -35), .45: (31, -7, 3), .6: (29, -9, 9), .8: (14, -14, 10), 1: (2, -11, 13)},
                     lean={0: 1, .2: -8, .36: -18, .46: 27, .62: 24, .84: 10, 1: 2}, drop={0: 7, .18: 18, .36: -2, .46: 30, .64: 31, .84: 15, 1: 6}, step={0: .3, .2: .4, .36: .3, .46: 1.3, .72: 1.2, 1: .3}, turn=STILL, wave={0: 1, .34: 1.7, .5: 2.8, 1: 1.2}),
     # both palms shove it ahead of her
@@ -377,7 +384,8 @@ WATER = {
                     bow={0: 2, .14: -5, .3: -13, .37: 12, .5: 8, .7: 2, 1: 0}),
     # low and to the other side
     'strike2': dict(lead={0: (14, -4, 4), .14: (28, -6, -4), .3: (35, 0, -8), .55: (35, 0, -7), .8: (16, 8, 4), 1: (3, 11, 13)}, off={0: (8, -6, 4), .13: (18, 6, -5), .29: (-12, 14, -8), .36: (-20, 22, -6), .56: (-18, 23, -2), .8: (0, 2, 8), 1: (0, -11, 14)},
-                    lean={0: 4, .3: 7, .42: 11, 1: 2}, bow={0: 3, .14: 6, .3: -6, .38: 18, .55: 13, .8: 3, 1: 0}, drop={0: 12, .3: 24, .5: 20, 1: 6}, step={0: .6, .3: 1.25, .6: 1.1, 1: .25}, turn=STILL, wave={0: 1.2, .4: 1.9, 1: 1.1}),
+                    lean={0: 4, .3: 7, .42: 11, 1: 2}, bow={0: 3, .14: 6, .3: -6, .38: 18, .55: 13, .8: 3, 1: 0}, drop={0: 12, .3: 24, .5: 20, 1: 6}, step={0: .6, .3: 1.25, .6: 1.1, 1: .25}, turn=STILL, wave={0: 1.2, .4: 1.9, 1: 1.1},
+                    **{d: dict(off={0: (8, -6, 4), .13: (14, 6, 4), .29: (-14, 10, 3), .36: (-23, 14, -2), .56: (-20, 14, 3), .8: (-4, 2, 10), 1: (0, -11, 14)}) for d in 'EW'}),     # the drawing arm stays under her chin
     # she rises onto her toes, draws from the sky and lets three waves go
     'strike3': dict(lead={0: (10, 10, -8), .14: (18, 10, -32), .32: (34, 4, -17), .58: (33, 5, -15), .82: (15, 11, 2), 1: (3, 11, 13)}, off={0: (8, -8, -4), .14: (12, -13, -28), .32: (-18, -10, -17), .39: (-32, -16, -22), .6: (-30, -20, -14), 1: (0, -11, 14)},
                     lean={0: 0, .14: -8, .32: -10, .4: 8, .62: 5, 1: 2}, bow={0: 0, .14: -9, .32: -15, .4: 16, .52: 11, .75: 2, 1: 0}, drop={0: 6, .14: -2, .32: 8, .42: 12, 1: 5}, step={0: .4, .14: .3, .32: 1.1, .62: 1, 1: .25}, turn=STILL, wave={0: 1.1, .4: 2.4, 1: 1.1}),
@@ -396,8 +404,10 @@ PHRASES = dict(fire=FIRE, ice=ICE, lightning=LIGHTNING, earth=EARTH, water=WATER
 
 def floating(i, f, n, element, clip):
     """Returns the pose, the view it is seen from, and her leading hand."""
-    main = right(i); x, y = COS[i], SIN[i]; walking = clip == 'charge_walk'; P = PHRASES[element]['charge' if walking else clip]; P = {**P, **P.get({2: 'S', 6: 'N'}.get(i), {})}; P = {k: q for k, q in P.items() if k not in 'SN'}; t = 1. if walking else f/(n-1); w = TAU*(f/n if walking else t)
-    v = {k: track(P[k], t) for k in P}; view = (i+int(round(float(v['turn'])))) % 8; spun = abs(float(v['turn'])) > .5 and view != i
+    main = right(i); x, y = COS[i], SIN[i]; walking = clip == 'charge_walk'; P = PHRASES[element]['charge' if walking else clip]; P = {**P, **P.get({0: 'E', 1: 'E', 2: 'S', 4: 'W', 6: 'N'}.get(i), {})}; P = {k: q for k, q in P.items() if k not in 'ESWN'}; t = 1. if walking else f/(n-1); w = TAU*(f/n if walking else t)
+    v = {k: track(P[k], t) for k in P}
+    dash = max(0, 1-t/.13) if clip == 'strike1' else 0; v['step'], v['drop'] = max(float(v['step']), 1.1*dash), max(float(v['drop']), 15*dash)       # it often starts out of a run: feet apart and weight forward, never standing up first
+    view = (i+int(round(float(v['turn'])))) % 8; spun = abs(float(v['turn'])) > .5 and view != i
     if 'twist' in P and not walking:                       # her shoulders and hips go with the blow: an eighth of a turn, drawn from the next view
         near_ = (i+int(round(float(v['twist'])))) % 8; view = i if (i, near_) in FLIPS else near_
     if walking: pose = walk(i, f/n, 1., False, 8); pose['lean'] = float(v['lean'])
@@ -406,7 +416,7 @@ def floating(i, f, n, element, clip):
         step = float(v['step'])*(.55 if spun and 'fly' not in P else 1); wide = (26*step, 18*step) if view == 2 and not spun else (34*step*foot, 30*step*foot); pose = dict(legs=lunge(view, *wide, lead='right' if view in (3, 7) else None, heel=26*max(0, step-.3)), stance=1-(.5 if view != 2 else .2)*min(step, 1), drop=float(v['drop']), lean=float(v['lean'])*(.3 if spun else 1), w=w*1.5-.4)
         # Her torso tips with the blow. A clip without a track of its own takes the tip from its lean, and the sideways tilt from her leading hand.
         tips = lambda q: float(track(P['bow'], q)) if 'bow' in P else 1.15*float(track(P['lean'], q))
-        bow = tips(t)*(.35 if spun else 1); roll = float(v['roll']) if 'roll' in P else float(np.clip(.32*(v['lead'][1]-11), -9, 10))*(not spun); depth = view in (2, 6); late = lambda q: tips(float(np.clip(q, 0, 1)))
+        bow = tips(t)*(.35 if spun else 1)+max(0, 15-tips(t))*dash; roll = float(v['roll']) if 'roll' in P else float(np.clip(.32*(v['lead'][1]-11), -9, 10))*(not spun); depth = view in (2, 6); late = lambda q: tips(float(np.clip(q, 0, 1)))
         pose['bow'] = -SIN[view]*roll if depth else bow*(.85 if view % 4 else 1); pose['press'] = 1-max(bow, 0)*(.005 if view == 2 else .002)*depth
         pose['sway'] = -SIN[i]*roll*(.9 if view == i else .3)
         pose['stream'] = float(np.clip(.035*(late(t-.03)-late(t-.15)), -.6, 1.2)) if 'fly' not in P else float(v['fly'])                 # hair and scarf answer what her body did a moment ago
@@ -438,12 +448,13 @@ def floating(i, f, n, element, clip):
             if i == 1 == view and side > 0 and d > 24: px, py = px+6, py-5
             if i in (0, 4) and view != i and side > 0 and t > .25: px = 64+x*max(x*(px-64), 24)              # the open hand stays out in front as her body turns past it
             if view == 7 and side > 0: q = ramp(h, -28, -14); px = max(px, min(67+.95*d, 95)); py = max(py, py*(1-q)+(53 if d > 8 else 64)*q)       # past her cheek, and behind her hip while it winds up
-            if side < 0 and i == 1 == view: q = ramp(-h, 8, 20); px, py = max(px, 83*(1-q)+(fx+clear)*q), max(py, 77*(1-q)+py*q)      # the far arm balances outside her hip, where it can be seen
+            if side < 0 and i == 1 == view and not far: q = ramp(-h, 8, 20); px, py = max(px, 83*(1-q)+(fx+clear)*q), max(py, 77*(1-q)+py*q)      # the far arm balances outside her hip, where it can be seen
             if side < 0 and i == 5 == view and d < 10: px = min(px, 45)
         return (px, py)
-    hands = [None, None]; m = right(view); lead, off = np.array(v['lead'], float), np.array(v['off'], float)
-    if i % 4 == 0 and not any(P[q_][k_] for q_ in ('turn', 'twist') if q_ in P for k_ in P[q_]):      # From the side the far arm goes out and the near one swings back, so both show. The near one would seem to grow out of her neck.
-        m = 1-m; lead[1] *= -1; off[1] *= -1          # Not where she turns: there it would change arms between two frames.
+    hands = [None, None]; far = False; m = right(view); lead, off = np.array(v['lead'], float), np.array(v['off'], float)
+    farthest = lambda n_: max(p_[0] for p_ in P[n_].values()); ahead = (i in (0, 4) or i == 1 and clip != 'summon') and farthest('lead') >= farthest('off')
+    if ahead and not any(P[q_][k_] for q_ in ('turn', 'twist') if q_ in P for k_ in P[q_]):      # From the side the far arm goes out and the near one swings back, so both show. The near one would seem to grow out of her neck, or cross her chest.
+        far = True; m = 1-m; lead[1] *= -1; off[1] *= -1          # Not where she turns: there it would change arms between two frames.
     if i == 5 == view:                                                 # from behind, her body hides the far arm: the near one throws, and the far one swings back
         k = 1. if clip.startswith('charge') else ramp(lead[0], 14, 26)*ramp(lead[0]-off[0], -2, 8)
         lead, off = lead*(1-k)+np.array((-4, 20, 10))*k, off*(1-k)+np.array((lead[0]+4, -6-4*walking, min(lead[2], -4)))*k

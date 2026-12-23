@@ -62,6 +62,7 @@ var _last_heading := Vector2.ZERO
 var _travel := 0.0
 var _charge_travel := 0.0
 var _transition := ""
+var _settle := 0.0             ## how long her last strike pose stays before she stands
 var _transition_left := 0.0
 var _motion := 0.0
 var _ran := false              ## she was running, so she has more to brake
@@ -212,6 +213,9 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		clip = &"dash_end"
 		_transition_left = 0.0
 	hero.sprite.speed_scale = 1.0
+	_settle = maxf(0, _settle - delta)
+	if clip == &"idle" and _settle > 0 and shown.contains("_strike") and aim == hero.facing:
+		return   # the next hit may start any moment: no flicker of standing still in between
 	if clip == &"idle" and weapon != "" and shown.contains("_summon_") and aim == hero.facing and hero.sprite.frame < hero.sprite.sprite_frames.get_frame_count(shown) - 1:
 		hero.sprite.play()
 		return
@@ -278,6 +282,7 @@ func conjure(key: String) -> bool:
 
 func _finish() -> void:
 	phase = "idle"
+	_settle = 0.05
 	progress = 0
 	_held = false
 	_pending_release = false
