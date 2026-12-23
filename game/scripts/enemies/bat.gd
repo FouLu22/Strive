@@ -78,6 +78,7 @@ func _ai(delta: float) -> void:
 				_t = windup_time
 				_dive_dir = to_p.normalized()
 				windup(false, windup_time, &"bat_screech")
+				_show(&"hover_south", &"idle")
 		S.HOVER:
 			velocity = velocity.move_toward(-to_p.normalized() * 15.0, 600.0 * delta)
 			_dive_dir = to_p.normalized()      # tracks her during the wind-up, then commits
@@ -85,7 +86,8 @@ func _ai(delta: float) -> void:
 				state = S.DIVE
 				_t = dive_time
 				strike(true, contact_damage, 140.0)
-				sprite.play(&"attack_south" if sprite.sprite_frames.has_animation(&"attack_south") else &"idle")
+				var side := &"dive_east" if absf(_dive_dir.x) > 0.45 else &"attack_south"
+				_show(side, &"attack_south" if sprite.sprite_frames.has_animation(&"attack_south") else &"idle")
 		S.DIVE:
 			velocity = _dive_dir * dive_speed
 			if _t <= 0.0 or get_slide_collision_count() > 0:
@@ -100,3 +102,8 @@ func _ai(delta: float) -> void:
 				state = S.CIRCLE
 				_t = randf_range(1.2, 2.4)
 				_spin = -_spin if randf() < 0.4 else _spin
+
+
+## Plays the Arena's own drawing of an action, or the original one where there is none.
+func _show(clip: StringName, plain: StringName) -> void:
+	sprite.play(clip if sprite.sprite_frames.has_animation(clip) else plain)
