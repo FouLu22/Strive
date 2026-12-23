@@ -73,18 +73,38 @@ def lunge(i, fwd, back=None, lead=None, heel=0.):
 def back_arm(i, k, s): return swing_arm(i, k, s, s, 26, 18)
 
 
+#         game tick: coil 0, 1 | dive 2-4 | (light) | reach 8-10 | plant 12 | slide to 19 | dash_end rises to 30
+DODGE = dict(bow={0: 10, 1: 24, 2: 40, 3: 48, 4: 52, 8: 44, 10: 36, 12: 20, 14: 6, 17: -5, 20: -7, 25: -1, 30: 0},
+             drop={0: 34, 1: 54, 2: 44, 3: 36, 4: 34, 8: 38, 10: 50, 12: 62, 14: 60, 17: 52, 20: 38, 24: 14, 27: 1, 30: 0},
+             fwd={0: 14, 1: 22, 2: 64, 3: 84, 4: 92, 8: 92, 10: 90, 12: 92, 14: 84, 17: 70, 20: 52, 24: 22, 28: 3, 30: 0},
+             lift={0: 0, 1: 4, 2: 14, 3: 18, 4: 18, 8: 14, 10: 5, 12: 0, 30: 0}, toe={0: 0, 2: 8, 4: 14, 8: 24, 10: 26, 12: 6, 14: 0, 30: 0},
+             aft={0: 26, 1: 44, 2: 88, 3: 108, 4: 118, 8: 112, 10: 92, 12: 84, 14: 78, 17: 66, 20: 50, 24: 24, 28: 4, 30: 0}, kick={0: 0, 2: 2, 3: 16, 4: 30, 8: 36, 10: 16, 12: 2, 13: 0, 30: 0},
+             near={0: -.3, 1: -1., 2: -1.35, 4: -1.5, 8: -1.4, 10: -.9, 12: .3, 14: .9, 17: .7, 20: .35, 26: 0, 30: 0}, far={0: .5, 1: -.2, 2: -1., 4: -1.4, 8: -1.5, 10: -1.6, 12: -1.7, 14: -1.5, 17: -1., 20: -.6, 26: -.1, 30: 0},
+             stream={0: 0, 1: .3, 2: 1, 4: 1.6, 8: 1.6, 10: 1.3, 12: .7, 14: .1, 16: -.5, 19: -.35, 23: .15, 27: 0, 30: 0}, wave={0: 1.2, 3: 2, 10: 2.2, 14: 2.6, 20: 1.8, 30: .8})
+
+
+def dodge(i, t):
+    """One unbroken movement: she winds up, throws herself forward, and rides the landing out in a low slide."""
+    q = {k: float(track(v, t)) for k, v in DODGE.items()}; depth = i in (2, 6); toward = SIN[i]; tip = max(q['bow'], 0)/50; rise = float(np.clip((t-18)/12, 0, 1))
+    if i % 4: q['aft'], q['kick'] = q['aft']*.62, q['kick']*.8+6*tip                      # seen at an angle, her trailing leg must not fold away behind the other
+    if i == 2: q['fwd'], q['aft'], q['kick'] = q['fwd']*.45, q['aft']*.3, q['kick']*.3
+    if i == 6: q['fwd'], q['aft'] = q['fwd']*.9, q['aft']*.6
+    near, far = q['near'], q['far']; arms = [None, None]
+    if depth:
+        for k, s in ((0, near), (1, far)): side = 2*k-1; out = min(abs(s), 1.6); arms[k] = dict(elbow=(side*(4+15*out), -15*out*out), hand=(side*(5+30*out), -30*out*out))       # flung out to her sides, clear of her face
+    elif i % 4: k = int(COS[i] < 0); back = min(far, near, 0); arms[k] = swing_arm(i, k, back, back, 40, 16); arms[1-k] = swing_arm(i, 1-k, .75*abs(back), .5, 40, 30)      # one trails and one leads, so neither crosses her chest
+    else: k = int(i == 4); arms[k] = swing_arm(i, k, near, near, 34, 26); arms[1-k] = swing_arm(i, 1-k, far, far, 34, 26)
+    return dict(legs=((q['fwd'], q['lift'], q['toe'], 1), (-q['aft'], q['kick'], -.6*q['aft'], .8)), stance=max(rise, .5 if depth else 0), drop=q['drop'], lean=.35*q['bow'],
+                bow=q['bow']*(.28 if depth else .85 if i % 4 else 1), press=1-tip*(.3 if toward > .9 else .12 if toward < -.5 else 0), stream=q['stream'], tilt=.8*tip*depth, w=1.2+.42*t, wave=q['wave'], arms=tuple(arms))
+
+
 def body(i, f, n, name):
     t = f/max(n-1, 1); u = f/n; w = TAU*u
     if name == 'idle': return dict(w=w, breath=[0, 0, 1, 1, 1, 1, 0, 0, 0, 0][f], wave=.75, blink=f == 8)
     if name == 'walk': return walk(i, u)
     if name == 'run': return run(i, u)
     if name == 'sprint': return run(i, u, 1.1, lean=28, extra=5)
-    if name == 'dash':
-        # coil low on both feet; phase.py turns frames 1 to 5 into light; she is there again in a deep lunge, brakes and rises
-        fwd, aft = [(30, 38), (70, 84), (0, 0), (0, 0), (0, 0), (76, 88), (80, 92), (74, 86), (54, 60), (22, 26)][f]; toe = [0, -6, 0, 0, 0, 4, 20, 8, 0, 0][f]
-        back = [-.7, -1.7, 0, 0, 0, -1.6, -1.35, -1., -.55, -.2][f]; arm = swing_arm(i, 0, back, -1, 44, 10), swing_arm(i, 1, back*.8, -1, 44, 10)
-        return dict(legs=((fwd, 0, toe, 1), (-aft, 0, -.62*aft, .8)), stance=[.2, 0, 0, 0, 0, 0, 0, 0, .2, .6][f], drop=[60, 46, 0, 0, 0, 50, 58, 54, 34, 12][f], lean=[34, 44, 0, 0, 0, 42, 26, 8, -6, -2][f],
-                    w=1.2+f*.8, wave=[1.2, 2, 1, 1, 1, 2, 2.8, 2.4, 1.7, 1.1][f], arms=arm)
+    if name in ('dash', 'dash_end'): return dodge(i, f if name == 'dash' else 20+f*1.25)
     if name == 'start': return blend(dict(drop=6), run(i, .06+f*.035, .6, lean=14), (f+1)/4.5)
     if name == 'turn': return dict(legs=((16-10*f, 0, 0, 1), (-18+8*f, 0, -18+6*f, .5)), stance=.5, drop=14-4*f, lean=[-6, 2, 8][f], tilt=[-.7, 0, .7][f], w=f*.7, wave=1.4, arms=(back_arm(i, 0, .5-.5*f), back_arm(i, 1, -.5+.5*f)))
     if name == 'stop':
@@ -307,7 +327,7 @@ def floating(i, f, n, element, clip):
     hands = [None, None]; m = right(view) if spun else main; hands[m] = cell(at(v['lead'], 1)); hands[1-m] = cell(at(v['off'], -1)); pose['arms'] = tuple(hands); pose['open'] = (True, True); return pose, view, m
 
 
-BODY = dict(idle=10, walk=24, run=16, sprint=16, dash=10, start=4, turn=3, stop=5)
+BODY = dict(idle=10, walk=24, run=16, sprint=16, dash=20, dash_end=8, start=4, turn=3, stop=5)
 HELD = dict(charge=4, charge_walk=8, imbue_sword=8, magic_slash_1=14, magic_slash_2=14, magic_slash_3=18, magic_spin=22, magic_bow=4, imbue_bow=6, shield=4, shield_walk=8, shield_hit=4, parry=4, shield_lower=4, attack=6, spin=8, bow=6)
 GESTURES = dict(death=10, respawn=10, cast_area=8, cast_charge=4, cast_forward=4, cast_hold=2, cast_queue=4, cast_raise=3, hook=4, hurt=4, item_get=3, push=6, self_shock=8)
 CLIPS = {**{k: ('body', n) for k, n in BODY.items()}, **{k: ('held', n) for k, n in HELD.items()}, **{k: ('gesture', n) for k, n in GESTURES.items()}, **{f'arsenal_{e}_{c}': ('floating', n) for e, v in GESTURE_FRAMES.items() for c, n in v.items()}}

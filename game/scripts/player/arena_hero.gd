@@ -6,7 +6,7 @@ const CELL := 128
 const HERO_FULL := preload("res://scripts/player/hero_full.gd")
 const EXTRA := {"charge_walk": 10, "death": 20, "respawn": 30, "shield_hit": 24, "parry": 24, "shield_lower": 24, "stop": 24}
 ## Walk, run and sprint rates are for the previews; in play the frames follow the ground covered (conjured_arsenal.gd).
-const BODY_RATES := {"idle": 6, "walk": 30, "run": 40, "sprint": 40, "dash": 30,
+const BODY_RATES := {"idle": 6, "walk": 30, "run": 40, "sprint": 40, "dash": 60, "dash_end": 48,
 	"start": 42, "turn": 42, "stop": 28}
 const ARMED_RATES := {"dash_strike": 35, "charge": 15,
 	"charge_walk": 19, "strike1": 32, "strike2": 32, "strike3": 32, "release": 25, "summon": 30}

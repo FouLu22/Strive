@@ -19,11 +19,11 @@ def bands(q, seed):
 
 
 def broken(c, i, amount, s):
-    """`amount` 0 is whole and 1 is all light. The trailing side goes first; its slices slip back and turn to light."""
+    """`amount` 0 is whole and 1 is all light. The trailing side goes first; its slices slip back and turn to light, and the rest of her stays whole."""
     u, q, (dx, dy), n = axes(i); band, r = bands(q, 11+i); k = band.max()+1; on = c[s//2::s, s//2::s, 3] > 0; us = u[on]; lo, hi = us.min(), us.max()
     own = np.full(k, hi); np.minimum.at(own, band[on], u[on]); own = own if i == 2 else (own+lo)/2      # facing the viewer every slice tears from its own top
     front = own[band]+(hi-lo)*amount+r.uniform(-9, 9, k)[band]; slip = r.choice([0, 0, 1, 2, 3, 5], k)[band]
-    sy, sx = np.clip(Y+slip*dy, 0, CELL-1), np.clip(X+slip*dx, 0, CELL-1); us = u+slip*n; moved = us < front+r.choice([4, 10, 22, 60], k, p=[.4, .3, .2, .1])[band]; took = np.where(moved, on[sy, sx], on); solid = took & (us >= front)
+    sy, sx = np.clip(Y+slip*dy, 0, CELL-1), np.clip(X+slip*dx, 0, CELL-1); us = u+slip*n; moved = us < front+r.choice([3, 6, 10], k, p=[.5, .3, .2])[band]; took = np.where(moved, on[sy, sx], on); solid = took & (us >= front)
     out = np.zeros_like(c); block = lambda m: np.kron(m, np.ones((s, s), bool)); yy, xx = np.mgrid[0:CELL*s, 0:CELL*s]; m = block(moved)
     ys, xs = np.where(m, np.clip(yy+np.kron(slip, np.ones((s, s), int))*dy*s, 0, CELL*s-1), yy), np.where(m, np.clip(xx+np.kron(slip, np.ones((s, s), int))*dx*s, 0, CELL*s-1), xx); keep = block(solid); out[keep] = c[ys, xs][keep]
     # what has left her is drawn as dashes: violet far out, gold and white where they tear off
@@ -57,7 +57,8 @@ def paint(out, light, s):
 
 
 #         whole body, then how much of her is light; or only light
-STEPS = {1: ('break', .34), 2: ('ribbon', 34, -40, 6.5, 12), 3: ('ribbon', 38, -44, 4.5, 8), 4: ('ribbon', 36, -22, 3., 10), 5: ('break', .26)}
+STEPS = {2: ('break', .2), 3: ('break', .34), 4: ('ribbon', 34, -40, 6.5, 12), 5: ('ribbon', 36, -43, 5.6, 10), 6: ('ribbon', 38, -44, 4.5, 8), 7: ('ribbon', 38, -38, 4., 9), 8: ('ribbon', 37, -30, 3.5, 10), 9: ('ribbon', 36, -22, 3., 10),
+         10: ('break', .32), 11: ('break', .2), 12: ('break', .09)}
 
 
 def frame(c, i, f):

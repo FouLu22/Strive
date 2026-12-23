@@ -642,7 +642,7 @@ func _has_action(action: StringName) -> bool:
 const DODGE := {start = 2, iframes = 10, rec = 8}
 const PERFECT_DODGE_FRAMES := 5
 const DODGE_CANCEL := 4            ## recovery frame from which a slash may start
-const PHASE_LIGHT := [2, 3, 4]     ## arena: the pictures of her dash that are only light
+const PHASE_LIGHT := [4, 5, 6, 7, 8, 9]   ## arena: the pictures of her dash that are only light
 const StreakPart := preload("res://scripts/vfx/directional_part.gd")
 
 var _phase_from := Vector2.INF     ## arena: where the dash began, until its streak has been left there
