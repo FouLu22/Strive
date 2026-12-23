@@ -80,10 +80,11 @@ def body(i, f, n, name):
     if name == 'run': return run(i, u)
     if name == 'sprint': return run(i, u, 1.1, lean=28, extra=5)
     if name == 'dash':
-        # crouch, drive off the back foot, stay low and long in the air, land and rise
-        a = [.35, .8, 1, 1, 1, 1, 1, .86, .7, .55][f]; air = [0, 4, 12, 16, 15, 10, 4, 0, 0, 0][f]
-        arm = swing_arm(i, 0, -1.7*a, -1, 40, 10), swing_arm(i, 1, -1.7*a, -1, 40, 10)
-        return dict(legs=((58*a, air+8*a, -8*a, 1), (-72*a, air+4, -64*a, .9)), stance=.25*(1-a), drop=30*a-air*.4, lean=38*a, w=1.2+f*.5, wave=1+.9*a, arms=arm)
+        # coil low on both feet; phase.py turns frames 1 to 5 into light; she is there again in a deep lunge, brakes and rises
+        fwd, aft = [(30, 38), (70, 84), (0, 0), (0, 0), (0, 0), (76, 88), (80, 92), (74, 86), (54, 60), (22, 26)][f]; toe = [0, -6, 0, 0, 0, 4, 20, 8, 0, 0][f]
+        back = [-.7, -1.7, 0, 0, 0, -1.6, -1.35, -1., -.55, -.2][f]; arm = swing_arm(i, 0, back, -1, 44, 10), swing_arm(i, 1, back*.8, -1, 44, 10)
+        return dict(legs=((fwd, 0, toe, 1), (-aft, 0, -.62*aft, .8)), stance=[.2, 0, 0, 0, 0, 0, 0, 0, .2, .6][f], drop=[60, 46, 0, 0, 0, 50, 58, 54, 34, 12][f], lean=[34, 44, 0, 0, 0, 42, 26, 8, -6, -2][f],
+                    w=1.2+f*.8, wave=[1.2, 2, 1, 1, 1, 2, 2.8, 2.4, 1.7, 1.1][f], arms=arm)
     if name == 'start': return blend(dict(drop=6), run(i, .06+f*.035, .6, lean=14), (f+1)/4.5)
     if name == 'turn': return dict(legs=((16-10*f, 0, 0, 1), (-18+8*f, 0, -18+6*f, .5)), stance=.5, drop=14-4*f, lean=[-6, 2, 8][f], tilt=[-.7, 0, .7][f], w=f*.7, wave=1.4, arms=(back_arm(i, 0, .5-.5*f), back_arm(i, 1, -.5+.5*f)))
     if name == 'stop':
