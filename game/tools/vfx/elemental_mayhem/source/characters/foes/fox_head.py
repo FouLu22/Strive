@@ -5,12 +5,12 @@ import numpy as np
 
 from locks import Head
 
-LINE = "35101f"
+LINE = "45132a"
 HAIR = "591824 7a2328 98302a b2422b c8552d da6b34 ea8845 f6aa60"
 INNER = "7c3440 a45a5c cc8878 e8b8a0 f6dcc4"
 DARK = "2c1220 421a26 5a242a 74302e"
-KEY = dict(n="a45c42", d="cc7a56", s="e6a06c", f="f8b484", F="fdc494", L="2a1020", l="74323a", w="f4eef6", v="c8c4e0",
-           P="17357c", i="2f86d6", I="78d0f6", b="a8573c", m="d8826a", c="f4a07e")
+KEY = dict(n="a45c42", d="cc7a56", s="e6a06c", f="f8b484", F="fdc494", L="2a1020", l="74323a", w="f4eef6", v="c4b8d4",
+           P="17357c", i="2f86d6", I="58b8f0", b="b8684a", m="d8826a", c="f4a07e")
 
 
 def ear(h, tip, left, right, open_=.5, dim=0.):
@@ -69,34 +69,34 @@ def south():
 
 
 FACE = [
-    "nssssssssn",
-    "sfffffffffd",
-    "sfFFFFFFFfd",
-    "sFbbFFFbbfd",
-    "sFFFFFFFFfd",
-    "slLLFFFLLld",
-    "LvPPFFFPPvL",
-    "svPiFFFPivd",
-    "sfiIFFFiIfd",
-    "scFFFFFFFcn",
-    ".sFFFFFFFd.",
-    ".nfFFmmFsn.",
-    "..ndfffsn..",
+    "nsssssssssn",
+    "sffffffffffd",
+    "sfFFFFFFFFfd",
+    "sFbbFFFFbbfd",
+    "sFFFFFFFFFfd",
+    "sLLLFFFFLLLd",
+    "LvPPFFFFPPvL",
+    "svPiFFFFPivd",
+    "sfiIFFFFiIfd",
+    "scFFFFFFFFcn",
+    ".sFFFFFFFFd.",
+    ".nfFFmmFFsn.",
+    "..ndffffsn..",
 ]
 FACE_EAST = [
-    "nssssssss.",
-    "sffffffffs",
-    "sfFFFFFFFf",
-    "sFFFFFFFFf",
-    "sFFbbFFFbb",
-    "sLLLLlFFLL",
-    "nswPPlFFPw",
-    "nfvPifFFiv",
-    "nffIIFFFIf",
-    "nsfFFFFFFf",
-    ".nsFFFFFFs",
-    ".nsfFFmmfn",
-    "...ndffsn.",
+    "nsssssssss.",
+    "sfffffffffs",
+    "sfFFFFFFFFf",
+    "sFbbbFFFFbb",
+    "sFFFFFFFFFf",
+    "sLLLLFFFLLs",
+    "nsvPPFFFPvn",
+    "nfvPiFFFPin",
+    "nffiIFFFiIn",
+    "nsfFFFFFFFs",
+    ".nsFFFFFFFs",
+    ".nsfFFmmFn.",
+    "...ndfffsn.",
 ]
 
 

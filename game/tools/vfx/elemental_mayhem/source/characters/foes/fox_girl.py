@@ -48,12 +48,12 @@ def tail(scene, i, root, frame, p, cloth):
     a = math.radians(side * (1 + .5 * fan))
     path = np.array([(math.sin(a) * r, h * (1 - droop) - .45 * r * droop, -math.cos(a) * r - .02) for r, h in ARC[arc]]) * long
     import body
-    root = root + frame @ V(math.sin(a) * 1.2, dict(high=1.8, mid=0, low=-1.8)[arc], 0)
+    root = root + frame @ V(math.sin(a) * 2.6, dict(high=1.8, mid=0, low=-1.8)[arc], 0)
     path = root + body.spline(path, 26) @ frame.T
     path = cloth(f"brush{i}", path, flow=dict(late=8. + i, pull=.20, most=1.1, wave=.16, beat=.11, ofs=beat))
     path[:, 1] = np.maximum(path[:, 1], thick * .8)
     u = np.linspace(0, 1, len(path))
-    r = thick * np.interp(u, [0, .10, .30, .55, .74, .91, 1], [.30, .46, .78, .98, 1.02, .46, .02])
+    r = thick * np.interp(u, [0, .10, .30, .55, .74, .91, 1], [.44, .58, .82, .98, 1.02, .46, .02])
     t = unit(np.gradient(path, axis=0))
     w = unit(np.cross(t, V(.2, .3, 1)))
     d = np.cross(t, w)
@@ -64,7 +64,7 @@ def tail(scene, i, root, frame, p, cloth):
 
     clump = lambda uu, b: (.10 * np.cos(3 * b + 5 * uu + i) - .28 * np.clip(np.cos(3 * b + 5 * uu + i + 2.6) - .72, 0, 1) / .28 * (uu > .18) + .06 * np.cos(7 * b - 6 * uu))
     scene.tube(path, r, r * .94, w, f"tail{i}", mat, n=30, tone=clump)
-    for j, (at, b, l) in enumerate(((.34, .4, 10), (.46, 2.6, 11), (.56, 4.4, 11), (.64, 1.2, 11), (.72, 3.3, 10))):
+    for j, (at, b, l) in enumerate(((.34, .4, 10), (.46, 2.6, 11), (.56, 4.4, 11), (.64, 1.2, 11))):
         k = int(at * 25)
         out = w[k] * math.cos(b + i) + d[k] * math.sin(b + i)
         if out[1] < .05:
