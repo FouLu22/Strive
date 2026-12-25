@@ -39,7 +39,7 @@ class Head:
         z = np.sqrt(np.clip(1 - x * x - y * y, .05, 1))
         return .55 * (x * LIGHT[0] + y * LIGHT[1]) + .30 * (z - .6)
 
-    def layer(self, mask, value, ramp, line, shade=2, rim=True, only=None):
+    def layer(self, mask, value, ramp, line, shade=2, rim=True, only=None, deep=1.):
         """Shrinks one form, throws its short shadow on what lies under it, and closes it with a line where it covers something."""
         cover = mask.reshape(H, SUB, W, SUB).sum((1, 3))
         mean = np.where(mask, value, 0).reshape(H, SUB, W, SUB).sum((1, 3)) / np.maximum(cover, 1)
@@ -54,7 +54,7 @@ class Head:
             hit = under & np.roll(on, (dy, dx), (0, 1)) & (self.owner > 0)
             for k, (r, _) in self.ramps.items():
                 g_ = hit & (self.owner == k)
-                self.light[g_] -= g * .8
+                self.light[g_] -= g * .8 * deep
                 self.pixels[g_, :3] = r[np.clip((self.light[g_] * len(r)).astype(int), 0, len(r) - 1)]
             under &= ~hit
         self.light[on] = mean[on]
@@ -97,6 +97,38 @@ class Head:
                              - .10 * np.clip((s - .60) / .40, 0, 1) - .14 * np.exp(-(s / .10) ** 2))
         on = self.layer(mask, value, ramp, line, only=only)
         return on
+
+    def ribbon(self, points, widths, ramp, line, tone=0., shine=.36, wide=.13, split=0., only=None):
+        """One broad lock in flat planes, as on Kiana: a lit edge, a middle, a shaded side and a dark gap along it. One hard band of
+        light crosses it at `shine` of its length (0: none). split: where a thin dark parting starts, 0..1 of the length (0: none)."""
+        path, u = curve(points, 90)
+        w = np.interp(u, np.linspace(0, 1, len(widths)), widths) / 2
+        t = np.gradient(path, axis=0)
+        t /= np.hypot(*t.T)[:, None] + 1e-9
+        side = np.stack([-t[:, 1], t[:, 0]], 1)
+        outline = np.concatenate([path + side * w[:, None], (path - side * w[:, None])[::-1]])
+        im = Image.new("L", (W * SUB, H * SUB))
+        ImageDraw.Draw(im).polygon([tuple(p * SUB) for p in outline], fill=1)
+        mask = np.array(im, bool)
+        ys, xs = np.nonzero(mask)
+        value = np.zeros(mask.shape)
+        p = np.stack([self.X[ys, xs], self.Y[ys, xs]], 1)
+        k = ((p[:, None] - path[None]) ** 2).sum(-1).argmin(1)
+        v = np.clip(((p - path[k]) * side[k]).sum(1) / np.maximum(w[k], .3), -1, 1)
+        way = side[len(side) // 3] @ LIGHT[:2]
+        v = v * (1 if way > 0 else -1)                                                   # +1 is the edge that looks to the light, all along the lock
+        s, full = u[k], w[k]
+        val = np.where(v > .34, .70, np.where(v > -.22, .57, .37))                       # three flat planes
+        gap = (1 + v) * full < 1.15                                                       # the last pixel of the shaded side is the gap to the next lock
+        val = np.where(gap & (full > 1.6), .10, val)
+        if shine:
+            bend = shine + .07 * v + .035 * np.sign(np.sin(9 * v + 3 * path[0, 0]))        # the band has a stepped edge: strands, not metal
+            val += np.where((np.abs(s - bend) < wide) & (v > -.30), .20, 0) + np.where((np.abs(s - bend) < wide * .45) & (v > .0), .10, 0)
+        if split:
+            val = np.where((np.abs((v + .02) * full) < .45) & (s > split) & (full > 1.5), .30, val)
+        val = val - .16 * (s < .07) - .13 * (s > .80) + tone + .16 * np.clip(self.ball()[ys, xs], -.7, .5)
+        value[ys, xs] = np.clip(val, .02, .99)
+        return self.layer(mask, value, ramp, line, shade=2, rim=False, only=only, deep=2.2)
 
     def shape(self, points, ramp, line, light=None, smooth=True, shade=0, rim=False, only=None):
         """A closed form with its own light: light(x, y) in 0..1."""
