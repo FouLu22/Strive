@@ -14,8 +14,7 @@ signal message(text: String)   ## short toast / dialogue line for the UI to show
 signal glimmers_changed(amount: int)
 signal items_changed
 signal item_equipped(item_id: StringName)
-signal quest_updated(quest_id: StringName, stage: int, completed: bool)
-# --- Overworld rewards: heart pieces and secrets (data/secrets.json) ---
+# --- Heart pieces and secrets ---
 signal heart_piece_found(total: int)
 signal secret_found(secret_id: StringName)
 ## Day and night: one shared clock for every area (hours, 0-24).
@@ -41,7 +40,7 @@ var keys: int = 0                      ## small keys, per dungeon in later miles
 var flags: Dictionary = {}             ## persistent world state: chests opened, doors unlocked, ...
 
 ## Where to put the player when an area loads (set by warps / save system).
-const START_AREA := "res://scenes/levels/overworld.tscn"
+const START_AREA := "res://scenes/levels/training_ground.tscn"
 var spawn_area: String = START_AREA
 var spawn_point: StringName = &"start"
 
@@ -54,7 +53,7 @@ var owned_items: Array[StringName] = []
 var item_counts: Dictionary = {}
 ## The item on the item button (shown in the HUD slot).
 var equipped_item: StringName = &""
-## quest_id -> {"stage": int, "completed": bool}; quest text lives in data/quests.json.
+## quest_id -> {"stage": int, "completed": bool}. Nothing starts a quest now; older saves keep theirs.
 var quests: Dictionary = {}
 ## Seconds played (save slot summaries).
 var play_time: float = 0.0
@@ -73,19 +72,13 @@ const MENU_GUARDED: Array[StringName] = [&"attack", &"dash", &"run", &"interact"
 var _menu_held: Dictionary = {}
 
 const ITEMS_PATH := "res://data/items.json"
-const QUESTS_PATH := "res://data/quests.json"
-const SECRETS_PATH := "res://data/secrets.json"
 var item_db: Dictionary = {}
-var quest_db: Dictionary = {}
-var secret_db: Dictionary = {}
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	item_db = _load_json_dict(ITEMS_PATH)
-	quest_db = _load_json_dict(QUESTS_PATH)
-	secret_db = _load_json_dict(SECRETS_PATH)
 
 
 func _process(delta: float) -> void:
@@ -372,63 +365,9 @@ func cycle_item(step: int = 1) -> void:
 		equip_item(usable[posmod(usable.find(equipped_item) + step, usable.size())])
 
 
-# --- Quests ---------------------------------------------------------------------
-# data/quests.json: {id: {title, giver, stages: [{text}], rewards: {glimmers, items}}}
-
-func get_quest(quest_id: StringName) -> Dictionary:
-	return quest_db.get(String(quest_id), {})
-
-
-func start_quest(quest_id: StringName) -> void:
-	if quests.has(String(quest_id)):
-		return
-	quests[String(quest_id)] = {"stage": 0, "completed": false}
-	quest_updated.emit(quest_id, 0, false)
-
-
-## Moves to the next stage (or `to_stage`); past the last stage completes the quest.
-func advance_quest(quest_id: StringName, to_stage: int = -1) -> void:
-	start_quest(quest_id)
-	var q: Dictionary = quests[String(quest_id)]
-	if q["completed"]:
-		return
-	q["stage"] = to_stage if to_stage >= 0 else int(q["stage"]) + 1
-	var stage_count: int = get_quest(quest_id).get("stages", []).size()
-	if stage_count > 0 and int(q["stage"]) >= stage_count:
-		complete_quest(quest_id)
-	else:
-		quest_updated.emit(quest_id, int(q["stage"]), false)
-
-
-func complete_quest(quest_id: StringName) -> void:
-	start_quest(quest_id)
-	var q: Dictionary = quests[String(quest_id)]
-	if q["completed"]:
-		return
-	q["completed"] = true
-	var rewards: Dictionary = get_quest(quest_id).get("rewards", {})
-	add_glimmers(int(rewards.get("glimmers", 0)))
-	for item_id in rewards.get("items", []):
-		give_item(StringName(item_id))
-	quest_updated.emit(quest_id, int(q["stage"]), true)
-
-
-## -1 = not started.
-func quest_stage(quest_id: StringName) -> int:
-	return int(quests.get(String(quest_id), {}).get("stage", -1))
-
-
-func is_quest_active(quest_id: StringName) -> bool:
-	return quests.has(String(quest_id)) and not quests[String(quest_id)]["completed"]
-
-
-func is_quest_completed(quest_id: StringName) -> bool:
-	return quests.has(String(quest_id)) and quests[String(quest_id)]["completed"]
-
-
 # --- Heart pieces and secrets -------------------------------------------------------
-# data/secrets.json lists every Piece of Heart and secret by area. Found ones are flags
-# ("heart_piece_<id>", "secret_<id>"), so they are in the save like everything else.
+# Found ones are flags ("heart_piece_<id>", "secret_<id>"), so they are in the save like
+# everything else.
 
 ## Takes the piece `piece_id` (once). Returns the new total; every 4th piece adds a heart.
 func collect_heart_piece(piece_id: StringName) -> int:
@@ -466,17 +405,6 @@ func is_secret_found(secret_id: StringName) -> bool:
 	return bool(get_flag(StringName("secret_" + String(secret_id))))
 
 
-## [found, total] for "heart_pieces" or "secrets" in data/secrets.json.
-func collection_count(kind: String) -> Array:
-	var found := 0
-	var list: Array = secret_db.get(kind, [])
-	for e in list:
-		var id := StringName(e.get("id", ""))
-		if (has_heart_piece(id) if kind == "heart_pieces" else is_secret_found(id)):
-			found += 1
-	return [found, list.size()]
-
-
 func _load_json_dict(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
@@ -487,7 +415,7 @@ func _load_json_dict(path: String) -> Dictionary:
 	return {}
 
 
-# --- World map: visited screens ------------------------------------------------
+# --- Visited screens ------------------------------------------------
 
 ## Called by GameArea whenever Kiana settles in a screen (saved with the run).
 func visit_room(area_path: String, room: Vector2i) -> void:
@@ -498,12 +426,6 @@ func visit_room(area_path: String, room: Vector2i) -> void:
 	if not list.has(key):
 		list.append(key)
 		visited_rooms[area_path] = list
-
-
-func has_visited(area_path: String, room: Variant = null) -> bool:
-	if not visited_rooms.has(area_path):
-		return false
-	return room == null or (visited_rooms[area_path] as Array).has("%d,%d" % [room.x, room.y])
 
 
 # --- Input --------------------------------------------------------------------
@@ -542,7 +464,7 @@ func _setup_input() -> void:
 	_bind(&"element_area", [KEY_U], [JOY_BUTTON_LEFT_SHOULDER], [])
 	_bind(&"element_imbue", [KEY_H], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]])
 	_bind(&"element_clear", [KEY_N], [JOY_BUTTON_RIGHT_STICK], [])
-	# World map overlay (scenes/ui/world_map.gd): M or Select/Back/View.
+	# The Arena menu: M or Select/Back/View.
 	_bind(&"world_map", [KEY_M], [JOY_BUTTON_BACK], [])
 	# Menus: A confirms and B goes back (Godot's defaults only map keys).
 	_add_joy_button(&"ui_accept", JOY_BUTTON_A)

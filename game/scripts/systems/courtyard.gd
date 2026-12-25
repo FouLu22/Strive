@@ -1,6 +1,6 @@
 extends Node2D
 ## Arena-only presentation. Native art uses two texels per world unit.
-## gen_caves.py still owns the physics tiles, entrances and sorted props.
+## training_ground.tscn still owns the physics tiles and sorted props.
 const ROOT := "res://assets/rebirth/courtyard/"
 const FLAME := preload("res://assets/rebirth/courtyard/flame.gdshader")
 const POST := "res://assets/rebirth/arena_post.png"

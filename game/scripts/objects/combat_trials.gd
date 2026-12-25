@@ -2,7 +2,7 @@ class_name CombatTrials
 extends Node2D
 ## The guardians' training ground as a combat arena (scenes/levels/training_ground.tscn).
 ##
-## Talk to the trial board (data/dialogue/trial_board.json) to pick one of six trials.
+## The Arena menu (the trial board opens it) picks the encounter.
 ## The gate closes, the waves come in at the spawn markers, and the gate opens again
 ## once the last enemy falls. Won heart pieces stay available until collected.
 ## Falling in a trial reloads the arena at its entrance with full health (the
@@ -137,7 +137,6 @@ func _ready() -> void:
 				set(tool, ArenaMode.tools[tool])
 		ElementMagic.no_cooldowns = ArenaMode.tools.get(&"no_cooldowns", false)
 		Enemy.ai_frozen = ArenaMode.tools.get(&"ai_frozen", false)
-	DialogueManager.dialogue_event.connect(_on_dialogue_event)
 	_readout = Label.new()
 	_readout.add_theme_font_size_override("font_size", 8)
 	_readout.add_theme_color_override("font_outline_color", Color("#0d0c20"))
@@ -171,13 +170,6 @@ func _exit_tree() -> void:
 	Enemy.ai_frozen = false
 	ElementMagic.no_cooldowns = false
 	DamageNumbers.enabled = false
-	if DialogueManager.dialogue_event.is_connected(_on_dialogue_event):
-		DialogueManager.dialogue_event.disconnect(_on_dialogue_event)
-
-
-func _on_dialogue_event(event_name: String, args: Dictionary) -> void:
-	if event_name == "start_trial":
-		start_trial(int(args.get("trial", 1)) - 1)
 
 
 func is_running() -> bool:

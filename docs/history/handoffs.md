@@ -105,7 +105,7 @@ touch M, add up to three elements and release. LB selects area and LT imbues bot
 Combos is available from Pause. Arena Tools and free previews stay in training. Ordinary
 cooldowns and imbues carry between rooms. Active attacks and hazards clear on travel.
 
-The designer supplied 114 animations. The [inventory](../spell-layers.md) covers the
+The designer supplied 114 animations. The inventory (removed 2026-12-25) covers the
 mapping, packing process, tests and integration limits. Guardian mana upgrades remain saved
 but have no effect on the queue. No story, level layouts or item gates changed.
 

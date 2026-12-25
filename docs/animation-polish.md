@@ -2,7 +2,7 @@
 
 ## Playtest
 
-In Willowbrook, walk and run through a turn, then stop. Kiana should have empty
+In the arena, walk and run through a turn, then stop. Kiana should have empty
 hands. Hold attack through recovery, keep the heading and move forward, sideways
 and backward. The charge should stay aimed, with the boots stepping in time
 with travel. Stop against a wall. Release for a spin or dodge to interrupt.

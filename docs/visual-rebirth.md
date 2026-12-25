@@ -124,12 +124,3 @@ Both hardware Web builds passed. Software Web missed the 50 FPS check
 at 46–48 FPS. The north guard is largely behind the ponytail, the south
 charge blade is strongly foreshortened and the bowstring can cross the face.
 Prioritize a hand-authored guard and bow draw pass before adding weapons.
-
-## Restore the original game
-
-Set `game_mode="full"` under `[kiana]` in `game/project.godot` and restart
-the project. Set it back to `"arena"` to resume the prototype. An environment
-override `KIANA_MODE` wins over this setting. Arena saves use
-`user://saves_arena`, separate from `user://saves` and `user://saves_sandbox`.
-A packaged snapshot keeps the mode from export time. Launch it with
-`KIANA_MODE=full` for a single original-mode run.

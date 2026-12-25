@@ -50,38 +50,6 @@ def main():
     save(frame(LINE, GOLD), "button_selected.png")  # focus / hover
     save(frame(INK, GOLD), "button_pressed.png")
     save(frame(FILL, LINE), "button_disabled.png")
-    save(frame(RAISE, TEAL), "slot_selected.png")   # shop / collection highlights that are not buttons
-    # 1 px divider (stretched)
-    save(Image.new("RGBA", (1, 1), LINE), "divider.png")
-    # small "next" triangle for the dialogue box (5 x 3)
-    tri = Image.new("RGBA", (5, 3), CLEAR)
-    for y, row in enumerate(["#####", ".###.", "..#.."]):
-        for x, c in enumerate(row):
-            if c == "#":
-                tri.putpixel((x, y), GOLD)
-    save(tri, "next.png")
-    # "you are here" pin for the world map (9 x 12, ink outline, scarf red, cream eye)
-    pin_rows = [
-        "..OOOOO..",
-        ".ORRRRRO.",
-        "ORRRRRRRO",
-        "ORRYYYRRO",
-        "ORRYYYRRO",
-        "ORRRRRRRO",
-        ".ORRRRRO.",
-        ".ORRRRRO.",
-        "..ORRRO..",
-        "..ORRRO..",
-        "...ORO...",
-        "....O....",
-    ]
-    pal = {"O": INK, "R": (237, 69, 77, 255), "Y": (255, 246, 196, 255)}
-    pin = Image.new("RGBA", (9, 12), CLEAR)
-    for y, row in enumerate(pin_rows):
-        for x, c in enumerate(row):
-            if c in pal:
-                pin.putpixel((x, y), pal[c])
-    save(pin, "map_pin.png")
     print("wrote", OUT)
 
 

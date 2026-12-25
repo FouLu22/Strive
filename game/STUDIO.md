@@ -25,9 +25,9 @@ The [Art Lead](ART.md) checks all incoming art against Kiana v2.
 
 `assets/` (art; PixelLab layout `rotations/<dir>.png`, `animations/<action>/<dir>/frame_NNN.png`;
 pixelfx sheets untouched with their LICENSE), `scenes/` and `scripts/` by system (core, player,
-enemies, props, objects, levels, ui, systems, vfx), `data/` (dialogue, quests, world map; formats in
-`data/README.md`), `tools/` (generators `gen_*.py`, art scripts `make_*.py`, tests `*_test.gd`,
-QA runner in `tools/qa/`). Levels are generated: edit `tools/gen_<area>.py` together with its scene.
+enemies, props, objects, levels, ui, systems, vfx), `data/` (items; format in
+`data/README.md`), `tools/` (art scripts `make_*.py`, tests `*_test.gd`,
+QA runner in `tools/qa/`). The arena's scene, `scenes/levels/training_ground.tscn`, is edited by hand.
 
 ## Contracts between areas
 
@@ -39,39 +39,32 @@ QA runner in `tools/qa/`). Levels are generated: edit `tools/gen_<area>.py` toge
   Input actions are registered in code: `move_up/down/left/right, attack, dash, run, interact, pause, world_map`.
   `run` (hold Shift or keep B held after a dodge, tap to toggle on touch) moves Kiana at 1.6x walking
   speed with the `run` animation and `run-dust` puffs; not while guarding or charging. Dash is K/X/B.
-  The title screen's Controls panel lists every binding.
+  The pause menu's Controls page lists every binding.
   Touch controls should call `Input.action_press/release` with these names.
 - `VFX` (`scripts/vfx/vfx.gd`, Engineering): `VFX.spawn(name, pos, rotation := 0.0, parent := null)`,
   `VFX.flash(canvas_item)`. Gameplay code calls it via `get_node_or_null("/root/VFX")` so the game runs without it.
-  Effects used by gameplay today: `sword-slash`, `spin-slash`, `hit-spark`, `poof`, `collect-burst`, `chest-open`,
+  Effects used by gameplay today: `sword-slash`, `spin-slash`, `hit-spark`, `poof`, `collect-burst`,
   `arrow`, `parry`, `shield-block`, `small-explosion`, `dirt-explosion`.
 
 ### UI plug-in points
-`scenes/core/main.tscn` instances, **if the file exists**, into its `UI` CanvasLayer (layer 10):
-`res://scenes/ui/hud.tscn`, `res://scenes/ui/dialogue.tscn`, `res://scenes/ui/touch_controls.tscn`.
-Dialogue: listen to `GameState.message`; while a box is open, lock the player with
-`get_tree().get_first_node_in_group("player").lock(true)`.
+`scenes/core/main.tscn` instances the scenes in `ArenaMode.UI_SCENES` into its `UI` CanvasLayer (layer 10):
+the HUD, the touch controls and the pause menu.
 
 ### UI & systems
-- Autoloads: `SaveManager` (3 JSON slots in `user://saves/`, settings in `user://settings.cfg`)
-  and `DialogueManager` (branching dialogue from `data/dialogue/*.json`). `GameState` also holds
-  Glimmers (the currency), items, quests and play time; all of it is in `to_dict()`.
-- Flow: `run/main_scene` is `scenes/core/boot.tscn` ("Game modes" below). Outside arena mode it opens the
-  title screen (`scenes/ui/title_screen.tscn`); New Game / Continue
-  set up `GameState` and change to `scenes/core/main.tscn`. Running `main.tscn` directly still works.
-- Autosave: every `GameArea.room_changed` writes the current slot (on by default, rate-limited).
-  Continue puts Kiana at `GameState.spawn_area/spawn_point`. Nodes in group `persist` with
+- Autoloads: `SaveManager` (JSON slots in `user://saves_arena/`, settings in `user://settings.cfg`; the arena
+  uses slot 0). `GameState` also holds Glimmers, items and play time; all of it is in `to_dict()`.
+- Flow: `run/main_scene` is `scenes/core/boot.tscn`, which goes straight to `scenes/core/main.tscn`.
+- Nothing saves by itself: the pause menu's Save writes the slot. Nodes in group `persist` with
   `save_data()/load_data()` are saved too; other systems can `SaveManager.register_provider()`.
-- Dialogue: `GameState.say(text)` shows a one-page box; `DialogueManager.start("mira")` runs a file.
-  NPCs: `scripts/systems/dialogue_npc.gd` with `dialogue_id`. The game is paused and Kiana locked
-  while a box is open. Data formats: `data/README.md`.
+- `DialogueManager` is what is left of the dialogue system: there is no dialogue box, so it only emits
+  `dialogue_ended` for code that waits for it.
 - Extra input actions: `use_item` (L/Q, X button) and `item_cycle` (Tab, RB). The HUD shows the
   equipped item; using it is gameplay code (`GameState.equipped_item`, `consume_item`).
 - Menus: controller A confirms (`ui_accept`) and B goes back (`ui_cancel`); `_setup_input()` adds those
   joypad buttons to Godot's key defaults. A and B are also attack and dash/run, so every menu that resumes
   the game calls `GameState.guard_menu_input()` on close, and Kiana reads `GameState.action_pressed()` /
   `action_just_pressed()`: a menu button still held is ignored until released (no dodge, sprint or swing).
-- Pause menu (`pause` action): Resume, Quests, Settings, Save, Title. Touch controls appear on
+- Pause menu (`pause` action): Resume, Restart Encounter, Arena Menu, Controls, Settings, Save. Touch controls appear on
   touchscreens (setting: Auto/On/Off) and press the same input actions.
 - UI look (minimal, Dec 2026): `scenes/ui/theme/kiana_theme.tres` plus `scenes/ui/ui_style.gd`
   (`UIStyle`: palette, fonts, panel boxes, code drawing helpers). Body text is Kiana Clean 12 at 12 px,
@@ -81,34 +74,12 @@ Dialogue: listen to `GameState.message`; while a box is open, lock the player wi
   in the art. Text has a 1 px ink shadow instead of an outline. Selected = lighter face with a gold
   line, pressed = ink face, disabled = `DisabledButton`. Theme variations: `TitleLabel`, `NameLabel`,
   `MutedLabel`, `RaisedPanel`, `DimPanel`. Icons and hearts still come from `tools/make_ui_art.py`.
-  Screens: `tools/ui_audit_capture.gd -- <dir>` shoots every screen (title, controls, files, HUD,
-  dialogue, item get, pause pages, shop, world map); `tools/ui_capture.gd` is the older save/load run.
 - Web export: preset "Web" in `export_presets.cfg` (no threads, so it runs on any static host).
   Deploy with `tools/deploy_web.sh <gh-pages checkout>`: no PWA service worker (keep it off),
   the .pck gets a per-commit name, and `tools/web/index.service.worker.js` must stay on gh-pages
   for good, since it retires the caching worker one Dec 2026 deploy installed.
 - Kiana's bow (north/south) and Leaf Shield frames come from `tools/make_bow_shield_frames.py`
   (one 14 px shield in every direction); check them in game with `tools/bow_shield_capture.gd`.
-
-### World map
-
-- `world_map` action (M, controller Back/Select, touch "Map") opens `scenes/ui/world_map.tscn`, which
-  pauses like the pause menu. M/Back again, Esc/Start or B close it; left/right flips between visited pages.
-- Data: `data/world_map.json` lists only which level scenes go on which page and how they join
-  (`pos`, `east_of`/`west_of`/`north_of`/`south_of`, or `inside` for a home, cave or dungeon door).
-  `scripts/systems/world_map_data.gd` reads the rest from the scenes, once per session: screens are rooms
-  with at least one collision-free tile, the name is `area_name`, and neighbours line up on the Warp
-  (`target_area`/`target_spawn`) or door (`interior`) that joins them. A level that grows screens shows
-  them with no data change; a new area scene needs one JSON line. Missing scenes are skipped, and an
-  unlisted area gets a page of its own.
-- Visits: `GameArea` calls `GameState.visit_room()` on every room change; `visited_rooms` is in the save.
-  Unvisited screens are dim, unvisited areas are "?", and home/cave entrances appear once entered.
-- Look: the overworld page is an illustrated PixelLab map (`assets/ui/map/overworld.png`, 44x72 px per
-  screen, set by the region's `art` in the JSON); visited screens show it in colour, the rest the dimmed
-  copy from `tools/make_world_map_art.py`. Pages without art (dungeons) draw flat frames. Area names are
-  chips under the map; "you are here" is a gold frame around the screen and a red pin (`map_pin.png`).
-- Test: `godot --headless --path game --fixed-fps 60 --quit-after 6000 --script res://tools/world_map_test.gd`
-  (isolated save folder; prints WORLD MAP TEST PASS). Run under xvfb with `-- <dir>` for captures.
 
 ### Kiana animations
 `assets/characters/kiana/kiana_frames.tres` is built by `tools/build_sprite_frames.gd`
@@ -130,14 +101,10 @@ Extend `Enemy` (`scripts/enemies/enemy.gd`), override `_ai(delta)` and set `velo
 Scene needs `Sprite` (AnimatedSprite2D, anim `idle`), `Hurtbox`, `Contact` (Hitbox), body shape.
 Sword damage: tap = 2, spin = 4; `max_hp` is in those units. Contact damage is in half hearts.
 
-### Game modes (2026-12-21)
+### The arena (2026-12-21, the only place since 2026-12-25)
 
-`kiana/game_mode` in `project.godot` is `arena` (on now), `sandbox` or `full`; `GameMode` reads it
-and `KIANA_MODE` overrides it for one process. Playing guide and restore steps:
-[docs/arena-mode.md](../docs/arena-mode.md). Contracts for code:
-- `scenes/core/boot.tscn` is the main scene. Arena: straight to `main.tscn`. Otherwise: title screen.
-- `Main` in arena mode builds only the HUD, touch controls and pause menu, and `change_area` always
-  loads the training ground, so no other level, NPC, map or weather resource is loaded.
+Playing guide: [docs/arena-mode.md](../docs/arena-mode.md). Contracts for code:
+- `Main.change_area` always loads the arena, whatever place is asked for.
 - `Main.restart_arena()` reloads the arena, then `CombatTrials.replay(ArenaMode.encounter)`.
   `CombatTrials.TOOLS` are the tool settings a restart keeps.
 - Global switches: `Enemy.ai_frozen` (set through `Enemy.freeze_ai()`), `CombatTrials.damage_dealt` /
@@ -145,23 +112,7 @@ and `KIANA_MODE` overrides it for one process. Playing guide and restore steps:
   `_state_chase` must hold still while `ai_frozen`.
 - Groups used for clean-up and counters: `enemy_projectile`, `pickup`, `vfx_effect`. New
   projectiles and effects must join theirs.
-- `DialogueManager` is inert in arena mode: it only emits `dialogue_ended`.
 - Menu rows are `OptionRow`s in `scenes/ui/arena_menu.gd`; a new tool goes there, on one of the five tabs.
-
-#### Sandbox mode (2026-12-18, `game_mode="sandbox"`)
-
-Willowbrook and the arena with everything unlocked; `scripts/systems/sandbox.gd` holds it.
-- New Game (`SaveManager.new_game` -> `Sandbox.start_run`): Willowbrook spawn `sandbox` on the
-  main road, every weapon/tool/upgrade in `Sandbox.LOADOUT` (no quest items or keys), all 8
-  hearts, Big Wallet and Big Quiver, the four mana secrets marked found, everything full.
-  Element magic needs no unlock (all five elements in the training ground).
-- `Main.change_area` calls `Sandbox.prepare_area` before an area enters the tree: in
-  Willowbrook the warps to the woods and the desert pass are switched off behind a column of
-  village crates, barrels and hay with a sign, and house doors stay shut; in the training
-  ground the exit leads back to town. No scene file is changed.
-- Pause menu: "To Arena" / "To Town" travels and refills hearts, mana and ammo.
-- Saves go to `user://saves_sandbox`, so real slots are never shown or overwritten.
-- The title screen subtitle reads "~ combat sandbox ~".
 
 ### Combat (2026-12-17 overhaul: demanding but fair)
 Frame data at 60 fps lives in `scripts/player/kiana.gd` (`SLASHES`, `SPIN`, `DODGE`) and the
@@ -204,7 +155,7 @@ enemy contract in `scripts/enemies/enemy.gd`. Test: `tools/combat_test.gd` (COMB
   a parry, a heavy hit (finisher, spin) or a bomb flips it; light slashes clang off the shell).
 - **Feel**: every hit given or taken has hitstop (0.05 / 0.1 s heavy, 0.08 s taken, 0.13 s parry), screen
   shake on heavy hits, knockback, a spark and a sound. VFX owns time scale (`hitstop`, `slowmo`).
-- **Arena**: `scenes/levels/training_ground.tscn` (`tools/gen_caves.py`). The trial board
+- **Arena**: `scenes/levels/training_ground.tscn`. The trial board
   (`scripts/objects/trial_board.gd`, dialogue `trial_board`) runs six trials in `CombatTrials`
   (`scripts/objects/combat_trials.gd`): the gate shuts, waves spawn, the first win of each pays a Piece of
   Heart. The win flag and pickup flag are independent. Unclaimed rewards return on entry.
@@ -304,10 +255,10 @@ Guardian regression tests set `ElementMagic.disabled = true`. Mana upgrades rema
   stun (bosses only flinch). Fire thaws ice and ignites; water or ice put out burning.
 - HUD: `scenes/ui/element_hud.gd` (3 slots, combo name, cooldown chips, imbue meter) replaces
   the mana bar, spell chip and infusion meter. Icons: `assets/ui/elements/`.
-- Pause menu has Combos everywhere and Arena Tools in training (reset cooldowns, no
+- The Arena menu has the combos and the practice tools (reset cooldowns, no
   cooldowns, damage numbers, spawn any of 19 foes and bosses via `CombatTrials.PRACTICE`,
   clear the arena). Damage numbers: `scripts/vfx/damage_numbers.gd`.
-- Designer casts use `scripts/vfx/spell_layers.gd` and the [layer inventory](../docs/spell-layers.md).
+- Casts are drawn by `scripts/vfx/directional_cast.gd` from `assets/vfx/mayhem/directional/`.
   PixelFX remains for secondary effects. See ART.md "Element magic effects".
 - New character and enemy animations: `tools/vfx/elemental_mayhem/source/animate.py` (ART.md "New art").
 - New effects: `tools/vfx/elemental_mayhem` draws them and `../scripts/pack_builder.py` packs them into
@@ -321,23 +272,21 @@ Guardian regression tests set `ElementMagic.disabled = true`. Mana upgrades rema
 - Ground pools: `assets/vfx/mayhem/ground.png` holds five 16 px tiles (water, ice, mud, scorched earth,
   lava), cut to a ragged ellipse by `assets/vfx/shaders/mayhem_ground.gdshader`. No partial alpha: they
   grow and shrink. They draw at z -7 (rim) and -6 (surface), under boss telegraphs.
-- Tests: `tools/element_magic_test.gd`, `tools/mayhem_test.gd` (all 38 spells, reactions, 20-foe stress),
-  `tools/mayhem_imbue_test.gd` and `tools/arena_tools_test.gd`. `tools/mayhem_showcase.gd` is a demo.
+- Tests: `tools/spell_matrix_test.gd` (all 38 spells), `tools/spell_environment_test.gd` and
+  `tools/arena_elements_test.gd`. `tools/mayhem_showcase.gd` is a demo.
 
 ### Bosses
-- `BossArena` (`scripts/objects/boss_arena.gd`) runs a fight in one room: Kiana crosses `trigger_line`,
-  the `gate` (a SHUTTER door) slams shut, the boss drops in and `BossBar` (`scenes/ui/boss_bar.gd`)
-  slides up. On victory: gate opens, `reveal_on_victory` nodes appear, Glimmers + quest stage, autosave.
-  `flag` keeps the boss beaten. If Kiana falls, the area reloads and the fight starts fresh.
-- Mossroot Shrine sanctum: **Gorrak the Goblin Chief** (`scenes/enemies/goblin_boss.tscn`, 72 HP in sword units).
+- `CombatTrials` drops a boss into the middle of the arena and `BossBar` (`scenes/ui/boss_bar.gd`) slides up.
+- **Gorrak the Goblin Chief** (`scenes/enemies/goblin_boss.tscn`, 72 HP in sword units).
   Club smash (red circle), charge (red lane; hitting a wall or statue dazes him, +1 damage taken),
   and from half health a leap slam (shadow hunts Kiana, 8 rocks fly out) plus two bats. Every attack
   shows a `BossTelegraph` on the floor first. Damage (half hearts): smash 3, charge 3, slam 4, rocks 2.
   Smash is white (parry it: he is stunned 1.2 s; phase 2 adds a follow-up with a random 0.45-0.85 s wind-up),
   charge and leap are red. A parried rock flies back for 4. The Sand Scorpion (56 HP): white snap (a parry flips
   it), red sting (3) and an unblockable eruption.
-- Test: `xvfb-run godot --path game --script res://tools/boss_test.gd -- /tmp/boss god [hitboxes]`
-  (a bot plays the fight and saves screenshots; drop `god` to check that losing restarts it).
+- **Boar** (8 HP) paws when Kiana is in its row or column, then charges; hitting a wall dazes it. **Wolf** (4 HP)
+  circles, and one wolf of a pack lunges at a time. **Sand Scarab** (4 HP): its shell turns blades until it is
+  flipped. **Skarrak, the Sand Scorpion**: armour turns everything until it is flipped; from half health it burrows.
 
 ### Fury monsters (remade from fury-survivors, MIT)
 Eight enemies and four bosses, designed after the enemies of FouLu22/fury-survivors (credit in
@@ -358,13 +307,8 @@ one shared 48-colour palette per character, no partial alpha), imported by
   Lamia 14/3 (slow; white bite, unblockable red tail sweep ring).
 - Bosses (`FuryBoss`, `scripts/enemies/fury_boss.gd`: attack table, rage at `rage_at` with a roar,
   `tell`/`bolt_fan`/`bolt_ring`/`summon`/`dash`/`slams`/`blink` helpers, `BossTelegraph` on the floor):
-  Kitsune Empress 64, Harpy Queen 64, Dryad Queen 80, Banshee Reaper 60. For now they are fought only
-  in the training ground; world arenas are follow-up work.
-- World: Harpies on the Dunegate Pass cliffs, Slime Girl in the Mirewater bog, Ghost Girl by the
-  scorched tree in Old Grove, Cat Girl at the woodcutters' camp, Fox Girl in the Shrine Clearing,
-  Lamia on the Sunscar oasis shore, Bunny Girl at the Dune Gate, Dusk Imp in the Sunscar Temple Sun Court.
-- Training ground: the trial board's "Monster sparring" menu runs trials 7-18 (one per monster,
-  no heart pieces). Test: `xvfb-run -a godot --path game --fixed-fps 60 --script res://tools/fury_test.gd -- 7 18`
+  Kitsune Empress 64, Harpy Queen 64, Dryad Queen 80, Banshee Reaper 60.
+- The Arena menu's Enemies tab runs them as encounters 7-18, one per monster. Test: `xvfb-run -a godot --path game --fixed-fps 60 --script res://tools/fury_test.gd -- 7 18`
   (checks all 24 clips, a wind-up before every hit, and that each trial can be cleared).
 
 ### Items: shield, bow, bombs
@@ -387,131 +331,11 @@ one shared 48-colour palette per character, no partial alpha), imported by
 - **Ammo art**: arrows (shop, HUD, drops) are one bundle icon, `assets/ui/icons/arrows.png` from
   `tools/make_ui_art.py`; ground bombs use the HUD bomb icon. Enemies drop 5 arrows
   (`Enemy.arrow_drop_chance`, 15 %) once Kiana has the bow.
-- **Props**: `scenes/props/eye_target.tscn` (`EyeTarget`: arrow-only switch, `targets` -> open(), `flag`,
-  optional `resets_after`), `cracked_rock.tscn` (`CrackedRock`: bombable, swords clang, `flag`),
-  `item_pickup.tscn` (`ItemPickup`: `item_id`, `count`, `flag`, `lifetime`). Bushes drop arrows/bombs
-  once Kiana owns the bow/bombs. Chests: `contents = ITEM` (3) with `item_id`/`item_count`; a bow
-  from a chest comes with 15 arrows.
-- The Leaf Shield is in the chest at the guardians' memorial. The first bombs are in the
-  woodcutters' camp chest (`chest_bombs`, 5). The rockslide is open on foot.
-- Mossroot Shrine's entrance chest retains `chest_bow` and grants 15 arrows
-  with the Starwood Bow. Press the west plate and shoot the revealed eye
-  for the key. Each hall eye lights the opposite brazier. Both open the
-  sanctum. Puzzle signs replenish an empty quiver and the west sign can
-  reset a misplaced block before the plate activates.
-- Run `woods_test.gd`, `frost_crossing_test.gd` and `shrine_bow_test.gd`
-  from `res://tools/` with isolated saves. For rendered local checks pass
-  `-- <capture-directory> forest_only` to items and secrets tests and
-  `-- <capture-directory> --village-only` to the village test.
 - **HUD/touch**: the item slot shows arrows/bombs left; a shield badge sits left of the slot.
   Touch: "S" (shield) and "B" (use) appear once there is something to use, "<>" cycles items.
 - Kiana animations `shield_<dir>` and `bow_<dir>` (PixelLab v3 on Kiana v2; bow west is east mirrored).
-- Test: `xvfb-run godot --path game --script res://tools/items_test.gd -- /tmp/items` (prints ITEMS TEST PASS).
-  Shield walk, spin ring and bomb blast vs slime/bat/boar/wolf, with screenshots:
+- Check: shield walk, spin ring and bomb blast vs slime/bat/boar/wolf, with screenshots:
   `xvfb-run godot --path game --script res://tools/polish_capture.gd -- /tmp/polish` (prints POLISH TEST PASS).
-
-### Willowbrook (first village)
-- `scenes/levels/village.tscn`, built by `tools/gen_village.py` (re-running overwrites hand edits). 2x2 screens
-  between Sunleaf Woods (west road, spawn `from_forest`) and Dunegate Pass (east road, spawn `from_dunegate`).
-  Forest `ToDunegate` -> village `from_forest`; Dunegate `ToForest` -> village `from_dunegate`.
-- Villagers: `scenes/npcs/villager.tscn` (`Villager`, extends `DialogueNPC`): `character` = folder in
-  `assets/characters/npcs/` (rotations + optional `animations/idle/south` loop), `dialogue_id`, `facing`,
-  `marker_if` (a dialogue condition that shows a gold "!" over the head). They turn to Kiana while talking.
-  Pip (shop), Mira, Elder Rowan, Farmer Bram, Tobi, Guard Hilda; dialogue in `data/dialogue/<id>.json`.
-- Decorations: `scenes/props/village_prop.tscn` (`VillageProp`: `texture`, solid `footprint` at the base, optional
-  `text` on interact). Art in `assets/props/village/`.
-- **Shop**: `scenes/ui/shop.tscn` opens on `DialogueManager.shop_requested` (dialogue action `{"open_shop": id}`),
-  stock from `data/shops.json`. Pip's Pantry: Recovery Hearts 10 (3 hearts), Arrows x10 15 (needs the bow), Bombs x5 30.
-  Pauses the game; Esc / dash / pause closes it.
-- **Glimmers** now drop from enemies (`Enemy.glimmer_drop_chance`, 1 or 5) and bushes (`Bush.glimmer_chance`):
-  `GlimmerPickup.drop(parent, pos, value)`.
-- **Side quests**: `lost_satchel` (Mira; `QuestPickup` by the hens' nest; reward Big Wallet = 250 max Glimmers + 30) and
-  `cabbage_slimes` (Bram; `QuestKillGroup` brings 4 slimes into his field while the quest is on; reward Heart
-  Container + 40). Elder Rowan gives / pays out `goblin_king` (50 Glimmers once `shrine_boss_defeated`).
-  New dialogue actions: `set_max_glimmers`, `add_heart_container`, `take_item`.
-- Test: `xvfb-run godot --path game --script res://tools/village_test.gd -- /tmp/village` (prints VILLAGE TEST PASS).
-
-### Sunscar Desert
-- `scenes/levels/desert.tscn`, 3x2 screens east of Dunegate Pass (its east gap, spawn `from_pass`;
-  Dunegate Pass gets `from_desert`). Built by `tools/gen_desert.py` (also writes
-  `assets/tiles/desert_tiles.tres`; the temple inside is `gen_temple.py`); re-running overwrites hand edits.
-  Screens: (0,1) Dune Gate (wolves), (0,0) Boar Flats (bomb nook), (1,0) Oasis (palms, sun eye 1),
-  (1,1) Quicksand Sea (wolves), (2,0) Scorched Flats (heat, boars, sun eye 2), (2,1) Temple Court.
-- Tiles: sand/clay, quicksand/sand, oasis water/sand (water blocks, arrows fly over it), sand/mesa cliffs
-  (second `Cliffs` TileMapLayer, picked by pattern_4x4 like the dungeon walls). All chained on one sand tile.
-- **Boar** (`scenes/enemies/boar.tscn`, 8 HP): wanders; when Kiana is in its row/column within 170 px it paws
-  (0.5 s) and charges at 185 px/s. A charge ending in a wall, rock or Kiana's shield dazes it (1.4 s, +2 damage taken).
-- **Wolf** (`scenes/enemies/wolf.tscn`, 4 HP): circles Kiana at ~64 px, one wolf of a pack lunges at a time, then backs off.
-  Both extend `Beast` (`scripts/enemies/beast.gd`: 4/8-direction animations, `face()`, `blocked_ahead()`).
-  `Enemy.auto_flip` (new, default true) turns off the left/right sprite mirroring for directional art.
-- **Quicksand** (`scripts/objects/quicksand.gd`, one Area2D with a shape per run of pit cells): slows anything
-  with `speed`/`walk_speed`/`run_speed`/`charge_speed` to 42 %; Kiana sinks over 2.4 s (dashing does not sink),
-  then loses 1 heart and is put back on firm ground. **Heat** (`scripts/objects/heat_zone.gd`): the eastern screens;
-  a sun gauge under the Glimmers fills in 7 s of sun (half a heart), Area2Ds in group `shade` cool it
-  (`DesertProp.shade_radius`: palms, pillar stumps).
-- `scenes/props/desert_prop.tscn` (`DesertProp`): texture + `foot` + optional collision and shade, for all desert decor
-  (`assets/props/desert/`). `scenes/objects/temple_entrance.tscn`: temple door with a stone slab (`Door` SHUTTER)
-  and a `SealLock` (`scripts/objects/seal_lock.gd`, needs N `open()` calls, sets `sunscar_temple_open`).
-  The two sun eyes call it; the warp needs that flag. `sunscar_temple.tscn` is the second dungeon (see below)
-- Test: `xvfb-run godot --path game --script res://tools/desert_test.gd -- /tmp/desert` (prints DESERT TEST PASS).
-
-### Sunscar Temple (second dungeon)
-- `scenes/levels/sunscar_temple.tscn`, 3x4 screens, built by `tools/gen_temple.py` (re-running overwrites hand edits;
-  `gen_desert.py` no longer writes it). Tiles: `assets/tiles/temple_tiles.tres` = the shrine's sandstone walls (source 0)
-  + deep quicksand on the same floor (source 1, PixelLab pro set chained on the shrine floor tile).
-- Rooms: (1,3) Foyer (turn the mirror, the crystal opens the inner shutter, flag `sunscar_inner_door`), (1,2) Sun Court hub
-  (wolves, Big Key door north), (0,2) Sand Hall (push the block onto the sluice switch: the pool drains, small key 1),
-  (2,2) Scarab Hall (locked door), (2,1) Mirror Gallery (two mirrors -> Sunhook chest; hook posts over the trench -> small key 2),
-  (0,1) Sun Well (hook the stranded mirror two tiles into the beam -> Big Key), (1,1) Antechamber, (1,0) Sanctum (boss).
-- **Sunhook** (`hook` item, `scripts/items/sun_hook.gd`): `use_item` fires a chain 170 px straight ahead (330 px/s). It sweeps
-  rays each frame (chest height, feet height for sideways shots) and asks what it hit: `hook_hit(hook)` returns `SunHook.LATCH`
-  (HookPost: Kiana is reeled to it, collision off, i-frames, quicksand ignores her via `Kiana.pulled`), `DRAG` (SunMirror moves a tile
-  toward her), `STUN` (scarab flips, boss) or `CLANK`. Other enemies are stunned 1.6 s; pickups ride back on the head; walls clank.
-  Kiana state `HOOK` holds her dedicated `hook_<dir>` pose until the hook is done.
-  Keep the corrected Sunhook frames independent of the push animation.
-- **Light**: `SunBeam` (`scripts/objects/sun_beam.gd`, a Node2D at the floor under a roof slot) traces a ray through layers
-  world + pushable; `SunMirror` (`scenes/objects/sun_mirror.tscn`, a PushBlock) turns it 90 degrees (`slash` "/" or "\"), a sword hit
-  turns the mirror (`rotatable`), the hook drags it (`hookable`); `SunReceiver` (`sun_receiver.tscn`) wakes after 0.5 s of light,
-  calls `open()` on `targets`, keeps `flag`. Drawn additive with drifting motes.
-- **Sand**: `Quicksand.dash_safe = false` + `sink_time 0.45` = deep temple sand (only the hook crosses it). `SandDrain`
-  (`scripts/objects/sand_drain.gd`) empties a pool on `open()`: frees its Quicksand area, swaps the sand tiles in `rect` for floor.
-- **Doors**: `Door.Kind.BIG_KEY` (`scenes/props/big_key_door.tscn`) opens once Kiana owns `big_key` (item `sunscar_big_key`);
-  the HUD shows the Big Key next to the small keys until that dungeon's boss flag is set (`hud.gd` `BIG_KEYS`).
-- **Sand Scarab** (`scenes/enemies/scarab.tscn`, 4 HP): top-down art turned in 90 degree steps. Shell clangs swords and arrows;
-  rushes when Kiana lines up. Flip it (parry during the rush, Sunhook, spin or bomb) and hit the belly for 3 s.
-- **Skarrak, the Sunscar Stinger** (`scenes/enemies/sand_scorpion.tscn`, 48 HP): armour turns everything until it is flipped.
-  Claw snap (close, red circle), tail strike (red circle in front, then the stinger is stuck 1.7 s: hook it -> on its back 2.6 s),
-  phase 2 at half: burrows, a dust mound hunts Kiana, erupts with a ring of sand clods; BossArena sends 2 scarabs.
-  `BossArena` now takes any boss with the same signals and has `victory_text`; reward Heart Container + 60 Glimmers.
-- Art: `tools/make_temple_art.py` builds frames/props from the PixelLab downloads in the `src/` folders. Sounds: `hook_*`, `land`,
-  `mirror_turn`, `sun_hum`, `sand_drain`, `scarab_*`, `scorpion_hiss`, `burrow` in `tools/make_sfx.py`.
-- Test: `xvfb-run godot --path game --script res://tools/temple_test.gd -- /tmp/temple` (prints TEMPLE TEST PASS):
-  a bot solves every room in order with the real sword/shield/hook inputs and beats Skarrak.
-
-### Overworld rewards: Pieces of Heart and secrets
-- **Data**: `data/secrets.json` lists every Piece of Heart (`heart_pieces`) and secret (`secrets`) with its area.
-  Found ones are flags `heart_piece_<id>` / `secret_<id>`; `GameState.heart_pieces` counts pieces (in the save).
-  API: `GameState.collect_heart_piece(id)` (every 4th adds a heart), `find_secret(id)`, `has_heart_piece`,
-  `is_secret_found`, `heart_piece_progress()` (0..3 quarters), `collection_count("secrets")`.
-  Signals `heart_piece_found(total)`, `secret_found(id)`. Pause menu **Collection** page: next heart's quarters,
-  totals and per-area counts.
-- **Props**: `scenes/props/heart_piece.tscn` (`HeartPiece`, `piece_id`; shows `HeartPiecePopup`, autosaves),
-  `scenes/props/secret_entrance.tscn` (`SecretEntrance` extends `Warp`: hidden until its `cover` is cut (a Bush's
-  Hurtbox) or bombed (a CrackedRock's `broken`); once found the cover is gone for good), `SecretMarker`
-  (`scripts/props/secret_marker.gd`: counts a secret when opened by a switch/eye or when `watch` breaks),
-  `ClearRoomTrigger` (`scripts/objects/clear_room_trigger.gd`: open `targets` when all `enemies` die),
-  Chests: `contents = GLIMMERS` (4),
-  `item_count` = amount.
-- **Where**: Willowbrook and Sunleaf Woods have no overworld secrets since 2026-12-17. Their six heart
-  pieces (ids kept for old saves) are the training ground's trial rewards. Sunscar Desert: a sand isle in the
-  middle quicksand pit (piece); bomb the cracked boulder at the Scorched Flats' north cliff -> **Sandstone Grotto**
-  (beat the den, the bars open: piece + 50 Glimmers). Old saves inside a removed interior (well cistern,
-  Mossy Hollow, watchtower) load at the old well or in Sunleaf Woods (`SaveManager.REMOVED_AREAS`).
-- Caves: `tools/gen_caves.py` (dungeon tiles, one screen each); the overworld spots live in `gen_levels.py`,
-  `gen_village.py` and `gen_desert.py`. Art: `tools/make_secret_art.py` (heart piece, popup hearts, well rope/light);
-  `assets/props/secrets/hidden_stairs.png` (PixelLab object 018fe8f5…) and `cave_mouth.png` (PixelLab map object
-  d5846320…, rim added by hand).
-- Test: `xvfb-run godot --path game --script res://tools/secrets_test.gd -- /tmp/secrets` (prints SECRETS TEST PASS).
 
 ### Audio
 - `Audio` autoload (`scripts/systems/audio.gd`). Gameplay calls `Audio.sfx(&"name")`
@@ -519,15 +343,12 @@ one shared 48-colour palette per character, no partial alpha), imported by
   anti-stacking gap live in `Audio.MIX`. `Audio.jingle(&"name")` ducks the music while it plays.
 - Music: `Audio.music(&"track")` cross-fades (`assets/audio/music/<track>.ogg`, looped).
   Areas: `main.gd` calls `Audio.enter_area(area)`. Track = the area's `music` export, else
-  `Audio.AREA_MUSIC` by scene file name (overworld -> forest, dungeon -> shrine, village -> village,
-  desert -> desert). `room_music` on an area (`{Vector2i(x, y): &"village"}`) switches per room.
+  `Audio.AREA_MUSIC` by scene file name. Tracks: `shrine` (the arena), `boss` and `forest` (the fallback).
   Fights: `Audio.push_music(&"boss")` / `Audio.pop_music()`.
 - Automatic cues: every Button ticks on focus and clicks on press (meta `silent` opts out);
-  GameState signals play the heart, key, Glimmer (and `buy` when Glimmers are spent), quest,
+  GameState signals play the heart, key, Glimmer (and `buy` when Glimmers are spent),
   heart container and fall sounds; a soft beep repeats on the last heart.
 - Buses `Music` and `SFX` (`default_bus_layout.tres`), driven by the pause menu's volume sliders.
-- Ready for the village and desert: `village`/`desert` tracks, `buy`, `ui_error`, `boar_grunt`,
-  `wolf_howl`, `wolf_snarl`, `splash`, `bat_screech`, `slime_squish`, `warp`.
 - Make or change sounds: `python3 tools/make_sfx.py [names]`, `python3 tools/make_music.py [tracks]`
   (numpy, scipy, ffmpeg). Everything is generated (CC0). Headless runs skip music.
 
@@ -537,22 +358,11 @@ one shared 48-colour palette per character, no partial alpha), imported by
   48x80, drawn 16 px higher: `Kiana.ITEM_GET_OFFSET`), the icon floats above her hands on a soft halo, the jingle plays,
   then a text box (or `popup`, e.g. the Piece of Heart card) names it. Closing it lowers the item and unlocks her.
   `await ig.finished`. `ItemGet.is_active()`; group `item_get` for tools. While it runs `Kiana.lock(false)` is ignored.
-- Used by: every chest (`Chest`: the lid opens over 5 frames `assets/props/chest_lid/`, `ChestLight` rays + sparkle, then
-  the item; Kiana steps back 14 px from the chest when there is room), small keys and Heart Containers on the floor
-  (`Pickup`), Pieces of Heart (`HeartPiece`, the card is the text box), and dialogue rewards via the action
-  `{"item_get": {"icon", "text", "jingle"}}` (Bram's Heart Container, Mira's Big Wallet), played after the box closes.
+- Used by: Heart Containers (`Pickup`) and Pieces of Heart (`HeartPiece`, the card is the text box).
   Glimmers, arrows, bombs and recovery hearts on the ground skip it.
 - Held icons: `ItemGet.icon_for(item_id)` (items.json icon; Big Keys use `assets/ui/item_get/big_key.png`), plus
-  `assets/ui/item_get/` (small key, Heart Container, Glimmers, Piece of Heart: HUD art at 2x; Big Wallet).
+  `assets/ui/item_get/` (small key, Heart Container, Piece of Heart: HUD art at 2x).
   Key and Heart Container cues are muted at the moment of pickup (`Audio.quiet_for`) so the jingle plays while she holds it.
-- Test: `xvfb-run godot --path game --script res://tools/item_get_test.gd -- /tmp/itemget` (prints ITEM GET TEST PASS).
-
-### Villager proportions
-- The six villagers were redrawn to Kiana's proportions (PixelLab pro with `style_character_id` = Kiana v2; Tobi v3 at
-  36 px so he stands about 3/4 of her height). `tools/make_npc_art.py <downloads>` puts them on the 48x48 canvas with the
-  feet on the bottom row (Tobi padded, never scaled) and keeps only the idle frames that don't drift.
-  Dialogue portraits are the `rotations/south.png` sprites, so they update with them.
-- Lineup and portraits, old vs new: `xvfb-run godot --path game --script res://tools/npc_capture.gd -- /tmp/npcs`.
 
 ### Physics layers
 1 world · 2 player · 3 enemy · 4 player_attack · 5 enemy_attack · 6 pushable · 7 trigger.
@@ -561,10 +371,9 @@ TileSet collision for walls/water goes on layer 1.
 ### Areas (levels)
 Root `Node2D` with `scripts/core/area.gd`; children: tile layers, `Entities` (Node2D,
 **y_sort_enabled**, holds props/enemies; the player is added here), `Spawns` (Marker2D,
-one named `start`). Doors between areas: `scenes/props/warp.tscn` (`target_area`, `target_spawn`).
+one named `start`).
 Enemies (group `room_entity`) only run while their room is on screen and reset when you leave it.
-Puzzle wiring: `FloorSwitch.targets` -> nodes with `open()/close()` (Door SHUTTER, Chest `reveal`).
-Persistent state goes in `GameState.flags` (switch/door/chest/pickup `flag` exports).
+Persistent state goes in `GameState.flags` (door and pickup `flag` exports).
 
 ## PixelLab assets generated before 2026-12-21 (a record of where art came from; PixelLab is no longer used)
 | Asset | id |
@@ -573,27 +382,11 @@ Persistent state goes in `GameState.flags` (switch/door/chest/pickup `flag` expo
 | Kiana v1 (green; too close to a famous hero, not used) | 4358ee4d-9112-48f2-af1e-3b868d80cb6d |
 | Slime object (+ bounce anim) | f6cf94b8-df4b-4e57-8679-1b78e2c77d3f |
 | Bat object (+ flap anim) | 9c61d1fc-06c5-448e-bbe4-8d2f1b22c29d |
-| Tileset grass/dirt (pro 16px) | 52a99a1e-8b48-453b-92fd-88f5a210a6a2 |
-| Tileset water/grass (pro 16px, chained) | b27c37f0-04f7-4ff7-ac49-f4af6d767ca6 |
 | Tileset dungeon sandstone floor / tall dark wall (pro, 25 tiles) | 4977a845-97eb-4fc0-82a2-c3b1870c2625 |
-| Tileset dungeon (older, weak look) | f169d29e-09a1-41ee-92b8-aa9c1573bb66 |
-| Tree / bush / push block / floor switch / locked door / dungeon entrance | 7703adb5…, 35eb7879…, dd263a6c…, 9738136f…, 27db2e50…, 4a0365dd… |
 | Kiana anims `shield` / `bow` (+ `bow_south`, `bow_north` retries) | groups 42e41c08…, e9c0add5…, 1a6e705a…, 84257e83… |
-| Desert tiles: sand/clay, quicksand, mesa cliffs, oasis water (pro 16px, chained on sand base 566c0db6…) | 3b3dff43…, 91e6d69e…, 91800f62…, 7167154b… |
-| Desert props (tag `kiana-desert`), palm, temple entrance | 284af920… and 13 more, 50613a92…, c52d8cf8… |
 | Items: cracked rock, eye open/shut, bomb, arrows, shield (tag `kiana-items`) | 71adc30e…, d64708cc…, 892f2e5d…, f2853633…, 23948fa1…, 15c68455… |
-| Villagers (v3 48px + south idle): Pip, Mira, Elder Rowan, Bram, Tobi, Hilda (old chibi look, not used) | b62c3422…, 6537fb65…, 0262cde2…, bba0bba7…, 1682b53a…, d8dff2ac… |
-| Villagers on Kiana's proportions (pro + Kiana style; Tobi v3 36px) — **use these**: Pip, Mira, Elder Rowan, Bram, Tobi, Hilda | 25688313…, 9067f0c5…, d6c90ae9…, 52998595…, 868503f2…, 18805411… |
 | Kiana `item_get_v4` (south, hands raised; the source of `item_get`) | group cfff3965… |
-| Chest lid opening (animate_image between the closed and open chest) | job a4ce8268… |
-| Village buildings: cottage, shop stall, elder house, farmhouse | 01a9198f…, 003ca3fa…, 657279e8…, 9d09f578… |
-| Sunscar Temple: quicksand tiles (pro, on shrine floor 4cf1a4a5…) | b0cb39e0-e61a-4cb7-ab84-53dff98e5519 |
 | Temple: sand scarab (+ walk), scorpion boss (+ walk, sting), flipped scorpion, mirror disc, sun crystal, hook post, big key door | 2e145d16…, 5adc9156…, 9e4a6cbe…, b8052ef6…, 0d255475…, f7dfe6ea…, 69e5dedd… |
-| Village props (well, fence, barrel, crates, cabbage, satchel, hay, pots, lamp, bench, crops, cart, hen, pumpkin, scarecrow) | 9911ff3a… … 49cd4c26… (16 objects) |
-| Sunleaf Woods rework: watchtower, dart statue (4 directions), dead tree, log bridge, hunter's lean-to, guardian archway | 09940674…, 02c5717a…, bef95fce…, b07c3785…, e5980552…, 6fb80d96… |
-| Woodcutters' log store (full / `empty` state) | 39bdd7ef…, 216bec28… |
-| Willowbrook rework: straw target, guardian banner, culvert grate | 20041a03…, 33c9320d…, 10be4bad… |
-| Tileset bog water (pro 16px, chained on grass base 6018cb33…) | 0f607388… |
 | Bram's ram (pro quadruped) + `running-4-frames` group | 788f36d9…, e83df10c… |
 | Fury harpy side view fix (pro rotate of the harpy's south view; east rotation + 6 east clips) | e6fadd8d… |
 | Fury monsters (pro + Kiana style): harpy, slime girl, cat girl, ghost girl, fox girl, dusk imp, bunny girl, lamia | a5b5dd31…, f96adabf…, 6f04caed…, dafff7c8…, 81fd73d2…, 50f145ce…, df5633d3…, 6a395eea… |
@@ -601,18 +394,3 @@ Persistent state goes in `GameState.flags` (switch/door/chest/pickup `flag` expo
 
 ## Credits
 See `CREDITS.md`.
-
-## Willowbrook interiors
-
-`SaveManager.new_game` sets the starting area to `kiana_home.tscn`.
-Keep the legacy forest fallback in GameState for older saves. The bed heals
-and sets the return point to `start`. It respects the autosave preference.
-
-Each cottage scene exports a home ID, has a door marker and uses
-`scripts/core/cottage.gd` for furniture and the south exit. The exit resolves
-`from_<home ID>` in the village. Keep those markers and the cottage bindings
-in `tools/gen_village.py` in sync with `scenes/levels/village.tscn`.
-
-Run `godot --headless --path game --fixed-fps 60 --quit-after 6000 --script res://tools/interiors_test.gd`.
-Require exit zero, `INTERIORS TEST PASS` and no errors. The test uses temporary
-slots. Check visual changes at 480 × 270 with a renderer.

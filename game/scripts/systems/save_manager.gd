@@ -1,5 +1,5 @@
 extends Node
-## SaveManager (autoload): three save slots as JSON in user://saves/, plus player settings.
+## SaveManager (autoload): three save slots as JSON in user://saves_arena/, plus player settings.
 ## On the web build user:// lives in the browser's IndexedDB, so saves persist there too.
 ##
 ## A save holds:
@@ -46,10 +46,7 @@ var _save_dir := SAVE_DIR
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if Sandbox.enabled():
-		_save_dir = Sandbox.SAVE_DIR   # sandbox runs never touch the real slots
-	elif GameMode.is_arena():
-		_save_dir = ArenaMode.SAVE_DIR   # nor do arena runs
+	_save_dir = ArenaMode.SAVE_DIR   # apart from the original game's saves, which stay where they are
 	DirAccess.make_dir_recursive_absolute(_save_dir)
 	settings = SETTINGS_DEFAULTS.duplicate()
 	settings.merge(_read_settings(), true)
@@ -215,26 +212,8 @@ func _read_json(path: String) -> Dictionary:
 		return {}
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) == OK and json.data is Dictionary:
-		return _relocate_removed_area(json.data)
+		return json.data
 	return {}
-
-
-## Interiors removed with the overworld puzzles (2026-12-17). A save made inside one
-## continues just outside, where its entrance used to be.
-const REMOVED_AREAS := {
-	"res://scenes/levels/well_bottom.tscn": ["res://scenes/levels/village.tscn", "from_well"],
-	"res://scenes/levels/mossy_hollow.tscn": ["res://scenes/levels/overworld.tscn", "start"],
-	"res://scenes/levels/watchtower.tscn": ["res://scenes/levels/overworld.tscn", "from_dungeon"],
-}
-
-
-func _relocate_removed_area(data: Dictionary) -> Dictionary:
-	var state: Variant = data.get("state")
-	if state is Dictionary and REMOVED_AREAS.has(state.get("spawn_area", "")):
-		var to: Array = REMOVED_AREAS[state.spawn_area]
-		state.spawn_area = to[0]
-		state.spawn_point = to[1]
-	return data
 
 
 func _number(value: Variant) -> bool:
@@ -327,11 +306,7 @@ func new_game(slot: int) -> void:
 	_loaded_providers = {}
 	_loaded_nodes = {}
 	GameState.reset_run()
-	GameState.spawn_area = "res://scenes/levels/kiana_home.tscn"
-	if Sandbox.enabled():
-		Sandbox.start_run()
-	elif GameMode.is_arena():
-		ArenaMode.unlock_all()
+	ArenaMode.unlock_all()
 
 
 func delete_save(slot: int) -> void:
@@ -404,9 +379,6 @@ func _migrate(data: Dictionary) -> Dictionary:
 	# Don't inherit the previous run's location when loading an older file.
 	if not data.state.has("spawn_area"):
 		data.state.spawn_area = GameState.START_AREA
-	# Willowbrook now connects the woods to Dunegate. Its own from_dunegate is still valid.
-	if data.state.spawn_area == "res://scenes/levels/overworld.tscn" and data.state.get("spawn_point") == "from_dunegate":
-		data.state.spawn_point = "from_village"
 	return data
 
 

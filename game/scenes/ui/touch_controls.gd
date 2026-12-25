@@ -63,11 +63,8 @@ func _ready() -> void:
 
 
 func _pause_menu_open() -> bool:
-	for group in [&"pause_menu", &"world_map"]:
-		var m := get_tree().get_first_node_in_group(group)
-		if m != null and m.is_open():
-			return true
-	return false
+	var m := get_tree().get_first_node_in_group(&"pause_menu")
+	return m != null and m.is_open()
 
 
 func _pause_menu_call(method: StringName) -> void:
@@ -109,17 +106,11 @@ func _build() -> void:
 	_pause_button.pressed.connect(func(): _pause_menu_call(&"toggle"))
 	add_child(_pause_button)
 	_map_button = Button.new()
-	_map_button.text = "Arena" if GameMode.is_arena() else "Map"
+	_map_button.text = "Arena"
 	_map_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_map_button.position = Vector2(-76 if GameMode.is_arena() else -108, 6)   # left of the pause button
 	_map_button.focus_mode = Control.FOCUS_NONE
-	_map_button.pressed.connect(func():
-		if GameMode.is_arena():
-			ArenaMode.open_menu(get_tree(), "arena")
-			return
-		var m := get_tree().get_first_node_in_group(&"world_map")
-		if m:
-			m.toggle())
+	_map_button.pressed.connect(func(): ArenaMode.open_menu(get_tree(), "arena"))
 	add_child(_map_button)
 
 

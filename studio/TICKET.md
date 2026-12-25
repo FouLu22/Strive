@@ -2,9 +2,8 @@
 
 Send only the fields needed for this job. Include any designer constraints the
 specialist would otherwise miss. Choose from the [five native agents](../.codex/STUDIO.md#staffing).
-Give each file one owner. For a generated scene, assign the scene and generator
-together. World handles travel and quest progression. World Logic handles room
-layouts, placements, puzzles, secrets and exploration rewards.
+Give each file one owner. World handles the arena and its encounters. World Logic
+handles layout, placement and readability.
 
 - Goal and visible success condition
 - Role, owned paths, relevant references and dependencies
@@ -17,7 +16,7 @@ usage for paid generation. Flag blockers immediately.
 
 ## Example assignment
 
-QA, verify that a returning player can rest in Willowbrook. Use a temporary
-profile, enter the eastern cottage from the village with missing health,
-rest and reload. Check hearts, wallet, control and return location. Leave
+QA, verify that falling in The Pack restarts it. Use a temporary profile, start the
+encounter from the Arena menu, fall once and win once. Check hearts, control, the wave
+count and the tool settings after the restart. Leave
 game files untouched. Return the result and a log path.

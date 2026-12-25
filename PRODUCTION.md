@@ -20,7 +20,7 @@ All 13 Arena suites passed on Godot 4.8. The rendered checks included all 168 at
 cases, 20 switches and a separate 64-check input route. Memory stayed flat across five
 extra groups after releasing recipe textures at practice reset. Native Windows and
 hardware-accelerated Web booted correctly. The standard software Web export fell
-below the 50 FPS check. No other mode was played.
+below the 50 FPS check. The original world was removed on 2026-12-25 (DECISIONS.md).
 
 **Next playtest** — Wet a target, freeze it and switch into a hammer slam. Try the
 same opening with daggers. Compare input timing, knockback and the clarity of each

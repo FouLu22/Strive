@@ -130,7 +130,7 @@ func attach(effect: StringName, target: Node2D, offset := Vector2.ZERO, lit := t
 	return node
 
 
-## Builds an effect node without adding it to the tree (used by FxLoop and the gallery).
+## Builds an effect node without adding it to the tree (used by ArenaMode.warm_up).
 ## `lit` false leaves out the TUNING light. Use it for short-lived effects spawned often:
 ## on the web every PointLight2D that enters the tree stalls the frame for about 0.6 s.
 func make(effect: StringName, lit := true) -> Node2D:
