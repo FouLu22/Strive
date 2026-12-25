@@ -1,11 +1,11 @@
 class_name SandScorpion
 extends Enemy
-## Skarrak, the Sunscar Stinger: boss of the Sunscar Temple.
+## Skarrak, the Sunscar Stinger.
 ##
-## Its sandstone armour turns every blade, arrow and bomb. The way in is the
-## Sunhook: after a tail strike the glowing stinger is buried in the floor for a
-## moment. Hook Skarrak then and it is yanked onto its back, belly up, open to
-## the sword. Every attack shows a red BossTelegraph on the floor first.
+## Its sandstone armour turns every blow and spell. The way in: after a tail strike
+## the glowing stinger is buried in the floor for a moment. A kick that ends her
+## punches (martial_arts.gd) then throws Skarrak onto its back, belly up, open to
+## everything. Every attack shows a red BossTelegraph on the floor first.
 ##   Claw snap   - Kiana close in front: the pincers snap shut (red circle).
 ##   Tail strike - the stinger comes down on the circle in front of its claws,
 ##                 then sticks there for STUCK_TIME (the opening).
@@ -14,8 +14,7 @@ extends Enemy
 ## At half health it hisses into phase 2 (faster, burrows) and BossArena sends scarabs.
 ##
 ## Combat contract (STUDIO.md "Combat"): its body never hurts on its own. The claw
-## snap flashes white: block it, or parry it to throw Skarrak onto its back. The tail
-## strike and the eruption flash red: dodge them.
+## snap flashes white, the tail strike and the eruption flash red: dodge them all.
 ## The art is one 3/4 view facing south-west; it mirrors to face east.
 
 signal health_changed(hp: int, max_hp: int)
@@ -258,10 +257,18 @@ func _state_sting() -> void:
 		sprite.frame = mini(6, sprite.sprite_frames.get_frame_count(sprite.animation) - 1)
 		if not _hint_shown:
 			_hint_shown = true
-			_toast("Stinger stuck! Use the hook!")
+			_toast("Stinger stuck! Punch, then kick!")
 
 
-# ------------------------------------------------------------------ flipped (the Sunhook)
+# ------------------------------------------------------------------ flipped
+
+## A kick that ends her punches: it hits harder than the kick alone, whatever that is tuned to.
+func _finishing_kick(hb: Hitbox) -> bool:
+	var kiana := hb.source as Kiana
+	if kiana == null or not kiana.is_martial() or not hb.has_meta(&"own_flash"):
+		return false
+	return kiana.arsenal._clip == "spin_kick" and hb.damage > int(kiana.arsenal.BLOWS.spin_kick.damage)
+
 
 func hook_hit(hook: Node) -> int:
 	if state == S.STUCK:
@@ -386,8 +393,11 @@ func _erupt() -> void:
 func _on_hurt(hb: Hitbox) -> void:
 	if state in [S.DORMANT, S.DYING, S.ROAR, S.UNDER, S.BURROW_DOWN]:
 		return
+	if state == S.STUCK and _finishing_kick(hb):
+		_flip_over(hb.source.global_position)
+		return
 	if state != S.FLIPPED:
-		# armour: blades, arrows and bombs glance off
+		# armour: everything else glances off
 		if hb.has_method(&"blocked"):
 			hb.blocked(self)
 		_clang_fx(hb.source.global_position if is_instance_valid(hb.source) else hb.global_position)

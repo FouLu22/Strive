@@ -282,11 +282,13 @@ Guardian regression tests set `ElementMagic.disabled = true`. Mana upgrades rema
   and from half health a leap slam (shadow hunts Kiana, 8 rocks fly out) plus two bats. Every attack
   shows a `BossTelegraph` on the floor first. Damage (half hearts): smash 3, charge 3, slam 4, rocks 2.
   Smash is white (parry it: he is stunned 1.2 s; phase 2 adds a follow-up with a random 0.45-0.85 s wind-up),
-  charge and leap are red. A parried rock flies back for 4. The Sand Scorpion (56 HP): white snap (a parry flips
-  it), red sting (3) and an unblockable eruption.
+  charge and leap are red. A parried rock flies back for 4. The Sand Scorpion (56 HP): white snap
+  (2), red sting (3) and an unblockable eruption.
 - **Boar** (8 HP) paws when Kiana is in its row or column, then charges; hitting a wall dazes it. **Wolf** (4 HP)
   circles, and one wolf of a pack lunges at a time. **Sand Scarab** (4 HP): its shell turns blades until it is
-  flipped. **Skarrak, the Sand Scorpion**: armour turns everything until it is flipped; from half health it burrows.
+  flipped. **Skarrak, the Sand Scorpion**: armour turns everything
+  until it is flipped, which takes a kick that ends her punches while its stinger is stuck in the floor (for 1.7 s after the red
+  tail strike). It lies there for 2.6 s. From half health it burrows. Test: `scorpion`.
 
 ### Fury monsters (remade from fury-survivors, MIT)
 Eight enemies and four bosses, designed after the enemies of FouLu22/fury-survivors (credit in
