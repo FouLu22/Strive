@@ -114,6 +114,19 @@ SETTLE = [dict(hips=(3, 8), chest=(7, 13), arch=4, hind=((22, 0), (30, 0)), fore
           dict(hips=(3, 4), chest=(6, 7), arch=3, hind=((20, 0), (16, 8)), fore=((10, 9), (30, 0)), neck=5, tail=-4, rear=5, aside=3),               # one paw at a time comes back under it
           dict(hips=(1, 2), chest=(4, 5), arch=2, hind=((8, 0), (18, 0)), fore=((8, 0), (20, 0)), neck=7, tail=-2, rear=2, aside=2)]                 # stands low, head down, on all four
 
+# Struck: chest and head are thrown up and back over the braced hind legs, then the weight drops onto the forelegs again. Held while it is caught (reel.gd).
+HIT = [dict(hips=(-7, 9), chest=(-9, -8), arch=4, hind=((8, 0), (18, 0)), fore=((18, 26), (26, 16)), neck=-34, tail=-30, rear=9, aside=5),
+       dict(hips=(-6, 7), chest=(-7, -4), arch=4, hind=((8, 0), (18, 0)), fore=((14, 18), (22, 8)), neck=-24, tail=-24, rear=7, aside=5),
+       dict(hips=(-3, 4), chest=(-3, 8), arch=3, hind=((6, 0), (14, 0)), fore=((8, 0), (18, 0)), neck=16, tail=-16, rear=4, aside=-3),
+       dict(hips=(-1, 2), chest=(-1, 4), arch=2, hind=((2, 0), (8, 0)), fore=((4, 0), (10, 0)), neck=8, tail=-8, rear=2, aside=-1)]
+
+
+def struck():
+    side, ends = Wolf(), {v: Ends(v) for v in ('south', 'north')}
+    for f, k in enumerate(HIT):
+        a = side.pose(**k); yield 'east', f, a; yield 'west', f, a[:, ::-1]
+        for v in ends: yield v, f, ends[v].pose(**k)
+
 
 def drawn():
     """Every frame as (clip, direction, number, picture)."""
@@ -125,7 +138,9 @@ def drawn():
 
 
 def install():
-    page = np.asarray(Image.open(ROOT/'wolf.png').convert('RGBA')).copy(); j = json.loads((ROOT/'wolf.json').read_text()); slot = 'res://assets/characters/enemies/wolf/animations/{}/{}/frame_{:03d}.png'.format; new = [slot('attack', 'north', f) for f in range(6)]; extra = [(d, f) for d in ('east', 'west', 'south', 'north') for f in range(6, 6+len(SETTLE))]
+    page = np.asarray(Image.open(ROOT/'wolf.png').convert('RGBA')).copy(); j = json.loads((ROOT/'wolf.json').read_text()); mark = 'res://assets/characters/enemies/wolf/added/hit_{}/frame_{:03d}.png'.format
+    if mark('east', 0) in j: page = page[:j[mark('east', 0)][1]].copy(); j = {k: v for k, v in j.items() if '/added/' not in k}
+    slot = 'res://assets/characters/enemies/wolf/animations/{}/{}/frame_{:03d}.png'.format; new = [slot('attack', 'north', f) for f in range(6)]; extra = [(d, f) for d in ('east', 'west', 'south', 'north') for f in range(6, 6+len(SETTLE))]
     if new[0] not in j:                                                # the game never had a lunge seen from behind: a row of its own at the foot of the page
         w, h = j[slot('attack', 'south', 0)][2:]; y = page.shape[0]; page = np.pad(page, ((0, h), (0, max(0, 6*w-page.shape[1])), (0, 0))); j.update({k: [f*w, y, w, h] for f, k in enumerate(new)}); (ROOT/'wolf.json').write_text(json.dumps(j, indent=2)+'\n')
     if slot('attack', *extra[0]) not in j:
@@ -139,7 +154,10 @@ def install():
     for n, d, f, a in drawn():
         a = a.copy(); m = a[..., 3] > 0; c = a[m][:, :3].astype(int); a[m, :3] = tones[((c[:, None]-tones[None])**2).sum(2).argmin(1)]; x, y, w, h = j[slot(n, d, f)]
         cx, cy = (SIZE-w)//2, (SIZE-h)//2; m = a[..., 3] > 0; q = np.pad(a, ((max(-cy, 0),)*2, (max(-cx, 0),)*2, (0, 0)))[max(cy, 0):max(cy, 0)+h, max(cx, 0):max(cx, 0)+w]; assert (q[..., 3] > 0).sum() == m.sum(), (n, d, f); page[y:y+h, x:x+w] = q      # clips have cells of different sizes, all centred
-    Image.fromarray(page).save(ROOT/'wolf.png')
+    H = list(struck()); y, across = page.shape[0], page.shape[1]//SIZE; page = np.pad(page, ((0, -(-len(H)//across)*SIZE), (0, 0), (0, 0)))
+    for i, (d, f, a) in enumerate(H):
+        a = a.copy(); m = a[..., 3] > 0; c = a[m][:, :3].astype(int); a[m, :3] = tones[((c[:, None]-tones[None])**2).sum(2).argmin(1)]; x, r = i % across*SIZE, y+i//across*SIZE; page[r:r+SIZE, x:x+SIZE] = a; j[mark(d, f)] = [x, r, SIZE, SIZE, 1]
+    (ROOT/'wolf.json').write_text(json.dumps(j, indent=2)+'\n'); Image.fromarray(page).save(ROOT/'wolf.png')
 
 
 def main(out):

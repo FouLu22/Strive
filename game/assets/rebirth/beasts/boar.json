@@ -1170,5 +1170,117 @@
     152,
     152,
     1.4
+  ],
+  "res://assets/characters/enemies/boar/added/hit_east/frame_000.png": [
+    760,
+    2984,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_west/frame_000.png": [
+    912,
+    2984,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_south/frame_000.png": [
+    1064,
+    2984,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_north/frame_000.png": [
+    1216,
+    2984,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_east/frame_001.png": [
+    0,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_west/frame_001.png": [
+    152,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_south/frame_001.png": [
+    304,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_north/frame_001.png": [
+    456,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_east/frame_002.png": [
+    608,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_west/frame_002.png": [
+    760,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_south/frame_002.png": [
+    912,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_north/frame_002.png": [
+    1064,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_east/frame_003.png": [
+    1216,
+    3136,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_west/frame_003.png": [
+    0,
+    3288,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_south/frame_003.png": [
+    152,
+    3288,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/hit_north/frame_003.png": [
+    304,
+    3288,
+    152,
+    152,
+    1
   ]
 }

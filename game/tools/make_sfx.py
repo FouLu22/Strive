@@ -181,6 +181,28 @@ def hit_heavy():
     return mix((body, 0, 0.6), (crunch, 0, 0.8), (thump, 0, 1.0))
 
 
+def _blow(low, high, slap, weight):
+    """A fist or a foot on a body: a dry slap on top, a deep thump under it."""
+    thump = tone("sine", high, low, weight, weight * 0.45)
+    body = tone("tri", high * 2.2, low * 1.6, weight * 0.6, weight * 0.2)
+    return mix((noise_burst(0.05 + weight * 0.3, slap, 700, 0.012 + weight * 0.05), 0, 0.9), (body, 0.002, 0.6), (thump, 0.002, 1.0))
+
+
+def punch_light():
+    """Jab."""
+    return _blow(70, 190, 7000, 0.12)
+
+
+def punch_hard():
+    """Cross."""
+    return _blow(50, 150, 5200, 0.2)
+
+
+def kick_land():
+    """The heel of the spinning kick, with the air it pushes."""
+    return mix((_blow(34, 120, 4200, 0.36), 0, 1.0), (noise_burst(0.3, 1400, 180, 0.1), 0.02, 0.5))
+
+
 def enemy_die():
     arp = seq([(72, 1), (67, 1), (63, 1), (60, 1), (55, 1)], 0.04, "pulse", 0.5, vel=0.6, r=0.03)
     poof = noise_burst(0.35, 3000, 300, 0.12, 0.01, nes=7000)

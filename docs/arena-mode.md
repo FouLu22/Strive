@@ -65,7 +65,7 @@ actions" shows her clip, facing and weapon during a real fight. See [animation-p
 ## Martial arts
 
 The Lead Designer's plan (2026-12-24): martial arts and magic combos replace the weapons, one approved step at a time.
-**Step 1, the first playable test, is in.** The weapons still work and are still the default.
+**Step 1, the first playable test, is in, in its second version.** The weapons still work and are still the default.
 
 - Switch in the Arena menu: Character, "Fighting style". The choice is kept. `kiana/arena_style` in
   `game/project.godot` is what a new player gets, and the environment variable `KIANA_STYLE=martial` or `weapons`
@@ -81,18 +81,29 @@ The Lead Designer's plan (2026-12-24): martial arts and magic combos replace the
 
 | Blow | Lasts | Hits on | Next blow from | Damage | Reach |
 | --- | --- | --- | --- | --- | --- |
-| Jab | 20 ticks | 5 to 8 | 10 | 1 | 33 |
-| Cross, after a jab | 24 | 6 to 9 | 13 | 2 | 35 |
-| Spinning heel kick | 38 | 14 to 18 | 29 | 3, or 5 after punches | 39, everyone in front |
+| Jab | 28 ticks | 7 to 10 | 15 | 1 | 66 with the lunge |
+| Cross, after a jab | 32 | 9 to 12 | 18 | 2 | 72 |
+| Spinning heel kick | 48 | 19 to 23 | 35 | 3, or 5 after punches | 86, everyone in front |
 
 She can dodge out of any blow, and a punch pressed during the dodge comes out of it as a cross. With a direction held
-she strikes that way; with none she turns to the nearest enemy at arm's length. She never steps inside an enemy.
+she strikes that way; with none she turns to an enemy near her. She lunges at it, follows it if it moves,
+and stops where fist or foot meets it. Two more presses are remembered during a blow, so punch, punch, kick can be tapped fast.
 Fire adds Burn. The other elements cannot go on her fists yet, but every spell can be cast.
 
+What a hit does, after the Lead Designer's first playtest ("no noticeable impact or hitstun"):
+
+- The enemy is held in a drawn struck pose until the next blow can land, and a kick throws it through the air.
+- The picture freezes for 0.07, 0.1 and 0.16 seconds (jab, cross, kick), longer when an enemy falls and longest for the last one.
+  The white flash fades during the freeze, so the struck pose shows. Each blow has its own sound.
+- A boar that is attacking shrugs off a jab, but not the cross after it, nor a kick. Bosses need a whole combo
+  before they flinch, and scarabs never do.
+- She walks at 85 % of the old pace with a longer stride. Her run is unchanged.
+
 Code: `scripts/player/martial_arts.gd` (blows, timing, reach), `scripts/player/fist_flame.gd` (trails, flashes and
-flames, drawn live). Pictures: `assets/rebirth/fighter/`, with `joints.json` for where her fists and feet are in every
+flames, drawn live), `scripts/enemies/reel.gd` (held, thrown and falling enemies). Pictures: `assets/rebirth/fighter/`, with `joints.json` for where her fists and feet are in every
 picture. They come from `python3 draw.py` in `tools/vfx/elemental_mayhem/source/characters/fighter/`; the poses are in
-its `clips.py`. Test: `martial_arts`.
+its `clips.py`. The enemies' struck poses are `*_hit_*` in `assets/rebirth/beasts/`, drawn by `slime_motion.py`, `wolf_motion.py`,
+`boar_motion.py` and `critter_motion.py` one folder up. Test: `martial_arts`.
 
 ## What is preserved and off
 

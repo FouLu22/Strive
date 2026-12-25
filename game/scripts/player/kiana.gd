@@ -233,7 +233,7 @@ func _state_move(delta: float) -> void:
 				and dir.length() > 0.5 and not ElementMagic.holding   # B is Fire while queuing
 		var mult := run_multiplier if running else 1.0
 		if arsenal:
-			mult *= elements.support.speed_scale()
+			mult *= elements.support.speed_scale() * (1.0 if running else arsenal.walk_pace())
 		velocity = dir.normalized() * speed * mult * minf(dir.length() * 1.2, 1.0)
 		if arsenal:
 			arsenal.locomotion(delta, dir)

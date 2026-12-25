@@ -194,6 +194,11 @@ static func freeze_ai(tree: SceneTree, on: bool) -> void:
 	tree.call_group(&"enemy_projectile", &"queue_free")
 
 
+## It holds an attack token: winding up, or in the middle of its attack.
+func attacking() -> bool:
+	return self in _attackers
+
+
 static func attackers() -> int:
 	return _attackers.filter(func(e): return is_instance_valid(e)).size()
 
@@ -446,8 +451,9 @@ func _die() -> void:
 	_clear_elements()
 	release_attack()
 	_end_stagger()
-	_fx(death_effect, global_position + Vector2(0, -6), 0.0)
-	Audio.sfx(&"enemy_die")
+	if not has_meta(&"own_death"):   # a martial blow lets it fly first (reel.gd)
+		_fx(death_effect, global_position + Vector2(0, -6), 0.0)
+		Audio.sfx(&"enemy_die")
 	if randf() < heart_drop_chance and ResourceLoader.exists(HEART_SCENE):
 		var h: Node2D = load(HEART_SCENE).instantiate()
 		h.position = position

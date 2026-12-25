@@ -23,7 +23,8 @@ TOSS = [(-1, 4, 14, 0, 0, 1.4), (-2, 8, 26, 0, 0, 1.6), (-1, 9, 30, 0, 0, 5), (3
 REEL = [round(math.cos(k*math.pi/3)*(1-k/19), 2) for k in range(15)]      # dazed: the head rolls round, less and less
 DAZE = [(-3, 3, -18, 0, 0, 1.4), (1, 9, 14, 0, 0, 2)]+[(3-k//6, round(7+2*r-k/6), 17+9*r-k/3, 0, 0, 1.5) for k, r in enumerate(REEL)]+[(1, 3, 8, 0, 0, 1.4), (0, 1, 3, 0, 0, 1.4)]
 SWAY = dict(enumerate(REEL, 2))
-CLIPS = dict(paw=PAW, toss=TOSS, daze=DAZE)
+HIT = [(5, -7, -34, 0, 0, 1), (4, -3, -20, 0, 0, 1), (1, 6, 12, 0, 0, 1), (0, 3, 6, 0, 0, 1)]      # struck: the head is thrown up and the rump gives way, then the weight comes down again
+CLIPS = dict(paw=PAW, toss=TOSS, daze=DAZE, hit=HIT)
 
 
 def load(slots, page, view): x, y, w, h = slots[SLOT('rotations/'+view)]; a = np.zeros((SIZE, SIZE, 4), np.uint8); a[PAD:PAD+h, PAD:PAD+w] = np.asarray(page.crop((x, y, x+w, y+h))); a[a[..., 3] == 0] = 0; return a
