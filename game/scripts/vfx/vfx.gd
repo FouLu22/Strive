@@ -54,7 +54,6 @@ const CROWDED := 144
 const PARTICLE_DIR := "res://assets/vfx/particles/"
 const FLASH_SHADER := preload("res://assets/vfx/shaders/flash.gdshader")
 
-var _light_texture: Texture2D
 var _shake_tween: Tween
 var _hitstop_active := false
 var _normal_speed := 1.0
@@ -285,33 +284,6 @@ func afterimage(source: Node2D, color := Color(0.55, 0.85, 1.0, 0.7), fade := 0.
 	var tw := ghost.create_tween()
 	tw.tween_property(ghost, "modulate:a", 0.0, fade)
 	tw.tween_callback(ghost.queue_free)
-
-
-## A soft PointLight2D in group "vfx_lights". DayNight scales its energy with darkness.
-func make_light(color: Color, radius_px := 64.0) -> PointLight2D:
-	if _light_texture == null:
-		var g := Gradient.new()
-		g.set_color(0, Color(1, 1, 1, 1))
-		g.set_color(1, Color(1, 1, 1, 0))
-		var gt := GradientTexture2D.new()
-		gt.gradient = g
-		gt.fill = GradientTexture2D.FILL_RADIAL
-		gt.fill_from = Vector2(0.5, 0.5)
-		gt.fill_to = Vector2(1.0, 0.5)
-		gt.width = 128
-		gt.height = 128
-		_light_texture = gt
-	var light := PointLight2D.new()
-	light.texture = _light_texture
-	light.texture_scale = radius_px * 2.0 / 128.0
-	light.color = color
-	light.energy = 0.0
-	light.set_meta(&"base_energy", 0.9)
-	light.add_to_group(&"vfx_lights")
-	var dn := get_tree().get_first_node_in_group(&"day_night") if is_inside_tree() else null
-	if dn and dn.has_method(&"darkness"):
-		light.energy = 0.9 * dn.darkness()
-	return light
 
 
 func _default_parent() -> Node:

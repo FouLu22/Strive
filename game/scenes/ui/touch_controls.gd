@@ -49,8 +49,6 @@ var _run_on := false
 func _ready() -> void:
 	add_to_group(&"touch_pad")
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if not GameMode.is_arena():
-		set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
 	_set_stick_visible(false)
@@ -83,8 +81,7 @@ func _build() -> void:
 		t.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		var radius := 14.0 * s
 		t.position = b["pos"] - Vector2(radius, radius)
-		if GameMode.is_arena():
-			t.position.y -= 16  # leave room for the Combat Lab transport
+		t.position.y -= 16  # leave room for the Combat Lab transport
 		var l := Label.new()
 		l.text = b["label"]
 		l.size = Vector2(28, 28)
@@ -118,12 +115,12 @@ func _tex(t: Texture2D) -> TextureRect:
 
 
 func _process(_delta: float) -> void:
-	# Hide gameplay buttons where they make no sense (title screen, dialogue uses taps).
+	# Hide gameplay buttons where they make no sense (loading, menus).
 	var in_game := get_tree().get_first_node_in_group("player") != null
-	var hide_buttons := not in_game or DialogueManager.is_active() or _pause_menu_open()
+	var hide_buttons := not in_game or _pause_menu_open()
 	for b in _buttons:
 		b["node"].visible = not hide_buttons and _button_available(b["action"])
-	_pause_button.visible = in_game and not DialogueManager.is_active()
+	_pause_button.visible = in_game
 	var m := get_tree().get_first_node_in_group(&"pause_menu")
 	_map_button.visible = _pause_button.visible and not (m != null and m.is_open())
 	if (hide_buttons or not visible) and (_stick_touch != -1 or not _button_touches.is_empty()):
@@ -164,11 +161,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_touch_down(index: int, pos: Vector2) -> void:
-	if DialogueManager.is_active() or _pause_menu_open():
-		return  # let the dialogue box / menus receive the tap
+	if _pause_menu_open():
+		return  # let the menus receive the tap
 	if _pause_button.visible and _pause_button.get_global_rect().has_point(pos):
 		return
-	if GameMode.is_arena() and _map_button.visible and _map_button.get_global_rect().has_point(pos):
+	if _map_button.visible and _map_button.get_global_rect().has_point(pos):
 		return
 	var action: Variant = _button_at(pos)
 	if action != null:
@@ -294,7 +291,7 @@ func _set_stick_visible(v: bool) -> void:
 	_stick_knob.visible = v
 	# Resting hint so players know where the stick lives.
 	if not v:
-		_stick_base.visible = is_inside_tree() and get_tree().get_first_node_in_group("player") != null and not DialogueManager.is_active()
+		_stick_base.visible = is_inside_tree() and get_tree().get_first_node_in_group("player") != null
 		_stick_base.position = Vector2(30, size.y - 30) - STICK_BASE.get_size() / 2 + Vector2(10, -10)
 		_stick_base.modulate.a = 0.5
 		_stick_knob.visible = false

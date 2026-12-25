@@ -3,14 +3,11 @@ extends Node
 ## On the web build user:// lives in the browser's IndexedDB, so saves persist there too.
 ##
 ## A save holds:
-##   * GameState.to_dict(): hearts, keys, flags, spawn area/point, Glimmers, items, quests
+##   * GameState.to_dict(): hearts, flags, spawn area/point, play time
 ##   * every registered provider (register_provider), for systems with their own state
 ##   * every node in group "persist" that has save_data()/load_data() (keyed by `persist_id`)
 ##
-## Autosave: whenever the player walks into a new room of an area (GameArea.room_changed)
-## or enters a new area, the current slot is written. Continuing puts Kiana at the spawn
-## point she last entered the area from (GameState.spawn_area / spawn_point), like a
-## dungeon entrance checkpoint, with all progress kept.
+## Only the pause menu's Save writes a slot. Nothing saves by itself.
 
 signal saved(slot: int)
 signal loaded(slot: int)
@@ -54,18 +51,10 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
-# ------------------------------------------------------------------ autosave hooks
+# ------------------------------------------------------------------ hooks
 func _on_node_added(node: Node) -> void:
-	if node is GameArea:
-		node.room_changed.connect(_on_room_changed.bind(node))
-	elif node.is_in_group(&"persist"):
+	if node.is_in_group(&"persist"):
 		apply_persisted.call_deferred(node)
-
-
-func _on_room_changed(_room: Vector2i, _area: Node) -> void:
-	if GameMode.is_arena():
-		return   # one room and no progress: only the Save button writes, never a restart
-	autosave()
 
 
 ## Saves into the current slot if autosave is on (rate-limited).
@@ -225,7 +214,7 @@ func _future_save(data: Dictionary) -> bool:
 
 
 ## Validate the fields consumed by GameState.from_dict before changing live state.
-## Older checkpoints may lack inventory, quests, providers or timestamp.
+## Older checkpoints may lack providers or a timestamp, and hold fields nothing reads any more.
 func _valid_save(data: Dictionary) -> bool:
 	var version: Variant = data.get("version", 0)
 	if not _number(version) or version < 0 or version > SAVE_VERSION or int(version) != version:
@@ -237,7 +226,7 @@ func _valid_save(data: Dictionary) -> bool:
 	var state: Dictionary = data.state
 	if not state.has("health") and not state.has("spawn_area"):
 		return false
-	for field in ["health", "max_health", "keys", "glimmers", "max_glimmers", "heart_pieces"]:
+	for field in ["health", "max_health"]:
 		var value: Variant = state.get(field, 0)
 		if not _number(value) or value < 0 or value != int(value):
 			return false
@@ -245,28 +234,15 @@ func _valid_save(data: Dictionary) -> bool:
 		return false
 	if not _number(state.get("play_time", 0)) or state.get("play_time", 0) < 0:
 		return false
-	for field in ["spawn_area", "spawn_point", "equipped_item"]:
+	for field in ["spawn_area", "spawn_point"]:
 		if not state.get(field, "") is String:
 			return false
 	var area: String = state.get("spawn_area", GameState.START_AREA)
 	if area.get_base_dir() != "res://scenes/levels" or not area.ends_with(".tscn") \
 			or not ResourceLoader.exists(area, "PackedScene"):
 		return false
-	for field in ["flags", "item_counts", "quests"]:
-		if not state.get(field, {}) is Dictionary:
-			return false
-	if not state.get("owned_items", []) is Array:
+	if not state.get("flags", {}) is Dictionary:
 		return false
-	for item in state.get("owned_items", []):
-		if not item is String:
-			return false
-	for count in state.get("item_counts", {}).values():
-		if not _number(count):
-			return false
-	for entry in state.get("quests", {}).values():
-		if not entry is Dictionary or not _number(entry.get("stage", 0)) \
-				or not entry.get("completed", false) is bool:
-			return false
 	return true
 
 
@@ -354,7 +330,6 @@ func slot_summary(slot: int) -> Dictionary:
 		"exists": true,
 		"recovered": copy.recovered,
 		"play_time": float(state.get("play_time", 0.0)),
-		"glimmers": int(state.get("glimmers", 0)),
 		"hearts": int(state.get("max_health", 6)) / 2,
 		"saved_at": String(d.get("saved_at", "")),
 	}

@@ -8,7 +8,6 @@ const WET_TINT := Color(0.62, 0.8, 1.35)
 const CHILL_TIME := 3.0
 const CHILL_SLOW := 0.6
 const FREEZE_TIME := 2.0
-const BOSS_FREEZE_TIME := 1.2
 const FREEZE_IMMUNITY := 5.0
 const SHOCK_TIME := 0.4
 const BURN_TICK := 1.0
@@ -64,8 +63,6 @@ func set_profile(kind: String) -> void:
 
 
 func apply_lab(key: String, hero: Node2D) -> void:
-	if not GameMode.is_arena():
-		return
 	_source_id = hero.get_instance_id()
 	match key:
 		"F":
@@ -122,8 +119,7 @@ static func of(enemy: Enemy) -> ElementStatus:
 		s.name = "ElementStatus"
 		s.foe = enemy
 		enemy.add_child(s)
-		if GameMode.is_arena():
-			s.set_profile("natural")
+		s.set_profile("natural")
 	return s
 
 
@@ -167,7 +163,7 @@ func chill(stacks: int) -> void:
 		immune = FREEZE_IMMUNITY
 	var freeze := chilled > 0.0 or wet > 0.0 or stacks >= 2
 	chilled = CHILL_TIME
-	if GameMode.is_arena() and wet <= 0 and not freeze:
+	if wet <= 0 and not freeze:
 		foe.sprite.self_modulate = Color(0.75, 1.1, 1.4)
 	if freeze and immune <= 0.0:
 		_freeze()
@@ -178,10 +174,8 @@ func _freeze() -> void:
 	dry()
 	chilled = 0.0
 	foe._freeze(0.45)
-	foe.bound_left = BOSS_FREEZE_TIME if is_boss(foe) else FREEZE_TIME
-	if GameMode.is_arena():
-		foe.bound_left = FREEZE_TIME * PROFILES[profile].cc
-		immune = foe.bound_left + (FREEZE_IMMUNITY if is_boss(foe) else 1.5)
+	foe.bound_left = FREEZE_TIME * PROFILES[profile].cc
+	immune = foe.bound_left + (FREEZE_IMMUNITY if is_boss(foe) else 1.5)
 	_was_frozen = true
 	if rapid:
 		_show("rapid_freeze", "freeze")
@@ -200,17 +194,14 @@ func thaw() -> void:
 
 
 func shock() -> void:
-	shocked = 1.3 if GameMode.is_arena() else SHOCK_TIME
+	shocked = 1.3
 	_show("shock_loop")
 	if is_boss(foe):
 		VFX.flash(foe.sprite, Color(1.6, 1.6, 0.8), 0.1)
 		return
-	if GameMode.is_arena():
-		if resolve <= 0.0 and profile != "boss":
-			stun_for(SHOCK_TIME * PROFILES[profile].shock)
-			resolve = 1.1
-	else:
-		stun_for(SHOCK_TIME)
+	if resolve <= 0.0 and profile != "boss":
+		stun_for(SHOCK_TIME * PROFILES[profile].shock)
+		resolve = 1.1
 
 
 ## Stuns after the current hit has been resolved (the hit's own flinch would overwrite it).
@@ -253,23 +244,20 @@ func _physics_process(delta: float) -> void:
 		return
 	if _stun_next > 0.0:
 		foe._stun = maxf(foe._stun, _stun_next)
-		if not GameMode.is_arena():
-			foe._knock = Vector2.ZERO
 		foe.release_attack()
 		foe.end_windup()
 		foe.strike(false)
 		_stun_next = 0.0
-	if GameMode.is_arena():
-		resolve = maxf(0, resolve - delta)
-		fractured = maxf(0, fractured - delta)
-		reaction_left = maxf(0, reaction_left - delta)
-		if reaction_left == 0:
-			reaction = ""
-			number_tag = ""
-		if foe.frozen or (resolve > 0 and foe._stun > 0):
-			var buffs := support()
-			if buffs:
-				buffs.metrics.control += delta
+	resolve = maxf(0, resolve - delta)
+	fractured = maxf(0, fractured - delta)
+	reaction_left = maxf(0, reaction_left - delta)
+	if reaction_left == 0:
+		reaction = ""
+		number_tag = ""
+	if foe.frozen or (resolve > 0 and foe._stun > 0):
+		var buffs := support()
+		if buffs:
+			buffs.metrics.control += delta
 	immune = maxf(0.0, immune - delta)
 	shocked = maxf(0.0, shocked - delta)
 	if shocked <= 0.0:
@@ -280,7 +268,7 @@ func _physics_process(delta: float) -> void:
 			dry()
 	if chilled > 0.0:
 		chilled = maxf(0.0, chilled - delta)
-		if GameMode.is_arena() and chilled == 0 and wet == 0 and not foe.frozen:
+		if chilled == 0 and wet == 0 and not foe.frozen:
 			foe.sprite.self_modulate = Color.WHITE
 	bogged = maxf(0.0, bogged - delta)
 	if bogged <= 0.0:
@@ -298,13 +286,12 @@ func _physics_process(delta: float) -> void:
 	if burning > 0.0:
 		burning = maxf(0.0, burning - delta)
 		_burn_t -= delta
-		if _burn_t <= 0.0 or (GameMode.is_arena() and _burn_t <= 0.00001):
-			_burn_t = _burn_t + BURN_TICK if GameMode.is_arena() else BURN_TICK
+		if _burn_t <= 0.00001:
+			_burn_t += BURN_TICK
 			last_element = ElementSpells.E.FIRE
-			if GameMode.is_arena():
-				var buffs := support()
-				if buffs:
-					buffs.metrics.dot += 1
+			var buffs := support()
+			if buffs:
+				buffs.metrics.dot += 1
 			_burn()
 		if burning <= 0.0:
 			put_out()

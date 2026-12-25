@@ -33,9 +33,9 @@ QA runner in `tools/qa/`). The arena's scene, `scenes/levels/training_ground.tsc
 
 ### Autoloads
 - `GameState` (`scripts/systems/game_state.gd`, Engineering): health in **half hearts**
-  (`max_health = 6` = 3 hearts), `keys`, `flags` dictionary, `spawn_area/spawn_point`.
-  Signals: `health_changed(health, max)`, `keys_changed(keys)`, `flag_changed`,
-  `player_died`, `message(text)`. Save system: `to_dict()` / `from_dict()`.
+  (`max_health = 6` = 3 hearts), `flags` dictionary, `spawn_area/spawn_point`.
+  Signals: `health_changed(health, max)`, `flag_changed`,
+  `player_died`. Save system: `to_dict()` / `from_dict()`.
   Input actions are registered in code: `move_up/down/left/right, attack, kick, dash, run, interact, pause, world_map`.
   `run` (hold Shift or keep B held after a dodge, tap to toggle on touch) moves Kiana at 1.6x walking
   speed with the `run` animation and `run-dust` puffs. Dash is K/X/B.
@@ -51,12 +51,11 @@ the HUD, the touch controls and the pause menu.
 
 ### UI & systems
 - Autoloads: `SaveManager` (JSON slots in `user://saves_arena/`, settings in `user://settings.cfg`; the arena
-  uses slot 0). `GameState` also holds Glimmers, items and play time; all of it is in `to_dict()`.
+  uses slot 0). A save holds hearts, flags, the spawn point and play time (`to_dict()`). Saves from
+  before 25 December 2026 have more fields (items, quests, mana): they load, and those fields are ignored.
 - Flow: `run/main_scene` is `scenes/core/boot.tscn`, which goes straight to `scenes/core/main.tscn`.
 - Nothing saves by itself: the pause menu's Save writes the slot. Nodes in group `persist` with
   `save_data()/load_data()` are saved too; other systems can `SaveManager.register_provider()`.
-- `DialogueManager` is what is left of the dialogue system: there is no dialogue box, so it only emits
-  `dialogue_ended` for code that waits for it.
 - Menus: controller A confirms (`ui_accept`) and B goes back (`ui_cancel`); `_setup_input()` adds those
   joypad buttons to Godot's key defaults. A and B are also attack and dash/run, so every menu that resumes
   the game calls `GameState.guard_menu_input()` on close, and Kiana reads `GameState.action_pressed()` /
@@ -70,7 +69,8 @@ the HUD, the touch controls and the pause menu.
   1 px line (`assets/ui/min/`, `tools/make_minimal_ui_art.py`) and 90% opacity set in the theme, never
   in the art. Text has a 1 px ink shadow instead of an outline. Selected = lighter face with a gold
   line, pressed = ink face, disabled = `DisabledButton`. Theme variations: `TitleLabel`, `NameLabel`,
-  `MutedLabel`, `RaisedPanel`, `DimPanel`. Icons and hearts still come from `tools/make_ui_art.py`.
+  `MutedLabel`, `RaisedPanel`, `DimPanel`. The hearts are drawn while playing
+  (`scenes/ui/arena_badges.gd`), the touch controls come from `tools/make_ui_art.py`.
 - Web export: preset "Web" in `export_presets.cfg` (no threads, so it runs on any static host).
   Deploy with `tools/deploy_web.sh <gh-pages checkout>`: no PWA service worker (keep it off),
   the .pck gets a per-commit name, and `tools/web/index.service.worker.js` must stay on gh-pages
@@ -223,22 +223,10 @@ one shared 48-colour palette per character, no partial alpha), imported by
   `Audio.AREA_MUSIC` by scene file name. Tracks: `shrine` (the arena), `boss` and `forest` (the fallback).
   Fights: `Audio.push_music(&"boss")` / `Audio.pop_music()`.
 - Automatic cues: every Button ticks on focus and clicks on press (meta `silent` opts out);
-  GameState signals play the heart, key, Glimmer (and `buy` when Glimmers are spent),
-  heart container and fall sounds; a soft beep repeats on the last heart.
+  GameState signals play the heart, new heart and fall sounds; a soft beep repeats on the last heart.
 - Buses `Music` and `SFX` (`default_bus_layout.tres`), driven by the pause menu's volume sliders.
 - Make or change sounds: `python3 tools/make_sfx.py [names]`, `python3 tools/make_music.py [tracks]`
   (numpy, scipy, ffmpeg). Everything is generated (CC0). Headless runs skip music.
-
-### Item get (polish pass)
-- `ItemGet` (`scripts/systems/item_get.gd`): `ItemGet.play(from, icon, text, {jingle, step_from, popup})` pauses the world,
-  Kiana turns to the camera, the icon floats above her on a soft halo, the jingle plays,
-  then a text box (or `popup`, e.g. the Piece of Heart card) names it. Closing it lowers the item and unlocks her.
-  `await ig.finished`. `ItemGet.is_active()`; group `item_get` for tools. While it runs `Kiana.lock(false)` is ignored.
-- Used by: Heart Containers (`Pickup`) and Pieces of Heart (`HeartPiece`, the card is the text box).
-  Glimmers and recovery hearts on the ground skip it.
-- Held icons: `ItemGet.icon_for(item_id)` (items.json icon; Big Keys use `assets/ui/item_get/big_key.png`), plus
-  `assets/ui/item_get/` (small key, Heart Container, Piece of Heart: HUD art at 2x).
-  Key and Heart Container cues are muted at the moment of pickup (`Audio.quiet_for`) so the jingle plays while she holds it.
 
 ### Physics layers
 1 world · 2 player · 3 enemy · 4 player_attack · 5 enemy_attack · 6 pushable · 7 trigger.

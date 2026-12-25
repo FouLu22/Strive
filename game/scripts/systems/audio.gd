@@ -5,10 +5,10 @@ extends Node
 ##   Audio.sfx(&"hit", 1.2)                 # with a pitch
 ##   Audio.music(&"forest")                 # cross-fades to res://assets/audio/music/<name>.ogg (loops)
 ##   Audio.push_music(&"boss") / Audio.pop_music()   # a fight takes over, then the area track comes back
-##   Audio.jingle(&"item_fanfare")          # a sound that ducks the music while it plays
+##   Audio.jingle(&"victory")               # a sound that ducks the music while it plays
 ##
 ## Area music: main.gd calls enter_area(area). The track is the area's `music` export, else
-## AREA_MUSIC by scene file name; `room_music` ({Vector2i: &"track"}) on an area overrides it per room.
+## AREA_MUSIC by scene file name.
 ## Volumes: the "Music" and "SFX" buses (default_bus_layout.tres), set from SaveManager settings.
 ## UI sounds are automatic: every Button plays ui_move on focus and ui_select on press
 ## (set meta "silent" on a control to opt out). All audio is made by tools/make_sfx.py and
@@ -44,19 +44,11 @@ const MIX := {
 	&"shield_block": {db = -4.0, pitch = 0.05, gap = 0.05},
 	&"explosion": {db = -1.0, pitch = 0.05, gap = 0.05},
 	&"explosion_small": {db = -5.0, pitch = 0.1, gap = 0.08},
-	&"bush_cut": {db = -6.0, pitch = 0.12, gap = 0.03},
 	&"rock_break": {db = -3.0},
-	&"pickup_glimmer": {db = -8.0, gap = 0.05},
 	&"pickup_heart": {db = -6.0, gap = 0.05},
-	&"pickup_item": {db = -7.0, gap = 0.05},
-	&"key_get": {db = -5.0},
-	&"chest_open": {db = -4.0},
 	&"door_open": {db = -5.0},
 	&"door_slam": {db = -3.0},
-	&"switch_press": {db = -5.0},
-	&"brazier_light": {db = -6.0},
 	&"warp": {db = -7.0},
-	&"stairs": {db = -6.0},
 	&"splash": {db = -7.0, pitch = 0.1},
 	&"sand_sink": {db = -12.0, pitch = 0.1, gap = 0.2},
 	&"slime_hop": {db = -16.0, pitch = 0.15, gap = 0.12},
@@ -76,19 +68,13 @@ const MIX := {
 	&"boss_defeat": {db = -2.0},
 	&"ui_move": {db = -12.0, gap = 0.04},
 	&"ui_select": {db = -9.0, gap = 0.05},
-	&"ui_back": {db = -9.0, gap = 0.05},
 	&"ui_error": {db = -10.0, gap = 0.1},
 	&"pause_open": {db = -9.0},
 	&"pause_close": {db = -9.0},
-	&"text_blip": {db = -16.0, pitch = 0.04, gap = 0.045},
-	&"dialogue_next": {db = -10.0, gap = 0.05},
 	&"save_chime": {db = -8.0},
-	&"quest_update": {db = -6.0},
-	&"buy": {db = -6.0},
-	&"start_game": {db = -6.0},
 }
 ## Sounds that duck the music while they play.
-const JINGLES := [&"item_fanfare", &"heart_container", &"secret", &"victory", &"kiana_fall", &"key_get"]
+const JINGLES := [&"heart_container", &"secret", &"victory", &"kiana_fall"]
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
@@ -101,12 +87,9 @@ var _base_track := &""           # what the area wants
 var _stack: Array[StringName] = []
 var _music_tween: Tween
 var _duck_tween: Tween
-var _area: Node
 var _quiet_until := 0
 var _health := -1
 var _max_health := -1
-var _keys := -1
-var _glimmers := -1
 var _low_timer := 0.0
 
 
@@ -128,9 +111,6 @@ func _ready() -> void:
 	var gs := get_node_or_null(^"/root/GameState")
 	if gs:
 		gs.health_changed.connect(_on_health)
-		gs.keys_changed.connect(_on_keys)
-		if gs.has_signal(&"glimmers_changed"):
-			gs.glimmers_changed.connect(_on_glimmers)
 		gs.player_died.connect(_on_player_died)
 	var sm := get_node_or_null(^"/root/SaveManager")
 	if sm and sm.has_method(&"apply_settings"):
@@ -189,7 +169,7 @@ func sfx(sound: StringName, pitch := 1.0, volume_db := 0.0) -> void:
 		_duck(stream.get_length() / p.pitch_scale)
 
 
-## A sound that ducks the music while it plays (item get, puzzle solved...).
+## A sound that ducks the music while it plays (a trial won, a new heart...).
 func jingle(sound: StringName) -> void:
 	sfx(sound)
 
@@ -328,19 +308,10 @@ func _set_duck(db: float) -> void:
 func enter_area(area: Node) -> void:
 	quiet_for(0.6)
 	_stack.clear()
-	if is_instance_valid(_area) and _area.has_signal(&"room_changed") \
-			and _area.room_changed.is_connected(_on_room_changed):
-		_area.room_changed.disconnect(_on_room_changed)
-	_area = area
-	if area.has_signal(&"room_changed"):
-		area.room_changed.connect(_on_room_changed)
-	music(track_for(area, area.get(&"current_room") if area.get(&"current_room") != null else Vector2i.ZERO))
+	music(track_for(area))
 
 
-func track_for(area: Node, room: Vector2i) -> StringName:
-	var rm = area.get(&"room_music")
-	if rm is Dictionary and rm.has(room):
-		return rm[room]
+func track_for(area: Node) -> StringName:
 	var own = area.get(&"music")
 	if own is StringName and own != &"" or own is String and own != "":
 		return StringName(own)
@@ -349,11 +320,6 @@ func track_for(area: Node, room: Vector2i) -> StringName:
 		if file.contains(key):
 			return AREA_MUSIC[key]
 	return &"forest"
-
-
-func _on_room_changed(room: Vector2i) -> void:
-	if is_instance_valid(_area):
-		music(track_for(_area, room))
 
 
 # ------------------------------------------------------------------ game state cues
@@ -369,24 +335,6 @@ func _on_health(health: int, max_health: int) -> void:
 		jingle(&"heart_container")
 	elif health > was and was > 0:
 		sfx(&"pickup_heart")
-
-
-func _on_keys(keys: int) -> void:
-	var was := _keys
-	_keys = keys
-	if was >= 0 and keys > was and not is_quiet() and _in_game():
-		jingle(&"key_get")
-
-
-func _on_glimmers(amount: int) -> void:
-	var was := _glimmers
-	_glimmers = amount
-	if was < 0 or is_quiet() or not _in_game():
-		return
-	if amount > was:
-		sfx(&"pickup_glimmer")
-	elif amount < was:
-		sfx(&"buy")
 
 
 func _on_player_died() -> void:

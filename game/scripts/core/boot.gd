@@ -5,5 +5,5 @@ const GAME := "res://scenes/core/main.tscn"
 
 
 func _ready() -> void:
-	print("Strive mode: ", GameMode.current())
+	print("Strive mode: arena")
 	get_tree().change_scene_to_file.call_deferred(GAME)

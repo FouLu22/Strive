@@ -4,12 +4,9 @@ extends Node2D
 ##
 ## The Arena menu (the trial board opens it) picks the encounter.
 ## The gate closes, the waves come in at the spawn markers, and the gate opens again
-## once the last enemy falls. Won heart pieces stay available until collected.
+## once the last enemy falls.
 ## Falling in a trial reloads the arena at its entrance with full health (the
 ## normal fall in main.gd), so there is no other penalty.
-##
-## The six heart pieces reuse the ids of the overworld secrets removed on 2026-12-17,
-## so a save that already found one cannot collect it twice.
 ##
 ## Also shows a small readout over Kiana when an attack passes through her: a perfect
 ## dodge, or how many frames early it was, so that window can be practised.
@@ -22,31 +19,30 @@ const BAT := "res://scenes/enemies/bat.tscn"
 const WOLF := "res://scenes/enemies/wolf.tscn"
 const BOAR := "res://scenes/enemies/boar.tscn"
 const SCARAB := "res://scenes/enemies/scarab.tscn"
-const HEART_PIECE := "res://scenes/props/heart_piece.tscn"
-## Monster folk adapted from fury-survivors (MIT, CREDITS.md): sparring only, no prizes.
+## Monster folk adapted from fury-survivors (MIT, CREDITS.md): sparring only.
 const FURY := "res://scenes/enemies/fury/%s.tscn"
 
-## name, heart piece id, waves (each wave: enemy scene paths)
+## name, waves (each wave: enemy scene paths)
 const TRIALS := [
-	{name = "Footwork", piece = &"mossy_hollow", waves = [[SLIME, SLIME, SLIME]]},
-	{name = "Eyes Up", piece = &"guardian_trial", waves = [[BAT, BAT, SLIME, SLIME]]},
-	{name = "The Pack", piece = &"grove_island", waves = [[WOLF, WOLF, WOLF]]},
-	{name = "Stampede", piece = &"old_well", waves = [[BOAR, WOLF, WOLF]]},
-	{name = "Shell Game", piece = &"hidden_garden", waves = [[SCARAB, SCARAB, SLIME, SLIME]]},
-	{name = "Gauntlet", piece = &"bram_rams", waves = [[SLIME, SLIME, BAT], [WOLF, WOLF, BAT], [BOAR, SCARAB, WOLF]]},
-	# 7-18: monster sparring (trial board -> "Monster sparring..."), one foe or pair, no heart piece
-	{name = "Harpies", piece = &"", waves = [[FURY % "harpy", FURY % "harpy"]]},
-	{name = "Slime Girl", piece = &"", waves = [[FURY % "slime_girl"]]},
-	{name = "Cat Girl", piece = &"", waves = [[FURY % "cat_girl"]]},
-	{name = "Ghost Girl", piece = &"", waves = [[FURY % "ghost_girl"]]},
-	{name = "Fox Girl", piece = &"", waves = [[FURY % "fox_girl"]]},
-	{name = "Dusk Imp", piece = &"", waves = [[FURY % "dusk_imp"]]},
-	{name = "Bunny Girl", piece = &"", waves = [[FURY % "bunny_girl"]]},
-	{name = "Lamia", piece = &"", waves = [[FURY % "lamia"]]},
-	{name = "Kitsune Empress", piece = &"", waves = [[FURY % "kitsune_empress"]]},
-	{name = "Harpy Queen", piece = &"", waves = [[FURY % "harpy_queen"]]},
-	{name = "Dryad Queen", piece = &"", waves = [[FURY % "dryad_queen"]]},
-	{name = "Banshee Reaper", piece = &"", waves = [[FURY % "banshee_reaper"]]},
+	{name = "Footwork", waves = [[SLIME, SLIME, SLIME]]},
+	{name = "Eyes Up", waves = [[BAT, BAT, SLIME, SLIME]]},
+	{name = "The Pack", waves = [[WOLF, WOLF, WOLF]]},
+	{name = "Stampede", waves = [[BOAR, WOLF, WOLF]]},
+	{name = "Shell Game", waves = [[SCARAB, SCARAB, SLIME, SLIME]]},
+	{name = "Gauntlet", waves = [[SLIME, SLIME, BAT], [WOLF, WOLF, BAT], [BOAR, SCARAB, WOLF]]},
+	# 7-18: monster sparring (trial board -> "Monster sparring..."), one foe or pair
+	{name = "Harpies", waves = [[FURY % "harpy", FURY % "harpy"]]},
+	{name = "Slime Girl", waves = [[FURY % "slime_girl"]]},
+	{name = "Cat Girl", waves = [[FURY % "cat_girl"]]},
+	{name = "Ghost Girl", waves = [[FURY % "ghost_girl"]]},
+	{name = "Fox Girl", waves = [[FURY % "fox_girl"]]},
+	{name = "Dusk Imp", waves = [[FURY % "dusk_imp"]]},
+	{name = "Bunny Girl", waves = [[FURY % "bunny_girl"]]},
+	{name = "Lamia", waves = [[FURY % "lamia"]]},
+	{name = "Kitsune Empress", waves = [[FURY % "kitsune_empress"]]},
+	{name = "Harpy Queen", waves = [[FURY % "harpy_queen"]]},
+	{name = "Dryad Queen", waves = [[FURY % "dryad_queen"]]},
+	{name = "Banshee Reaper", waves = [[FURY % "banshee_reaper"]]},
 ]
 ## Bosses spar in the middle of the floor, under a health bar.
 const RANKS := [100, 140, 60, 176]   ## y and x of the places foes can appear in
@@ -67,7 +63,6 @@ const PRACTICE := [
 @export var gate: NodePath
 ## Where enemies appear (local positions, cycled through).
 @export var spawn_points: PackedVector2Array = PackedVector2Array([Vector2(120, 110), Vector2(360, 110), Vector2(240, 80), Vector2(110, 190), Vector2(370, 190)])
-@export var reward_spot := Vector2(240, 140)
 ## The sand inside the walls (local): ground pools are cut off at its edge.
 @export var floor_rect := Rect2(26, 33, 428, 202)
 
@@ -126,12 +121,11 @@ func _ready() -> void:
 	DamageNumbers.enabled = SaveManager.settings.get("arena_damage_numbers", true)
 	add_child(ArenaDiagnostics.new())
 	add_child(CollisionDebug.new())
-	if GameMode.is_arena():
-		for tool in ArenaMode.tools:
-			if tool in TOOLS:
-				set(tool, ArenaMode.tools[tool])
-		ElementMagic.no_cooldowns = ArenaMode.tools.get(&"no_cooldowns", false)
-		Enemy.ai_frozen = ArenaMode.tools.get(&"ai_frozen", false)
+	for tool in ArenaMode.tools:
+		if tool in TOOLS:
+			set(tool, ArenaMode.tools[tool])
+	ElementMagic.no_cooldowns = ArenaMode.tools.get(&"no_cooldowns", false)
+	Enemy.ai_frozen = ArenaMode.tools.get(&"ai_frozen", false)
 	_readout = Label.new()
 	_readout.add_theme_font_size_override("font_size", 8)
 	_readout.add_theme_color_override("font_outline_color", Color("#0d0c20"))
@@ -142,7 +136,6 @@ func _ready() -> void:
 	_readout.visible = false
 	add_child(_readout)
 	_hook_player.call_deferred()
-	_restore_rewards.call_deferred()
 	var g := get_node_or_null(gate)
 	if g and g.has_method(&"open"):
 		g.open.call_deferred(true)
@@ -155,11 +148,10 @@ func _hook_player() -> void:
 
 
 func _exit_tree() -> void:
-	if GameMode.is_arena():
-		for tool in TOOLS:
-			ArenaMode.tools[tool] = get(tool)
-		ArenaMode.tools[&"no_cooldowns"] = ElementMagic.no_cooldowns
-		ArenaMode.tools[&"ai_frozen"] = Enemy.ai_frozen
+	for tool in TOOLS:
+		ArenaMode.tools[tool] = get(tool)
+	ArenaMode.tools[&"no_cooldowns"] = ElementMagic.no_cooldowns
+	ArenaMode.tools[&"ai_frozen"] = Enemy.ai_frozen
 	if game_speed != 1.0:
 		lab._set_speed(1.0)
 	Enemy.ai_frozen = false
@@ -176,10 +168,6 @@ func start_trial(index: int) -> void:
 		return
 	lab.finish()
 	clear_practice()   # a trial starts on an empty arena, so no practice foe outlives it
-	if not GameMode.is_arena():   # trials pay heart pieces there, so practice tools are off
-		infinite_enemy = false
-		ElementMagic.no_cooldowns = false
-		infinite_player = false
 	_run += 1
 	var run := _run
 	ArenaMode.encounter = {"trial": index}
@@ -340,8 +328,7 @@ func clear_practice() -> void:
 		magic.stop_spray()
 		magic.support.clear()
 	get_tree().call_group(&"mayhem_effect", &"queue_free")
-	if GameMode.is_arena():
-		preload("res://scripts/vfx/directional_part.gd").reset_encounter()
+	preload("res://scripts/vfx/directional_part.gd").reset_encounter()
 	_hits.clear()
 	last_hit = 0
 	max_hit = 0
@@ -426,37 +413,7 @@ func _win() -> void:
 	GameState.set_flag(won_flag(index))
 	Audio.sfx(&"secret")
 	_toast("Trial %d cleared!" % (index + 1))
-	_restore_rewards()
 	trial_won.emit(index)
-
-
-func _restore_rewards() -> void:
-	# Arena heart capacity is chosen in Combat Lab. Campaign prizes stay in their saves.
-	if GameMode.is_arena():
-		return
-	# Older saves can have the win flag without the pickup. Keep live drops
-	# separate too, in case the player starts another trial before collecting.
-	var entities := get_parent().get_node(^"Entities")
-	var placed := {}
-	var occupied := []
-	for child in entities.get_children():
-		if child is HeartPiece and not child.is_queued_for_deletion():
-			placed[child.piece_id] = true
-			occupied.append(child.position)
-	for index in TRIALS.size():
-		var piece: StringName = TRIALS[index].piece
-		if piece == &"" or placed.has(piece) or GameState.has_heart_piece(piece):
-			continue
-		if not GameState.get_flag(won_flag(index)):
-			continue
-		var hp: HeartPiece = load(HEART_PIECE).instantiate()
-		hp.piece_id = piece
-		for offset in [0, -24, 24, -48, 48, 72]:
-			hp.position = position + reward_spot + Vector2(offset, 0)
-			if not occupied.has(hp.position):
-				break
-		occupied.append(hp.position)
-		entities.add_child(hp)
 
 
 func _toast(text: String) -> void:

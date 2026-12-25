@@ -58,7 +58,6 @@ func _ready() -> void:
 	super()
 	auto_flip = false
 	heart_drop_chance = 0.0
-	glimmer_drop_chance = 0.0
 	knockback_resist = 1.0
 	hurtbox.invulnerable_time = 0.2
 	attack_shape.shape = attack_shape.shape.duplicate()
@@ -389,8 +388,6 @@ func _on_hurt(hb: Hitbox) -> void:
 		# armour: everything else glances off
 		_clang_fx(hb.source.global_position if is_instance_valid(hb.source) else hb.global_position)
 		return
-	if is_instance_valid(hb.source) and hb.source.is_in_group(&"player"):
-		GameState.gain_mana(1.0)
 	hp = maxi(hp - _spell_damage(hb, 0.5), 0)
 	health_changed.emit(hp, max_hp)
 	var away := hb.knock_dir(global_position)

@@ -38,7 +38,7 @@ func is_open() -> bool:
 
 
 func can_open() -> bool:
-	return get_tree().get_first_node_in_group("player") != null and not DialogueManager.is_active()
+	return get_tree().get_first_node_in_group("player") != null
 
 
 func open() -> void:
@@ -86,8 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			ArenaMode.open_menu(get_tree(), "arena")
 		return
 	if InputMap.has_action(&"pause") and event.is_action_pressed(&"pause") and (visible or can_open()):
-		# Only take the key when the menu can really open or close: during a dialogue
-		# Esc (pause and ui_cancel) must reach the dialogue box's choice list.
+		# Only take the key when the menu can really open or close.
 		get_viewport().set_input_as_handled()
 		toggle()
 	elif visible and event.is_action_pressed(&"ui_cancel"):

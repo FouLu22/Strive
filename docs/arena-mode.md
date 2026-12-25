@@ -10,7 +10,6 @@ original game (`user://saves`) and the sandbox (`user://saves_sandbox`) are left
 reads them any more.
 
 Code: `scripts/systems/arena_mode.gd` holds the arena's rules and `scripts/core/boot.gd` starts it.
-Shared code still asks `GameMode.is_arena()`, which is always true.
 [Visual Rebirth](visual-rebirth.md) describes how she, the Moonwell arena and the HUD look.
 
 ## Playing

@@ -25,30 +25,8 @@ const NAMES := {
 	"FLL": "Fire storm", "IIL": "Frost arc", "IIE": "Frozen rock", "IIW": "Deep frost",
 	"ILL": "Ice storm", "IEW": "Slush rock", "EEW": "Mud boulder", "EWW": "Swamp rock",
 }
-## Forward damage (sprays: total over the spray; shards: per shard).
-const FORWARD := {
-	"F": 4, "I": 3, "L": 3, "E": 5, "W": 1,
-	"FF": 8, "II": 3, "LL": 5, "EE": 9, "WW": 2, "FW": 6, "IW": 4, "FL": 4, "IL": 4,
-	"FE": 5, "IE": 5, "EW": 4,
-	"FFF": 12, "III": 9, "LLL": 9, "EEE": 14, "WWW": 3, "FWW": 9, "IWW": 6, "FEE": 10,
-	"IEE": 10, "FEW": 8,
-}
-const AREA := {
-	"F": 3, "I": 2, "L": 3, "E": 3, "W": 1,
-	"FF": 6, "II": 4, "LL": 5, "EE": 6, "WW": 2, "FW": 4, "IW": 3, "FL": 4, "IL": 4,
-	"FE": 4, "IE": 4, "EW": 3,
-	"FFF": 9, "III": 6, "LLL": 7, "EEE": 10, "WWW": 3, "FWW": 7, "IWW": 5, "FEE": 8,
-	"IEE": 8, "FEW": 6,
-}
-const COOLDOWN := {
-	"F": 2.0, "I": 2.0, "L": 2.5, "E": 2.5, "W": 1.5,
-	"FF": 3.5, "II": 3.5, "LL": 4.0, "EE": 4.5, "WW": 2.5, "FW": 3.0, "IW": 3.5, "FL": 4.0,
-	"IL": 4.0, "FE": 3.5, "IE": 3.5, "EW": 3.0,
-	"FFF": 7.0, "III": 8.0, "LLL": 8.0, "EEE": 9.0, "WWW": 6.0, "FWW": 6.0, "IWW": 7.0,
-	"FEE": 8.0, "IEE": 8.0, "FEW": 7.0,
-}
-## Arena-only forward, radial and recharge budgets. The third value also
-## gates self-casting. Shard damage is per projectile, spray is per channel.
+## Forward damage, area damage and cooldown. The cooldown also gates self-casting.
+## Shard damage is per projectile, spray damage is per channel.
 const ARSENAL := {
 	"F": [3, 2, 2.0],
 	"I": [2, 1, 2.0],
@@ -89,7 +67,6 @@ const ARSENAL := {
 	"EEW": [5, 4, 7.0],
 	"EWW": [4, 4, 7.0],
 }
-const TRIPLE_COOLDOWN := 7.0
 const AREA_RADIUS := [40.0, 66.0, 104.0]
 const SPRAY_TIME := [0.8, 1.2, 1.5]
 
@@ -164,32 +141,15 @@ static func spell_name(key: String) -> String:
 
 
 static func cooldown(key: String) -> float:
-	if GameMode.is_arena() and ARSENAL.has(key):
-		return ARSENAL[key][2]
-	return COOLDOWN.get(key, TRIPLE_COOLDOWN)
+	return ARSENAL[key][2]
 
 
 static func forward_damage(key: String) -> int:
-	if GameMode.is_arena() and ARSENAL.has(key):
-		return ARSENAL[key][0]
-	return _lookup(FORWARD, key)
+	return ARSENAL[key][0]
 
 
 static func area_damage(key: String) -> int:
-	if GameMode.is_arena() and ARSENAL.has(key):
-		return ARSENAL[key][1]
-	return _lookup(AREA, key)
-
-
-## Three-element sets without their own entry: 1.6x the strongest pair inside them.
-static func _lookup(table: Dictionary, key: String) -> int:
-	if table.has(key):
-		return table[key]
-	var best := 0
-	for skip in key.length():
-		var pair := key.substr(0, skip) + key.substr(skip + 1)
-		best = maxi(best, table.get(pair, 0))
-	return roundi(best * 1.6)
+	return ARSENAL[key][1]
 
 
 ## The element a set is drawn and tinted as (rock first, then lightning, ice, fire, water).

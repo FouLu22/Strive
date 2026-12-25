@@ -62,8 +62,8 @@ func _queue_changed() -> void:
 	_start(false)
 
 
-func _release(combo: String, _mode: int) -> void:
-	release_mode = _mode if GameMode.is_arena() else 0
+func _release(combo: String, mode: int) -> void:
+	release_mode = mode
 	old_key = combo
 	key = ""
 	_start(true)
@@ -169,14 +169,13 @@ func _seal(combo: String, factor: float, opacity: float, flash: float) -> void:
 				draw_circle(jewel, 1.4, Color(1,1,1,opacity))
 			if ring > 0:
 				_rune(SYMBOL[letter], a + pitch * 0.76, track + 1.0, 5.0, accent)
-		if GameMode.is_arena():
-			# Alternating breaks and radial hatch marks read at native scale.
-			for i in count*3:
-				var v := Vector2.from_angle(spin+(i+0.5)*pitch/3)
-				var h := 3.0 if i%3==0 else 1.4
-				draw_line(v*(track-h),v*(track-0.5),accent,0.5)
-				if i%3 == 0:
-					_rune(SYMBOL[letter],v.angle(),track+2.0,4.0,accent)
+		# Alternating breaks and radial hatch marks read at native scale.
+		for i in count*3:
+			var v := Vector2.from_angle(spin+(i+0.5)*pitch/3)
+			var h := 3.0 if i%3==0 else 1.4
+			draw_line(v*(track-h),v*(track-0.5),accent,0.5)
+			if i%3 == 0:
+				_rune(SYMBOL[letter],v.angle(),track+2.0,4.0,accent)
 	# Emblem, woven chords and flowing beads use a different clock from the rim.
 	var link: int = spec[2]
 	var base := -PI / 2.0 - phase * 0.47

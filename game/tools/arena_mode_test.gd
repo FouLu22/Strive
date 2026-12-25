@@ -184,14 +184,12 @@ func _start() -> void:
 
 
 func _loadout() -> void:
-	var loadout: Array = Arena.OLD_LOADOUT
-	_check(loadout.all(func(id): return not gs.has_item(id)) and _hero().arts.element == "", "bare hands")
+	_check(_hero().arts.element == "", "bare hands")
 	var warm: Array = load("res://scripts/systems/arena_mode.gd").FIRST_HITS
 	var fx: Node = root.get_node("VFX")
 	_check(warm.all(fx.has_effect) and fx.PART._pages.has("combat_0") and not main.fade.visible,
 			"common combat effects are loaded before play, and the clear fade is not drawn")
 	_check(gs.health == 16 and gs.max_health == 16, "full hearts")
-	_check(gs.quests.is_empty(), "no quests")
 
 
 func _no_way_out() -> void:
@@ -206,7 +204,7 @@ func _no_way_out() -> void:
 	main.change_area("res://scenes/levels/elsewhere.tscn", &"start")
 	await _frames(40)
 	_check(main.area.scene_file_path == ARENA and _hero() == old, "asking for another place gives the arena")
-	# The board and the tablet would open dialogue: they open menu pages instead.
+	# The board and the tablet open menu pages.
 	for spot in [[Vector2(272, 238), "arena"], [Vector2(192, 238), "controls"]]:
 		_hero().global_position = spot[0]
 		_hero().facing4 = Vector2.UP
@@ -217,10 +215,6 @@ func _no_way_out() -> void:
 		_check(_menu()._pages[spot[1]].size.y <= 266, "%s page fits (%s)" % [spot[1], _menu()._pages[spot[1]].size])
 		await _shot("02_page_" + spot[1])
 		await _close()
-	root.get_node("DialogueManager").start("mira")
-	root.get_node("DialogueManager").say(["Hello"])
-	await _frames(3)
-	_check(not paused and not root.get_node("DialogueManager").is_active(), "dialogue cannot start or pause the game")
 
 
 func _menus() -> void:
@@ -366,7 +360,7 @@ func _encounters() -> void:
 	_hit(boar, 4)
 	_check(boar.hp == boar.max_hp - 1, "damage dealt scales (%d of %d)" % [boar.hp, boar.max_hp])
 	await _choose("Character", "Damage dealt", "100%")
-	# A set encounter: starts, can be dropped for another, and wins without a reward or dialogue.
+	# A set encounter: starts, can be dropped for another, and wins without a reward.
 	await _choose("Enemies", "Encounter", "The Pack")
 	await _use("Enemies", "Start this encounter")
 	await _frames(100)
@@ -379,7 +373,7 @@ func _encounters() -> void:
 		_hit(foe, 50)
 	await _frames(120)
 	_check(not t.is_running() and not paused, "Footwork won")
-	_check(main.area.get_node("Entities").get_children().filter(func(n): return "piece_id" in n).is_empty(), "no heart piece reward")
+	_check(main.area.get_node("Entities").get_children().filter(func(n): return n is Area2D and not n.is_in_group(&"pickup") and not n is Hitbox).is_empty(), "no reward is left on the floor")
 	t.infinite_player = false
 
 
@@ -644,17 +638,25 @@ func _saves() -> void:
 	_check(not FileAccess.file_exists("user://saves_arena/slot_0.json"), "restarts and fights write nothing")
 	await _choose("Character", "Maximum hearts", "4")
 	await _close()
-	gs.owned_items.append(&"hook")   # as in a save from before 25 December 2026
-	gs.equipped_item = &"hook"
 	await _key(KEY_ESCAPE)
 	for b in _menu()._pages["main"].find_children("*", "Button", true, false):
 		if b.text == "Save":
 			b.pressed.emit()
 	await _key(KEY_ESCAPE)
 	_check(FileAccess.file_exists("user://saves_arena/slot_0.json"), "Save writes")
+	# Turn it into a save from before 25 December 2026, with everything the arena no longer has.
+	var old_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("user://saves_arena/slot_0.json"))
+	old_save.state.merge({"mana": 41.5, "equipped_spell": 2, "keys": 1, "glimmers": 30, "max_glimmers": 99,
+			"owned_items": ["hook", "bow"], "item_counts": {"arrows": 6}, "equipped_item": "hook",
+			"quests": {"lost_satchel": {"stage": 1, "completed": false}}, "heart_pieces": 3, "clock_hour": 21.0,
+			"visited_rooms": {ARENA: ["0,0"]}})
+	old_save.state.flags["trial_3_won"] = true
+	var file := FileAccess.open("user://saves_arena/slot_0.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(old_save, "\t"))
+	file.close()
 	for other in ["user://saves", "user://saves_sandbox"]:
 		_check(not DirAccess.dir_exists_absolute(other), "nothing in " + other)
-	# Next start: the save loads and Kiana still has everything.
+	# Next start: the old save loads with her hearts and wins.
 	gs.reset_run()
 	Arena.started = false
 	change_scene_to_file("res://scenes/core/boot.tscn")
@@ -664,7 +666,7 @@ func _saves() -> void:
 		if main and main.player and not main._busy:
 			break
 		await physics_frame
-	_check(gs.equipped_item == &"" and not gs.has_item(&"hook") and gs.max_health == 8 and gs.health == 8, "old equipment retired on load, hearts preserved")
+	_check(gs.max_health == 8 and gs.health == 8 and gs.get_flag(&"trial_3_won") and sm.current_slot == 0, "a save from before the world was removed keeps its hearts and wins")
 	# A save that points at another spot still lands at the arena's entrance.
 	gs.spawn_point = &"elsewhere"
 	_check(sm.save_game(0) and sm.load_game(0), "a save with an old spawn point loads")

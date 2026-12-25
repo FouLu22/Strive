@@ -457,8 +457,6 @@ func _on_hurt(hb: Hitbox) -> void:
 	if state in [S.DORMANT, S.DYING, S.ROAR, S.LEAP_AIR, S.LEAP_DOWN]:
 		return
 	var dmg := _spell_damage(hb, 0.5)
-	if is_instance_valid(hb.source) and hb.source.is_in_group(&"player"):
-		GameState.gain_mana(1.0)
 	if frozen:
 		smash_box.active = false
 	if state == S.STUNNED and not get_tree().has_group(&"element_arena"):

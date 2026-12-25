@@ -17,9 +17,6 @@ const SLOT := 0
 const FLAG := &"arena_run"
 ## Eight hearts, counted in halves.
 const MAX_HEALTH := 16
-## Equipment older arena saves may still hold. She fights with her hands and feet.
-const OLD_LOADOUT: Array[StringName] = [&"bow", &"sword", &"shield", &"hook", &"bomb", &"arrows",
-		&"fire_rod", &"lantern", &"potion", &"big_quiver", &"big_wallet"]
 ## UI scenes Main plugs in.
 const UI_SCENES := ["res://scenes/ui/hud.tscn", "res://scenes/ui/touch_controls.tscn",
 		"res://scenes/ui/pause_menu.tscn"]
@@ -96,19 +93,12 @@ static func unlock_all() -> void:
 	GameState.set_flag(&"arena_gate_open", false)
 	GameState.spawn_area = AREA
 	GameState.spawn_point = SPAWN
-	# Retire old Arena loadouts on reload.
-	for id in OLD_LOADOUT:
-		GameState.owned_items.erase(id)
-		GameState.item_counts.erase(String(id))
-	GameState.equipped_item = &""
 	GameState.max_health = MAX_HEALTH
-	GameState.restore_mana()
 	GameState.heal(GameState.max_health)
 
 
-## Full hearts and mana.
+## Full hearts.
 static func refill() -> void:
-	GameState.restore_mana()
 	GameState.heal(GameState.max_health)
 
 

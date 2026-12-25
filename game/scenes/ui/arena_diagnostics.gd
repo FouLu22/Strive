@@ -21,13 +21,9 @@ func _ready() -> void:
 	_panel.theme = preload("res://scenes/ui/theme/kiana_theme.tres")
 	_panel.add_theme_stylebox_override(&"panel", UIStyle.panel_box(4, 1))
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_panel.position = Vector2(-4, 38)   # under the item slot
-	if GameMode.is_arena():
-		scale = ArenaMode.ART_SCALE
-		_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		_panel.position = Vector2(ArenaMode.DISPLAY_SIZE.x / scale.x - 4, 38)
+	scale = ArenaMode.ART_SCALE
+	_panel.position = Vector2(ArenaMode.DISPLAY_SIZE.x / scale.x - 4, 38)
 	add_child(_panel)
 	_label = UIStyle.label("", UIStyle.TEAL)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

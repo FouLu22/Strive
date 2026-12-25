@@ -33,10 +33,8 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.theme = THEME
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	if GameMode.is_arena():
-		scale = ArenaMode.ART_SCALE
-		ArenaMode.fit_ui(_root)
+	scale = ArenaMode.ART_SCALE
+	ArenaMode.fit_ui(_root)
 	_root.modulate.a = 0.0
 	add_child(_root)
 	_name = Label.new()
