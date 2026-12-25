@@ -116,6 +116,8 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_refresh_magic()
+	if _toast_box.modulate.a > 0.0:
+		_place_toast()   # a boss may arrive or fall while it shows
 	# Count the money up/down like a till.
 	if int(_shown_glimmers) != _target_glimmers:
 		var step := maxf(30.0 * delta, absf(_target_glimmers - _shown_glimmers) * 6.0 * delta)
@@ -402,10 +404,19 @@ func toast(text: String) -> void:
 		_toast_tween.kill()
 	_toast.text = text
 	_toast_box.reset_size()
+	_place_toast()
 	_toast_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	_toast_tween.tween_property(_toast_box, "modulate:a", 1.0, 0.15)
 	_toast_tween.tween_interval(1.2)
 	_toast_tween.tween_property(_toast_box, "modulate:a", 0.0, 0.4)
+
+
+## Bottom-right, or above the boss's name and health while a boss is there.
+func _place_toast() -> void:
+	var corner := size - MARGIN
+	for bar: BossBar in get_tree().get_nodes_in_group(&"boss_bar"):
+		corner.y = minf(corner.y, (get_global_transform_with_canvas().affine_inverse() * bar.top()).y - 2.0)
+	_toast_box.position = (corner - _toast_box.size).floor()
 
 
 func _icon(tex: Texture2D) -> TextureRect:

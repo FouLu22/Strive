@@ -114,6 +114,7 @@ func _run() -> void:
 	await _frames(5)
 	await _armour()
 	await _finisher()
+	await _signs()
 	if "spells" in OS.get_cmdline_user_args():
 		await _spells()
 	hero.hurtbox.set_deferred(&"monitoring", true)
@@ -165,6 +166,35 @@ func _finisher() -> void:
 	await _tap(&"attack")
 	await _frames(20)
 	_check(boss.hp < boss.max_hp, "on its back every blow hurts")
+
+
+func _box(c: Control) -> Rect2:
+	return c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)
+
+
+## Its name has a plate behind it, and messages stay clear of the name and the health bar, in a bigger font too.
+func _signs() -> void:
+	var hud := get_first_node_in_group(&"hud")
+	await _fresh()
+	var bar: Node = arena._bar
+	for font_size in [12, 18]:
+		bar._name.add_theme_font_size_override(&"font_size", font_size)
+		hud._toast.add_theme_font_size_override(&"font_size", font_size)
+		for text in ["Saved", "Stinger stuck! Punch, then kick!", "Could not save. Try again from Pause."]:
+			hud.toast(text)
+			await _frames(12)
+			var message := _box(hud._toast_box)
+			_check(not message.intersects(_box(bar._bar)) and not message.intersects(_box(bar._plate)), "\"%s\" is clear of the boss bar at size %d" % [text, font_size])
+			_check(root.get_visible_rect().encloses(message), "and on the screen")
+		_check(_box(bar._plate).encloses(_box(bar._name)) and not _box(bar._plate).intersects(_box(bar._bar)), "the plate holds the name above the health bar")
+		await _shot("signs_%d" % font_size)
+	hud._toast.remove_theme_font_size_override(&"font_size")
+	arena.clear_practice()
+	await _frames(30)
+	hud.toast("Saved")
+	await _frames(12)
+	_check(_box(hud._toast_box).end.y > root.get_visible_rect().end.y - 24.0, "without a boss they are back in the corner")
+	await _shot("corner")
 
 
 func _spells() -> void:
