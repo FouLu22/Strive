@@ -26,11 +26,10 @@ const UI_SCENES := ["res://scenes/ui/hud.tscn", "res://scenes/ui/touch_controls.
 		"res://scenes/ui/pause_menu.tscn"]
 const FADE := 0.1          ## seconds, each way
 ## Effects of an ordinary exchange of blows. Read from disk on first use, each held up the first
-## hit of a session for up to a quarter of a second. The boss-sized explosions (27 to 48 MB) are
-## left out: they still load when a boss or bomber first needs them.
+## hit of a session for up to a quarter of a second.
 const FIRST_HITS: Array[StringName] = [&"hit-spark", &"crit-hit", &"blunt-hit", &"poof", &"parry", &"shield-block",
-		&"collect-burst", &"bomb-explosion", &"dust", &"run-dust"]
-const FIRST_SWINGS: Array[StringName] = [&"kiana-slash", &"spin-hit-kiana", &"sword-wave"]
+		&"collect-burst", &"small-explosion", &"dust", &"run-dust"]
+const FIRST_SWINGS: Array[StringName] = [&"kiana-slash", &"kiana-spin", &"sword-wave"]
 const STEEL := preload("res://assets/vfx/shaders/sword_steel.gdshader")   ## the finish on the first two
 const FIRST_SHADERS := ["res://assets/vfx/shaders/flash.gdshader",
 		"res://assets/vfx/shaders/directional.gdshader", "res://assets/vfx/shaders/directional_light.gdshader"]
@@ -82,7 +81,7 @@ static func warm_up(kiana: Node2D) -> void:
 	kiana.add_sibling(stage)
 	stage.global_position = kiana.global_position
 	for effect in FIRST_HITS:
-		stage.add_child(VFX.make(effect, false))
+		VFX.spawn(effect, kiana.global_position, 0.0, stage)
 	for effect in FIRST_SWINGS:
 		EffectHitbox.prepare(effect, "res://assets/vfx/kiana/")
 		var swing := AnimatedSprite2D.new()

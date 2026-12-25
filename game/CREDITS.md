@@ -1,27 +1,16 @@
 # Credits
 
-- Character, enemy, tile and prop art: generated with PixelLab (pixellab.ai) for this project
-  (including Kiana's shield/bow animations and the item art in `assets/items/`).
-- Visual effects: **pixelfx** by Patch, https://pixelfx.io / https://github.com/patch-gg/pixelfx —
-  MIT License, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez. Includes work adapted
-  from Hugo Duprez's Sprite Fusion pixel art VFX and from Hollow Crown (rehan-remade), both MIT.
-  Full license and notices: `assets/vfx/pixelfx/LICENSE`, `assets/vfx/pixelfx/NOTICE.md`.
-  `spin-slash-kiana` (the charged spin attack) is pixelfx spin-slash remapped onto Kiana's hit ring
-  and recoloured by `tools/make_spin_from_pixelfx.py`; MIT notice applies.
-  Sheets used (unmodified, from https://pixelfx.io/effects/): arrow, blunt-hit, boulder, burning, campfire,
-  chain-lightning, collect-burst, crit-hit, dirt-explosion, divine-shield, exclamation, fire-ring, fireball,
-  frost-nova, frozen, heart-pickup, hit-spark, ice-lance, ice-spikes, magic-circle-cast, mana-burst, meteor, parry,
-  poof, shield-block, small-explosion, smoke-bomb, spell-charge, spin-slash, splash, stunned, sword-slash, thorns,
-  zap-hit.
-- Arena ground pools (`assets/vfx/mayhem/ground.png`): generated with PixelLab for this project.
-- Element icons (`assets/ui/elements/`): generated with PixelLab for this project.
+- Enemy sprites and the oldest Kiana sprites: generated with PixelLab (pixellab.ai) for this project.
+  Both are being replaced by our own drawings.
+- Visual effects, ground pools, element icons and arena scenery: drawn for this project in code
+  (`tools/vfx/elemental_mayhem`, `tools/make_element_art.py`). Until 2026-12-25 some effects were
+  sheets from pixelfx.io (MIT, by Patch); none of them is left in the game.
 - Weather and particle textures (`assets/vfx/particles/`), Kiana sword effects (`assets/vfx/kiana/`,
   `tools/make_kiana_vfx.py`), flash shader: made for this project.
-- UI fonts: **Kiana Clean 12** (body) and **Kiana Round 16** (titles), made for this project
-  with PixelLab `create_font`; `tools/make_ui_fonts.py` adds the < > ~ and » glyphs.
+- UI fonts: **Kiana Clean 12** (body) and **Kiana Round 16** (titles), drawn for this project by
+  `tools/make_ui_fonts.py`.
 - UI art (hearts, Glimmer, keys, item icons, touch buttons): drawn for this project
-  by `tools/make_ui_art.py`. Minimal panels and button states: `tools/make_minimal_ui_art.py`,
-  after the PixelLab UI kit "kiana_ui_minimal_kit".
+  by `tools/make_ui_art.py`. Minimal panels and button states: `tools/make_minimal_ui_art.py`.
 - Music and sound effects: composed and synthesised for this project in code
   (`tools/make_music.py`, `tools/make_sfx.py`, `tools/audio_synth.py`); no samples or third-party
   recordings. Released as **CC0 1.0** (public domain dedication),

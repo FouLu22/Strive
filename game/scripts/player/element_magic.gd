@@ -242,7 +242,7 @@ func explicit_aim() -> Vector2:
 func _self_shock() -> void:
 	queue.clear()
 	queue_changed.emit()
-	VfxPlus.attach(&"zap-hit", player, Vector2(0, -16), 0.45, 0.6)
+	VFX.attach(&"zap-hit", player, Vector2(0, -16))
 	var hb := Hitbox.new()
 	hb.set_meta(&"queue_shock", true)
 	hb.damage = 1

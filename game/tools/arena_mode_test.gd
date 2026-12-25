@@ -186,8 +186,9 @@ func _start() -> void:
 func _loadout() -> void:
 	var loadout: Array = Arena.OLD_LOADOUT
 	_check(loadout.all(func(id): return not gs.has_item(id)) and _hero().arsenal.weapon == "", "unarmed")
-	var warm: Array = load("res://scripts/systems/arena_mode.gd").FIRST_HITS.filter(func(id): return not VfxParticles.has_preset(id))
-	_check(warm.all(func(id): return SheetFrames._cache.has(id)) and not main.fade.visible,
+	var warm: Array = load("res://scripts/systems/arena_mode.gd").FIRST_HITS
+	var fx: Node = root.get_node("VFX")
+	_check(warm.all(fx.has_effect) and fx.PART._pages.has("combat_0") and not main.fade.visible,
 			"common combat effects are loaded before play, and the clear fade is not drawn")
 	_check(gs.health == 16 and gs.max_health == 16 and gs.item_count(&"arrows") == 0, "full hearts, no arrows")
 	_check(gs.quests.is_empty(), "no quests")

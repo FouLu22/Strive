@@ -7,7 +7,7 @@ extends FuryFoe
 
 enum S { IDLE, PACE, FIRE_WINDUP, POUNCE_WINDUP, POUNCE, LANDED }
 
-const FOXFIRE := preload("res://assets/characters/enemies/fury/bolts/foxfire_frames.tres")
+const FOXFIRE := &"foxfire"
 
 @export var keep := 90.0
 @export var pounce_speed := 240.0

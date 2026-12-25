@@ -21,15 +21,14 @@ from PIL import Image
 
 MAX_COLOURS = 128
 MAX_SPRITE = 128
-# Lead Designer exceptions (game/ART.md "Element magic effects"): pixelfx originals and the
+# Lead Designer exceptions (game/ART.md "Element magic effects"): the
 # designer's spell atlases keep their glow and soft edges.
-EXEMPT_PREFIXES = ("game/assets/vfx/pixelfx/", "game/assets/vfx/mayhem/")
+EXEMPT_PREFIXES = ("game/assets/vfx/mayhem/",)
 SPRITE_DIRS = ("game/assets/characters/", "game/assets/items/", "game/assets/props/")
 # Known art debt: images that broke these rules before the lint existed (2026-12-18). They are
 # reported as WARN, not failures, so a small fix to one of them isn't blocked. Remove an entry
 # once the image is redrawn to the rule. Listed in game/ART.md "Known art debt".
 KNOWN_DEBT = {
-    "game/assets/tiles/pixellab/dungeon_sandstone.png",
     "game/assets/ui/icons/lantern.png", "game/assets/ui/touch_button.png",
     "game/assets/ui/touch_button_pressed.png", "game/assets/ui/touch_stick_base.png",
     "game/assets/ui/touch_stick_knob.png", "game/assets/vfx/kiana/charge-glow/sheet.png",

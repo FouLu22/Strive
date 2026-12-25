@@ -1,63 +1,60 @@
 extends Node
 ## VFX autoload ("VFX"). One place to spawn every visual effect in the game.
 ##
-##   VFX.spawn(&"sword-slash", global_pos, facing.angle())   # one-shot sheet, frees itself
-##   VFX.spawn_dir(&"sword-slash", global_pos, facing)        # same, mirrored so it never reads upside down
+##   VFX.spawn(&"hit-spark", global_pos, away.angle())        # one-shot, frees itself
+##   VFX.spawn_dir(&"spin-slash", global_pos, facing)         # same, takes a vector
+##   VFX.accent(&"dirt-scuff", global_pos)                    # same, left out when the arena is crowded
 ##   VFX.attach(&"stunned", enemy, Vector2(0, -14))           # follows a node; call .queue_free() to stop loops
 ##   VFX.spawn(&"dust", feet_pos)                             # particle presets live in the same namespace
 ##   VFX.flash(sprite)  VFX.shake(3.0)  VFX.hitstop(0.06)  VFX.afterimage(sprite)
 ##
-## Sprite-sheet effects are the pixelfx.io MIT sheets in res://assets/vfx/pixelfx/<name>/sheet.png + sheet.json
-## (Aseprite JSON, untouched). Frames are built into SpriteFrames on first use and cached.
-## Credits: res://assets/vfx/pixelfx/LICENSE and NOTICE.md.
+## Drawn effects are parts made with the Elemental Mayhem builder (tools/vfx/elemental_mayhem,
+## spells/combat.py), packed into the "combat" catalog. A direction picks one of eight drawings:
+## never scale, turn, tint or speed up the DirectionalPart that comes back.
 
-const SHEET_DIR := "res://assets/vfx/pixelfx/"
-## Same layout, drawn for this game by tools/make_kiana_vfx.py (Kiana-sized sword effects).
-const SHEET_DIRS := ["res://assets/vfx/pixelfx/", "res://assets/vfx/kiana/"]
+const PART := preload("res://scripts/vfx/directional_part.gd")
+## Effect name -> part of the "combat" catalog.
+const PARTS := {
+	&"hit-spark": "hit",             # the direction is the way the sparks fly
+	&"tick": "tick",                 # a spell brushes one more foe
+	&"crit-hit": "crit",
+	&"blunt-hit": "clang",
+	&"parry": "parry",
+	&"shield-block": "block",
+	&"spin-slash": "reap",
+	&"zap-hit": "zap",
+	&"poof": "poof",                 # floor point, like all of these:
+	&"dirt-explosion": "slam",
+	&"dirt-scuff": "scuff",
+	&"smoke-bomb": "smoke",
+	&"fire-ring": "flare",
+	&"frost-nova": "frost",
+	&"splash": "splash",
+	&"heart-pickup": "heart",        # loop
+	&"heal": "mend",
+	&"collect-burst": "collect",
+	&"exclamation": "alert",
+	&"stunned": "stun",              # loop
+	&"boulder": "rock",              # loops the caller moves
+	&"ember-boulder": "ember_rock",
+	&"ice-lance": "shard",
+	&"foxfire": "foxfire",
+	&"feather": "feather",
+	&"thorn": "thorn",
+	&"heart-bolt": "heart_bolt",
+}
+## Effect name -> part of the "reactions" catalog, where the magic already has the right drawing.
+const REACTIONS := {
+	&"small-explosion": "combustion/burst",
+	&"bomb-explosion": "combustion/burst",
+	&"burning": "burn_loop/loop",
+}
+## Accents stop above this many magic nodes; hits and warnings never do.
+const CROWDED := 144
 const PARTICLE_DIR := "res://assets/vfx/particles/"
 const HERO_FULL := preload("res://scripts/player/hero_full.gd")
 const FLASH_SHADER := preload("res://assets/vfx/shaders/flash.gdshader")
-const DEFAULT_Z := 50
 
-## Per-effect tuning. Keys are sheet folder names. Anything not listed plays at 1x, 30 fps, z 50.
-##   scale  only 1.0 or 0.5 (fractional nearest scaling makes pixel art shimmer)
-##   speed  playback multiplier for long sheets
-##   light  Color for a PointLight2D that glows at night (looping fire)
-##   z      z_index override (negative = drawn under characters, e.g. ground decals)
-const TUNING := {
-	# combat
-	&"sword-slash": {speed = 1.4},
-	&"spin-slash": {speed = 1.3},
-	&"double-slash": {speed = 1.3},
-	&"hit-spark": {speed = 1.2},
-	&"crit-hit": {speed = 1.2},
-	&"blunt-hit": {speed = 1.2},
-	&"parry": {speed = 1.2},
-	&"shield-block": {speed = 1.2},
-	&"poof": {speed = 1.3},
-	# explosions are authored huge: half size, a bit faster
-	&"small-explosion": {scale = 0.5, speed = 1.6},
-	&"bomb-explosion": {speed = 1.6},   # small-explosion at 0.75, pre-scaled by tools/make_bomb_art.py
-	&"dirt-explosion": {scale = 0.5, speed = 1.4},
-	&"smoke-bomb": {scale = 0.5, speed = 1.4},
-	&"lightning-strike": {speed = 1.2},
-	# fire and light sources
-	&"torch": {light = Color(1.0, 0.62, 0.3)},
-	&"brazier": {light = Color(1.0, 0.6, 0.28)},
-	&"campfire": {light = Color(1.0, 0.58, 0.25)},
-	&"candle": {light = Color(1.0, 0.75, 0.45)},
-	&"fireball": {light = Color(1.0, 0.5, 0.2)},
-	&"spell-charge": {light = Color(0.8, 0.5, 1.0)},
-	&"heart-pickup": {},
-	&"key-glint": {},
-	# ground decals
-	&"ripples": {z = -1},
-	&"poison-cloud": {z = -1},
-	&"thorns": {z = 0},
-}
-
-var _frames_cache: Dictionary = {}   # StringName -> SpriteFrames
-var _meta_cache: Dictionary = {}     # StringName -> Dictionary (meta.pixelfx)
 var _light_texture: Texture2D
 var _shake_tween: Tween
 var _hitstop_active := false
@@ -94,96 +91,71 @@ func slowmo(scale := 0.4, time := 0.5) -> void:
 
 # ---------------------------------------------------------------- spawning
 
-## Spawns an effect at a global position. Returns the effect node (AnimatedSprite2D for sheets,
-## CPUParticles2D for particle presets). One-shot effects free themselves; looping ones stay until freed.
-func spawn(effect: StringName, pos: Vector2, rotation := 0.0, parent: Node = null, lit := true) -> Node2D:
-	var node := make(effect, lit)
-	if node == null:
-		return null
+## Spawns an effect at a global position. Returns the effect node (a DirectionalPart, or
+## CPUParticles2D for particle presets). One-shot effects free themselves; loops stay until freed.
+func spawn(effect: StringName, pos: Vector2, rotation := 0.0, parent: Node = null) -> Node2D:
 	if parent == null:
 		parent = _default_parent()
-	node.add_to_group(&"vfx_effect")   # the arena's live effect count
-	parent.add_child(node)
-	node.global_position = pos
-	node.global_rotation = rotation
-	return node
-
-
-## Like spawn(), but takes a facing vector and mirrors the sprite when facing left,
-## so right-facing slashes never play upside down.
-func spawn_dir(effect: StringName, pos: Vector2, dir: Vector2, parent: Node = null) -> Node2D:
-	var node := spawn(effect, pos, dir.angle(), parent)
-	if node is AnimatedSprite2D and dir.x < -0.01:
-		node.scale.y = -node.scale.y  # mirror around the pivot
-	return node
-
-
-## Spawns an effect as a child of `target` so it follows it (status icons, shields, burning...).
-## `lit` false leaves out the night light (see make()).
-func attach(effect: StringName, target: Node2D, offset := Vector2.ZERO, lit := true) -> Node2D:
-	var node := make(effect, lit)
-	if node == null:
-		return null
-	node.add_to_group(&"vfx_effect")
-	target.add_child(node)
-	node.position = offset
-	return node
-
-
-## Builds an effect node without adding it to the tree (used by ArenaMode.warm_up).
-## `lit` false leaves out the TUNING light. Use it for short-lived effects spawned often:
-## on the web every PointLight2D that enters the tree stalls the frame for about 0.6 s.
-func make(effect: StringName, lit := true) -> Node2D:
+	var node: Node2D
 	if VfxParticles.has_preset(effect):
-		return VfxParticles.make(effect)
-	var frames := get_frames(effect)
-	if frames == null:
-		push_warning("VFX: unknown effect '%s'" % effect)
+		node = VfxParticles.make(effect)
+		parent.add_child(node)
+		node.global_position = pos
+		node.global_rotation = rotation
+	else:
+		node = _part(effect, parent, pos, rotation)
+	if node:
+		node.add_to_group(&"vfx_effect")   # the arena's live effect count
+	return node
+
+
+## Like spawn(), but takes a facing vector.
+func spawn_dir(effect: StringName, pos: Vector2, dir: Vector2, parent: Node = null) -> Node2D:
+	return spawn(effect, pos, dir.angle(), parent)
+
+
+## Decoration of a spell: the first thing a crowded fight goes without. May return null.
+func accent(effect: StringName, pos: Vector2, rotation := 0.0, parent: Node = null) -> Node2D:
+	if get_tree().get_node_count_in_group(&"mayhem_effect") >= CROWDED:
 		return null
-	var tune: Dictionary = TUNING.get(effect, {})
-	var spr := AnimatedSprite2D.new()
-	spr.name = String(effect)
-	spr.sprite_frames = frames
-	spr.centered = false
-	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spr.z_index = tune.get("z", DEFAULT_Z)
-	spr.speed_scale = tune.get("speed", 1.0)
-	var s: float = tune.get("scale", 1.0)
-	spr.scale = Vector2(s, s)
-	spr.offset = -_pivot(effect)  # sheet pivot (meta.pixelfx.pivot) lands on the node origin
-	if not frames.get_animation_loop(&"default"):
-		spr.animation_finished.connect(spr.queue_free)
-	if lit and tune.has("light"):
-		spr.add_child(make_light(tune["light"]))
-	spr.play(&"default")
-	return spr
+	return spawn(effect, pos, rotation, parent)
 
 
-## Names of every available effect (sheets found on disk + particle presets).
+## Spawns an effect as a child of `target` so it follows it (stars, shields, projectiles...).
+func attach(effect: StringName, target: Node2D, offset := Vector2.ZERO, rotation := 0.0) -> Node2D:
+	var node: Node2D
+	if VfxParticles.has_preset(effect):
+		node = VfxParticles.make(effect)
+		target.add_child(node)
+	else:
+		node = _part(effect, target, target.global_position, rotation)
+	if node:
+		node.position = offset
+		node.global_rotation = 0.0   # the drawing already has its direction
+		node.add_to_group(&"vfx_effect")
+	return node
+
+
+func _part(effect: StringName, parent: Node, pos: Vector2, rotation: float) -> Node2D:
+	var node: Node2D
+	if REACTIONS.has(effect):
+		node = PART.play(parent, pos, "reactions", "", REACTIONS[effect])
+	elif PARTS.has(effect):
+		node = PART.play(parent, pos, "combat", "", PART.resolve("combat", "", Vector2.from_angle(rotation), PARTS[effect]))
+	if node == null:
+		push_warning("VFX: unknown effect '%s'" % effect)
+	return node
+
+
+## Names of every available effect (drawn parts + particle presets).
 func list_effects() -> PackedStringArray:
-	var out := PackedStringArray()
-	for root in SHEET_DIRS:
-		for d in DirAccess.get_directories_at(root):
-			if FileAccess.file_exists(root + d + "/sheet.json"):
-				out.append(d)
+	var out := PackedStringArray(PARTS.keys() + REACTIONS.keys())
 	out.append_array(VfxParticles.preset_names())
 	return out
 
 
 func has_effect(effect: StringName) -> bool:
-	return VfxParticles.has_preset(effect) or sheet_dir(effect) != ""
-
-
-## Seconds a one-shot effect lasts (0 for loops). Handy for timing hitboxes to a slash.
-func duration(effect: StringName) -> float:
-	var frames := get_frames(effect)
-	if frames == null or frames.get_animation_loop(&"default"):
-		return 0.0
-	var total := 0.0
-	for i in frames.get_frame_count(&"default"):
-		total += frames.get_frame_duration(&"default", i)
-	var speed: float = TUNING.get(effect, {}).get("speed", 1.0)
-	return total / frames.get_animation_speed(&"default") / speed
+	return VfxParticles.has_preset(effect) or PARTS.has(effect) or REACTIONS.has(effect)
 
 
 # ---------------------------------------------------------------- game feel
@@ -341,41 +313,6 @@ func make_light(color: Color, radius_px := 64.0) -> PointLight2D:
 	if dn and dn.has_method(&"darkness"):
 		light.energy = 0.9 * dn.darkness()
 	return light
-
-
-# ---------------------------------------------------------------- sheet loading
-
-func get_frames(effect: StringName) -> SpriteFrames:
-	if _frames_cache.has(effect):
-		return _frames_cache[effect]
-	var root := sheet_dir(effect)
-	if root == "":
-		return null
-	var base := root + String(effect) + "/"
-	var frames := SheetFrames.get_frames(effect, root)  # shared loader/cache with props
-	if frames == null:
-		return null
-	var data = JSON.parse_string(FileAccess.get_file_as_string(base + "sheet.json"))
-	_meta_cache[effect] = data.get("meta", {}).get("pixelfx", {}) if data is Dictionary else {}
-	_frames_cache[effect] = frames
-	return frames
-
-
-## Folder (one of SHEET_DIRS) holding <effect>/sheet.json, or "" if none.
-func sheet_dir(effect: StringName) -> String:
-	for root in SHEET_DIRS:
-		if FileAccess.file_exists(root + String(effect) + "/sheet.json"):
-			return root
-	return ""
-
-
-func _pivot(effect: StringName) -> Vector2:
-	var meta: Dictionary = _meta_cache.get(effect, {})
-	var p = meta.get("pivot", null)
-	if p is Array and p.size() == 2:
-		return Vector2(p[0], p[1])
-	var sz = meta.get("frameSize", [0, 0])
-	return Vector2(sz[0], sz[1]) * 0.5
 
 
 func _default_parent() -> Node:

@@ -67,8 +67,7 @@ browser and native combat, including touch.
 
 Art that is still drawn in the earlier Kiana v2 style must match its neighbours in pixel resolution, sprite size, palette,
 outlines, shading and proportions, and is drawn from the existing sprites. Mixed fidelity is the most visible flaw a pixel-art game can have, so nothing
-placeholder, higher-resolution or off-style ships. The measured reference, the review steps and
-the only approved exception (element magic effects) are in
+placeholder, higher-resolution or off-style ships. The measured reference and the review steps are in
 [game/ART.md](game/ART.md#style-rule-lead-designer-binding). The Lead Designer can waive the rule
 for a task. `game/tools/qa/art_lint.py` checks the measurable part (alpha, palette, size); the
 side-by-side look still needs an eye.

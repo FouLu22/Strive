@@ -3,8 +3,7 @@ extends Node2D
 ## A lit bomb Kiana sets down. After FUSE seconds it explodes: damages enemies
 ## (damage 4) inside the BLAST ellipse, and calls bomb_blast() on nodes in group
 ## "bombable" (cracked boulders, cracked walls) within reach.
-## Art from tools/make_bomb_art.py: a 20 x 22 bomb, a sparking fuse, and the
-## "bomb-explosion" sheet (pixelfx small-explosion at 0.75, MIT, see assets/vfx/pixelfx/NOTICE.md).
+## Art from tools/make_bomb_art.py: a 20 x 22 bomb and a sparking fuse.
 ## The last WARN seconds the bomb flashes and swells and the blast area shows on the ground.
 
 const FUSE := 1.7
@@ -14,7 +13,6 @@ const BLAST := Vector2(45, 34)
 const BLAST_CENTER := Vector2(0, -6)
 const BOMBABLE_REACH := 56.0
 const TEXTURE := "res://assets/items/bomb_placed.png"
-const FALLBACK_TEXTURE := "res://assets/items/bomb.png"
 const SPARK := "res://assets/items/bomb_spark.png"
 const SPARK_AT := Vector2(5, -22)      ## fuse tip, relative to the bomb's foot
 const EXPLOSION := &"bomb-explosion"
@@ -27,7 +25,7 @@ var _spark: Sprite2D
 func _ready() -> void:
 	add_to_group(&"bomb")
 	_spr = Sprite2D.new()
-	_spr.texture = load(TEXTURE if ResourceLoader.exists(TEXTURE) else FALLBACK_TEXTURE)
+	_spr.texture = load(TEXTURE)
 	_spr.centered = false
 	_spr.offset = Vector2(-_spr.texture.get_width() / 2, -_spr.texture.get_height() + 1)
 	add_child(_spr)
@@ -92,7 +90,7 @@ func _explode() -> void:
 	queue_redraw()
 	var vfx := get_node_or_null(^"/root/VFX")
 	if vfx:
-		vfx.spawn(EXPLOSION if vfx.has_effect(EXPLOSION) else &"small-explosion", global_position, 0.0)
+		vfx.spawn(EXPLOSION, global_position, 0.0)
 		if vfx.has_method(&"hitstop"):
 			vfx.hitstop(0.06)
 	var cam := get_viewport().get_camera_2d()
