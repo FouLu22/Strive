@@ -38,7 +38,7 @@
 		"name": "Mira's Satchel",
 		"description": "A little blue satchel with a white star stitched on it. Mira will want it back.",
 		"kind": "quest",
-		"icon": "res://assets/items/satchel.png",
+		"icon": "",
 		"equippable": false
 	},
 	"big_wallet": {

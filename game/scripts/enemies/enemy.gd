@@ -34,12 +34,10 @@ var home: Vector2
 var active: bool = true
 var _knock: Vector2 = Vector2.ZERO
 var _stun: float = 0.0
-const ICE_SHEET := preload("res://assets/vfx/pixelfx/ice-spikes/sheet.png")
 var bound_left := 0.0
 var frozen := false
 ## Movement multiplier from element statuses (chilled foes are slower). ElementStatus sets it.
 var speed_mult := 1.0
-var _ice: Sprite2D
 var _before_ice_tint: Color
 var _before_ice_speed: float
 var _before_ice_contact: bool
@@ -279,16 +277,6 @@ func _freeze(crystal_scale: float) -> void:
 	sprite.self_modulate = Color(0.45, 1.5, 2.0)
 	sprite.speed_scale = 0.0
 	contact.active = false
-	_ice = Sprite2D.new()
-	_ice.texture = ICE_SHEET
-	_ice.region_enabled = true
-	_ice.region_rect = Rect2(93, 352, 78, 88)
-	_ice.centered = false
-	_ice.offset = Vector2(-39, -80)
-	_ice.scale = Vector2.ONE * crystal_scale
-	_ice.modulate.a = 0.9
-	_ice.z_index = 1
-	add_child(_ice)
 
 
 func _tick_elements(delta: float) -> bool:
@@ -308,8 +296,6 @@ func _clear_binding() -> void:
 	sprite.self_modulate = _before_ice_tint
 	sprite.speed_scale = _before_ice_speed
 	contact.active = false
-	_ice.queue_free()
-	_ice = null
 
 
 func _arena_bonus() -> int:
@@ -366,7 +352,7 @@ func _on_hurt(hb: Hitbox) -> void:
 	Audio.sfx(&"hit_heavy" if heavy else &"hit")
 	var effect := &"crit-hit" if dmg >= 4 else &"hit-spark"
 	if not hb.has_meta(&"own_flash"):
-		_fx(effect, global_position + Vector2(0, -8) - away * 6.0, away.angle() + PI)
+		_fx(effect, global_position + Vector2(0, -8) - away * 6.0, away.angle())
 	var echo: bool = not is_instance_valid(hb.source) or (hb.infusion is ElementHit and hb.infusion.secondary)
 	if not echo or Engine.get_physics_frames() >= settle_until:
 		VFX.hitstop(0.1 if heavy else 0.05)

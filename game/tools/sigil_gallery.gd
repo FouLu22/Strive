@@ -107,7 +107,5 @@ func _run() -> void:
 		push_error("Release cleanup failed")
 		quit(1)
 		return
-	var reference := load("res://assets/vfx/pixelfx/magic-circle-cast/sheet.png") as Texture2D
-	reference.get_image().get_region(Rect2i(0, 660, 200, 220)).save_png(folder.path_join("Reference.png"))
 	print("SIGIL GALLERY COMPLETE ", index)
 	quit()

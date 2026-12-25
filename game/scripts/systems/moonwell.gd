@@ -19,6 +19,8 @@ const GLOW := {"F": Color(1.0, 0.46, 0.10), "I": Color(0.30, 0.82, 1.0), "L": Co
 ## Reactions light the floor in the colours of the elements that made them.
 const REACTIONS := {"burn_loop": "F", "combustion": "F", "molten_ground": "FE", "thermal_shock": "FI", "charged_water": "LW",
 	"conductive_chain": "L", "electric_shatter": "LI", "shock_loop": "L", "crystal_shatter": "I", "freeze_loop": "I", "rapid_freeze": "I"}
+## Parts of a fight that shine, by what lights them. "charge_F2" and so on carry their own letter.
+const COMBAT := {"flare": "F", "ember_rock": "F", "frost": "I", "shard": "I", "zap": "L", "splash": "W", "block": "I"}
 const DARK := ["smoke", "scorch", "residue", "crater", "cloud", "mark"]   ## parts of a spell that give no light
 
 var clock := 0.0
@@ -209,6 +211,8 @@ func _spells(lamps: PackedVector4Array, tints: PackedVector4Array) -> void:
 		var phase: String = part.path.get_file()
 		if key == "reactions":
 			key = REACTIONS.get(part.path.get_slice("/", 0), "")
+		elif key == "combat":
+			key = phase.substr(7, 1) if phase.begins_with("charge_") else COMBAT.get(phase, "")
 		if key == "" or DARK.any(func(word: String) -> bool: return phase.contains(word)):
 			continue
 		var box := Rect2()

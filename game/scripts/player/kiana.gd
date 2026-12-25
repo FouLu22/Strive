@@ -269,7 +269,7 @@ func _on_hurt(hb: Hitbox) -> void:
 	_stagger(hb)
 	Audio.sfx(&"kiana_hurt")
 	Audio.sfx(&"hit_heavy" if hb.damage >= 3 else &"hit", 0.9)
-	_fx(&"hit-spark", global_position + Vector2(0, -14), (hb.global_position - global_position).angle())
+	_fx(&"hit-spark", global_position + Vector2(0, -14), (global_position - hb.global_position).angle())   # the way the sparks fly
 	VFX.flash(sprite, Color(1.0, 0.35, 0.3), 0.18)
 	VFX.hitstop(0.08)
 	VFX.shake(3.0, 0.2)

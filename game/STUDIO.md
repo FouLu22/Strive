@@ -23,8 +23,8 @@ The [Art Lead](ART.md) checks all incoming art against Kiana as she is in the ar
 
 ## Folders (all under `game/`)
 
-`assets/` (art; PixelLab layout `rotations/<dir>.png`, `animations/<action>/<dir>/frame_NNN.png`;
-pixelfx sheets untouched with their LICENSE), `scenes/` and `scripts/` by system (core, player,
+`assets/` (art; sprites as `rotations/<dir>.png`, `animations/<action>/<dir>/frame_NNN.png`;
+effects in `vfx/`, see its README), `scenes/` and `scripts/` by system (core, player,
 enemies, props, objects, levels, ui, systems, vfx), `data/` (items; format in
 `data/README.md`), `tools/` (art scripts `make_*.py`, tests `*_test.gd`,
 QA runner in `tools/qa/`). The arena's scene, `scenes/levels/training_ground.tscn`, is edited by hand.
@@ -43,7 +43,7 @@ QA runner in `tools/qa/`). The arena's scene, `scenes/levels/training_ground.tsc
   Touch controls should call `Input.action_press/release` with these names.
 - `VFX` (`scripts/vfx/vfx.gd`, Engineering): `VFX.spawn(name, pos, rotation := 0.0, parent := null)`,
   `VFX.flash(canvas_item)`. Gameplay code calls it via `get_node_or_null("/root/VFX")` so the game runs without it.
-  The effects and their settings are listed in `VFX` itself; the sheets are in `assets/vfx/pixelfx/`.
+  The effects and their settings are listed in `VFX` itself; they are drawn by `spells/combat.py` in the builder.
 
 ### UI plug-in points
 `scenes/core/main.tscn` instances the scenes in `ArenaMode.UI_SCENES` into its `UI` CanvasLayer (layer 10):
@@ -65,7 +65,7 @@ the HUD, the touch controls and the pause menu.
   touchscreens (setting: Auto/On/Off) and press the same input actions.
 - UI look (minimal, Dec 2026): `scenes/ui/theme/kiana_theme.tres` plus `scenes/ui/ui_style.gd`
   (`UIStyle`: palette, fonts, panel boxes, code drawing helpers). Body text is Kiana Clean 12 at 12 px,
-  titles Kiana Round 16 at 16 px (both PixelLab). Use only these sizes or exact multiples (the title
+  titles Kiana Round 16 at 16 px (both drawn by `tools/make_ui_fonts.py`). Use only these sizes or exact multiples (the title
   logo is Round 16 at 32), never anything in between, or the pixels blur. Panels are flat navy with a
   1 px line (`assets/ui/min/`, `tools/make_minimal_ui_art.py`) and 90% opacity set in the theme, never
   in the art. Text has a 1 px ink shadow instead of an outline. Selected = lighter face with a gold
@@ -162,7 +162,7 @@ Kiana's magic is the element queue.
   cooldowns, damage numbers, spawn any of 19 foes and bosses via `CombatTrials.PRACTICE`,
   clear the arena). Damage numbers: `scripts/vfx/damage_numbers.gd`.
 - Casts are drawn by `scripts/vfx/directional_cast.gd` from `assets/vfx/mayhem/directional/`.
-  PixelFX remains for secondary effects. See ART.md "Element magic effects".
+  Hits, dust, smoke and enemy projectiles are its `combat` parts, played by `VFX`. See ART.md "Element magic effects".
 - New character and enemy animations: `tools/vfx/elemental_mayhem/source/animate.py` (ART.md "New art").
 - New effects: `tools/vfx/elemental_mayhem` draws them and `../scripts/pack_builder.py` packs them into
   `assets/vfx/mayhem/directional/<name>.json` for `DirectionalPart`. See ART.md "New art".
@@ -256,7 +256,6 @@ Persistent state goes in `GameState.flags` (door and pickup `flag` exports).
 |---|---|
 | Slime object (+ bounce anim) | f6cf94b8-df4b-4e57-8679-1b78e2c77d3f |
 | Bat object (+ flap anim) | 9c61d1fc-06c5-448e-bbe4-8d2f1b22c29d |
-| Tileset dungeon sandstone floor / tall dark wall (pro, 25 tiles) | 4977a845-97eb-4fc0-82a2-c3b1870c2625 |
 | Temple: sand scarab (+ walk), scorpion boss (+ walk, sting), flipped scorpion, mirror disc, sun crystal, hook post, big key door | 2e145d16…, 5adc9156…, 9e4a6cbe…, b8052ef6…, 0d255475…, f7dfe6ea…, 69e5dedd… |
 | Bram's ram (pro quadruped) + `running-4-frames` group | 788f36d9…, e83df10c… |
 | Fury harpy side view fix (pro rotate of the harpy's south view; east rotation + 6 east clips) | e6fadd8d… |

@@ -470,7 +470,7 @@ func _on_hurt(hb: Hitbox) -> void:
 	Audio.sfx(&"hit_heavy" if hb.damage >= 4 else &"hit")
 	if hp > 0 and randf() < 0.35:
 		Audio.sfx(&"boss_grunt", 1.1)
-	_fx(&"hit-spark", global_position + Vector2(0, -22) - away * 10.0, away.angle() + PI)
+	_fx(&"hit-spark", global_position + Vector2(0, -22) - away * 10.0, away.angle())
 	var vfx := get_node_or_null(^"/root/VFX")
 	if vfx and vfx.has_method(&"hitstop"):
 		vfx.hitstop(0.12 if hp <= 0 else (0.09 if hb.damage >= 4 else 0.05))

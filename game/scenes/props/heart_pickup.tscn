@@ -12,9 +12,6 @@ script = ExtResource("1")
 kind = 0
 effect = &"heart-pickup"
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
-
-
 [node name="Shape" type="CollisionShape2D" parent="."]
 position = Vector2(0, -4)
 shape = SubResource("s")

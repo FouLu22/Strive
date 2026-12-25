@@ -3,6 +3,7 @@ extends RefCounted
 ## Indexed in ElementSpells.E order.
 const CAST := [&"fury_foxfire", &"sword_wave", &"parry", &"rock_land", &"splash"]
 const CONTACT := [&"explosion_small", &"sword_clang", &"counter_hit", &"rock_break", &"splash"]
+const PART := preload("res://scripts/vfx/directional_part.gd")
 const LAYERS := preload("res://scripts/vfx/directional_cast.gd")
 
 
@@ -48,15 +49,9 @@ static func charge(player: Node2D, key: String, element := 0) -> void:
 	Audio.sfx(CAST[element], 1.08 + tier * 0.18, -15.0)
 	if tier == 3:
 		Audio.sfx(&"charge_ready", 0.72, -10.0)
-	var mote := VfxPlus.attach(&"spell-charge", player, Vector2(-4, 0), 0.16 + tier * 0.1, 0.15)
-	if mote:
-		mote.add_to_group(&"mayhem_effect")
-		mote.z_index = -1
-		mote.speed_scale = 3.0
-		var fade := mote.create_tween()
-		fade.tween_interval(0.13)
-		fade.tween_property(mote, "modulate:a", 0.0, 0.2)
-		fade.tween_callback(mote.queue_free)
+	if player.get_tree().get_node_count_in_group(&"mayhem_effect") >= VFX.CROWDED:
+		return
+	PART.play(player, player.global_position, "combat", "", "any/charge_%s%d" % [ElementSpells.LETTERS[element], tier])
 
 
 static func release(player: Node2D, key: String, dir: Vector2, mode := "forward") -> Node2D:
@@ -74,7 +69,7 @@ static func impact(parent: Node, key: String, pos: Vector2, dir := Vector2.ZERO,
 	if not major:
 		if tick - int(parent.get_meta(&"mayhem_spark_tick", -10)) >= 5:
 			parent.set_meta(&"mayhem_spark_tick", tick)
-			_show(parent, &"hit-spark", pos, 0.17, 0.12, 2.0, dir.angle())
+			VFX.accent(&"tick", pos, 0.0, parent)
 		return
 	var tier := key.length()
 	var element := ElementSpells.dominant(key)
@@ -91,11 +86,3 @@ static func _accent(element: int, tier: int, key: String) -> void:
 		Audio.sfx(&"boss_crash" if key.contains("E") else &"hit_heavy", 0.83, -10.0)
 	if tier > 1:
 		VFX.hitstop(0.045 if tier == 3 else 0.022)
-
-
-static func _show(parent: Node, effect: StringName, pos: Vector2, scale: float, glow: float, speed: float, angle := 0.0) -> AnimatedSprite2D:
-	var sprite := VfxPlus.spawn(effect, pos, scale, glow, angle, parent)
-	if sprite:
-		sprite.add_to_group(&"mayhem_effect")
-		sprite.speed_scale = speed
-	return sprite
