@@ -72,7 +72,11 @@ and gauntlets readable. Never bake a weapon into her idle or movement art.
   `tipped` in `poser.py` leans her upper body as one piece so that no limb comes apart from it. `spells/phase_dash.py` draws the ribbon that stays where
   she started, in 16 headings because an analog stick dashes between the eight. `STEPS` in
   `phase.py` and `PHASE_LIGHT` in `kiana.gd` belong together.
-- The courtyard uses separate paving, compass, borders, architecture, animated
+- The arena is the Moonwell, drawn completely by code (`arenas/moonwell.py` in the builder, rules in
+  `GUIDE_ENVIRONMENT.md` there). `moonwell.gd` lights it while you play: sun and shade, water, wind, lanterns,
+  and spells that colour the floor. It only draws. The original ground layer supplies collision and navigation.
+- The first courtyard is kept. Set `KIANA_ARENA=courtyard`, or `kiana/arena="courtyard"` in `project.godot`, to
+  play in it. It uses separate paving, compass, borders, architecture, animated
   fire, foliage, posts, signs and shadows. The original ground layer supplies
   collision and navigation. Enemy sprites retain their authored poses and
   colours, with an Arena-only edge reconstruction shader at 2×. This is a
@@ -88,6 +92,7 @@ With Pillow, numpy, scipy and zstandard installed, from `game/tools/vfx/elementa
 python characters/mage/render.py            # every mage clip and hand socket, about ten minutes
 python characters/mage/render.py walk run   # only some clips
 python characters/mage/full.py              # the same clips at full detail, after render.py (clip names work too)
+python arenas/moonwell.py                   # the Moonwell
 python courtyard.py courtyard_master.png ../../../../assets/rebirth/courtyard
 ```
 

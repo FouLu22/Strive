@@ -114,9 +114,17 @@ static func unlock_all() -> void:
 	GameState.heal(GameState.max_health)
 
 
+## Which arena is drawn: "moonwell" (by code) or "courtyard" (the first one). KIANA_ARENA wins for one run.
+static func look() -> String:
+	var wanted := OS.get_environment("KIANA_ARENA")
+	if wanted == "":
+		wanted = str(ProjectSettings.get_setting("kiana/arena", "moonwell"))
+	return wanted if wanted in ["moonwell", "courtyard"] else "moonwell"
+
+
 ## Called by Main on the arena before it enters the tree.
 static func prepare_area(area: Node) -> void:
-	area.add_child(load("res://scripts/systems/courtyard.gd").new())
+	area.add_child(load("res://scripts/systems/%s.gd" % look()).new())
 	for warp in Sandbox._warps(area):
 		warp.get_parent().remove_child(warp)
 		warp.free()

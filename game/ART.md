@@ -8,7 +8,8 @@ and assets supplied by other teams. The Lead Designer decides changes in style.
 **Arena mode uses [Version C](../docs/visual-rebirth.md).** Compare all new assets
 with the mage at 960×540 in Godot. Use 128×128 cells with feet at (64, 108)
 for the player. Keep weapons and magic on separate layers. The character and
-courtyard masters in the builder are approved design references.
+courtyard masters in the builder are approved design references. Scenery for a new arena
+follows [GUIDE_ENVIRONMENT.md](tools/vfx/elemental_mayhem/source/GUIDE_ENVIRONMENT.md).
 
 **Original modes** — Only create or use art that exactly matches the current art style and fidelity of
 the game: the same pixel resolution, sprite size, palette, outline style, shading
