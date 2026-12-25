@@ -17,7 +17,7 @@ from clay import Cam, picture  # noqa: E402
 
 GAME = Path(__file__).resolve().parents[6]
 PAGES = GAME / "assets/rebirth/foes"
-FOES = {"fox_girl": "fury/fox_girl"}                             # file here -> folder in assets/characters/enemies
+FOES = {n: f"fury/{n}" for n in ("fox_girl", "cat_girl", "bunny_girl")}   # file here -> folder in assets/characters/enemies
 DIRS = {"south": 0, "east": 76, "north": 180, "west": 284}      # the sides are seen a little from the front
 SLANT = .40                                                       # how steeply the arena's floor is seen
 WIDE = 2048

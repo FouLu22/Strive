@@ -37,6 +37,7 @@ KEEP = {'south': ([(29, 13), (41, 13), (43, 10), (53, 10), (54, 13), (58, 16), (
         'south-west': ([(28, 11), (42, 14), (47, 13), (48, 10), (56, 11), (58, 16), (58, 24), (56, 33), (51, 36), (41, 36), (38, 31), (28, 29)], (47, 25.5))}
 YAW = {'south': 0, 'south-east': 45, 'east': 90, 'north-east': 135, 'north': 180, 'north-west': 225, 'west': 270, 'south-west': 315}
 HEADS = {}
+OVER, FRONT = 15, 14                                                                              # from behind, the drawn head lies over the long hair down to this row, if that is no further from her than this
 
 
 CHEEK = {}                                                                                # seen half from behind she keeps the approved drawing: hair over most of the cheek, ear, earring, a sliver of skin
@@ -137,7 +138,7 @@ def picture(S, hc, view, pitch=8., yaw=None, off=None, slant=None, lit=None, W=1
     if raw: return out
     if face:
         shown = {'east': 'south-east', 'west': 'south-west'}.get(view, view) if yaw is None else view; sw = getattr(S, 'sway', np.zeros(3)); im = swung(shown, float(np.clip(sw @ cam.x, -3, 3)), float(np.clip(-sw @ cam.y, -2, 2))); im2 = swung(shown, float(np.clip(sw @ cam.x, -3, 3)), float(np.clip(-sw @ cam.y, -2, 2)), True) if O.get('hair') else im; ax, ay = KEEP[shown][1]; c = cam(hc) + (0 if off is None else np.array([off[0], off[1], 0])); ox, oy = spot or (int(round(c[0] - ax)), int(round(c[1] - ay))); ys, xs = np.nonzero(im[..., 3]); Y, X = ys + oy, xs + ox; ok = (Y >= 0) & (Y < H) & (X >= 0) & (X < W); ys, xs, Y, X = ys[ok], xs[ok], Y[ok], X[ok]
-        near = c[2] + (12 if view != 'north' else np.where(ys <= 15, 14, 2.)); cap = np.isin(part, [p for p, n in names.items() if n.startswith(('skull', 'curl'))]); free = (z[Y, X] < near) | ((im[ys, xs, 0] > 150) & (im[ys, xs, 2] < 90) & (ys < 20) & (view in ('north-east', 'north-west')) & hair[Y, X]) | (cap[Y, X] & (view in ('north', 'north-east', 'north-west'))) | ((hair | loose)[Y, X] & (not view.startswith('north'))); out[Y[free], X[free]] = im2[ys[free], xs[free]]; z[Y[free], X[free]] = near if np.isscalar(near) or np.ndim(near) == 0 else near[free]; mat[Y[free], X[free]] = MAT['hair']; on[Y[free], X[free]] = True
+        near = c[2] + (12 if view != 'north' else np.where(ys <= OVER, FRONT, 2.)); cap = np.isin(part, [p for p, n in names.items() if n.startswith(('skull', 'curl'))]); free = (z[Y, X] < near) | ((im[ys, xs, 0] > 150) & (im[ys, xs, 2] < 90) & (ys < 20) & (view in ('north-east', 'north-west')) & hair[Y, X]) | (cap[Y, X] & (view in ('north', 'north-east', 'north-west'))) | ((hair | loose)[Y, X] & (not view.startswith('north'))); out[Y[free], X[free]] = im2[ys[free], xs[free]]; z[Y[free], X[free]] = near if np.isscalar(near) or np.ndim(near) == 0 else near[free]; mat[Y[free], X[free]] = MAT['hair']; on[Y[free], X[free]] = True
         # where the drawn head lies on the long hair, a short piece of its outline is only a dark speck: it takes the tone of the hair around it
         full = im2[..., 3] > 0; rim = full & ~ndimage.binary_erosion(full); far = np.zeros((H, W), bool); keep = free & hair[Y, X] & rim[ys, xs] & (im2[ys, xs, :3].max(1) < (112 if O.get('hair') else 48)); far[Y[keep], X[keep]] = True; lab, m_ = ndimage.label(far, np.ones((3, 3)))
         for q in range(1, m_ + 1):

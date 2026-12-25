@@ -43,6 +43,8 @@ def stream(root, d0, aim, length, n, stiff, wave, phase, k, side, sag=0., ofs=0.
 #        root: across, back | how steeply it leaves, to which side | length, width, tone, S-bow, how the end hooks (+ down, - out and up)
 HAIR = [(0, -.9, 56, .04, 54, 4.2, .02, .42, -.55), (.5, -.9, -4, .40, 27, 2.6, .10, .25, 1.), (-.5, -.9, 4, -.44, 28, 2.6, .08, .25, .9), (.1, -1, 16, .08, 35, 3.2, .12, .34, 1.), (.7, -.8, 27, .46, 38, 3.1, .04, .36, .9), (-.7, -.8, 31, -.44, 38, 3.1, .06, .36, 1.),
         (.3, -1, 38, .18, 46, 3.9, .09, .42, .8), (-.3, -1, 44, -.16, 47, 3.9, .05, .42, .7), (.6, -.8, 52, .34, 50, 3.6, -.02, .46, -.6), (-.6, -.8, 57, -.30, 50, 3.6, .0, .46, .6), (.3, -.7, 65, .14, 52, 4.2, -.07, .40, -.7), (-.3, -.7, 70, -.12, 50, 4.2, -.09, .40, .6), (0, -.5, 79, .02, 42, 4.2, -.14, .2, .4)]
+SKULL = (7.6, 8.6, 8.2)                                                                   # the dark round behind the drawn head
+TIE = (0, 10.6, -5.6)                                                                    # where the tail of hair is tied: across, up, front
 #        strands that leave the tail: where, to which side, length, width, tone, how much they hook
 FLICK = [(.05, 1, 11, 2., .06, 1.35), (.26, 1, 13, 2.3, .08, 1.2), (.40, -1, 12, 2., .02, 1.), (.48, 1, 14, 2.4, .04, 1.2), (.66, -1, 13, 2.1, .04, 1.1), (.70, 1, 14, 2.3, .06, 1.15)]
 #        loose hair of the head itself: root (across, up, front), its way, its end, length, width, tone. It hangs and swings on its own
@@ -223,7 +225,7 @@ def build(p, sim=None):
             e = q1 - q0; u = np.clip((G - q0) @ e / (e @ e), 0, 1)[..., None]; m = G - (q0 + e * u); D = np.linalg.norm(m, axis=-1, keepdims=True); R = rad + 1.1; o = unit(m + nn[None] * 1.5 + V(0, 0, -.8) * wind); G[1:] = np.where(D < R, G + o * (R - D), G)[1:]
         K2 = np.pad(G, ((0, 0), (1, 1), (0, 0)), 'edge'); G2 = (K2[:, :-2] + 2 * K2[:, 1:-1] + K2[:, 2:]) / 4; G2[1:-1] = (G2[:-2] + 2 * G2[1:-1] + G2[2:]) / 4; G[2:] = G2[2:]
     low_ = np.maximum(0, .8 - G[..., 1:2]); G = G + low_ * (V(0, 1, 0) + nn[None] * .5)      # on the floor it spreads instead of sinking in
-    fold = np.array([[.24 * max(-1., 1.5 * math.sin(a * .19 + .9 * i / rows + .5 * math.sin(ph))) * min(1, .35 + i / rows) - .04 for a in th] for i in range(rows)])
+    fold = np.array([[O.get('folds', .24) * max(-1., 1.5 * math.sin(a * .19 + .9 * i / rows + .5 * math.sin(ph))) * min(1, .35 + i / rows) - .04 for a in th] for i in range(rows)])
     mark = lambda r, c: 3 <= r <= 5 and abs(c - (cols - 6) + (r - 3) * 2.2) < 1.35      # the small golden stroke on her hip
     edge = lambda r, c: 'gold' if r >= rows - 2 or c in (0, 1, cols - 3, cols - 2) and r > 1 or mark(r, c) else 'coat'
     if kind != 'coat':
@@ -277,7 +279,7 @@ def build(p, sim=None):
         else:                                                                             # two fingers up, the rest folded: the sign
             S.ball(W + d2 * 4.1, (2., 1.9, 2.3), M, 'hand%d' % s, 'skin'); S.tube([W + d2 * 4., W + d2 * 7., W + d2 * 10.2], [1.05, 1.05, .8], [1.05, 1.05, .8], M[:, 0], 'fing%d' % s, 'skin', n=8)
     # ---- head: a dark skull behind the drawn face, the tail of hair, two reddish braids, the scarf ends
-    hc = neck + V(0, 13.6 - LOW, 0) + V(*p['head']) + unit(Mc @ V(0, 1, 0)) * 0; S.ball(hc + V(0, .3, -1.2), (7.6, 8.6, 8.2), np.eye(3), 'skull', 'hair', n=18, tone=lambda e, a: .20 * np.cos(9 * a + 2.2 * e) - .04)
+    hc = neck + V(0, 13.6 - LOW, 0) + V(*p['head']) + unit(Mc @ V(0, 1, 0)) * 0; S.ball(hc + V(0, .3, -1.2), SKULL, np.eye(3), 'skull', 'hair', n=18, tone=lambda e, a: .20 * np.cos(9 * a + 2.2 * e) - .04)
     solid_body = [(C[4], C[20], 6.2), (hc + V(0, 1, -1), hc + V(0, 1.1, -1), 8.)]
     front = min(1., max(0., (math.cos(math.radians(p.get('yaw', 90))) - .72) / .10)) if 'reach' in p or p.get('fan') else 0.; behind = max(0., -math.cos(math.radians(p.get('yaw', 90)))); away = p.get('away', 0.)
 
@@ -286,7 +288,7 @@ def build(p, sim=None):
         z = P[0, 2] - P[:, 2]; Q = P.copy(); lie = z * front; sn_ = max(0., way * math.sin(math.radians(p.get('yaw', 90)))); Q[:, 0] += way * (.62 + spread + 1.1 * sn_) / math.sqrt(1 - min(.6, sn_) ** 2) * np.maximum(0, lie); Q[:, 2] += lie * .72; Q[:, 1] -= (.10 + 1.1 * spread) * np.maximum(0, lie)
         if way > 0: Q[:, 0] -= away * behind * .38 * np.maximum(0, P[0, 1] - P[:, 1])
         return Q
-    aim = unit(V(*p['aim'])); fall = unit(V(-.02, -1, -.35)); go = unit(fall * (1 - wind) + aim * wind); tie = hc + V(0, 10.6, -5.6); veil = unit(V(*p.get('scarf', p['aim'])))
+    aim = unit(V(*p['aim'])); fall = unit(V(-.02, -1, -.35)); go = unit(fall * (1 - wind) + aim * wind); tie = hc + V(*TIE); veil = unit(V(*p.get('scarf', p['aim'])))
     middle = None; up_ = V(0, 1, 0)
     for i, (a0, c0, steep, across, l, w0, tn, bow, hook) in enumerate(HAIR):
         n = 28; e_ = math.radians(steep); g = unit(V(across, -math.sin(e_), -math.cos(e_))); P = [tie + V(a0 * 2.6, -.5, c0 * 1.2)]; d0 = unit(V(a0 * .7, .95, c0 * .8)); out = unit(np.cross(g, V(1, 0, 0))); out = -out if out[2] > 0 else out
