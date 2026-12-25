@@ -141,7 +141,7 @@ def stairs(s):
     for cx in (x0 - 12, x1 + 12):
         props.pillar(40, 12, 35 + cx % 2).stand(s, cx - 22, 482, .8)
         props.moon_orb().stand(s, cx - 17, 455, .9)
-    props.moon_gate().stand(s, (x0 + x1) // 2 - 82, 448, .5)      # nobody leaves this way, and it has to look like it
+    props.moon_gate().stand(s, (x0 + x1) // 2 - 82, 459, .5)      # below the feet of whoever stands at it
 
 
 def banks(s):
