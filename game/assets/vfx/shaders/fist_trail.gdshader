@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
-// The flame a conjured blade leaves behind. UV.x is age (0 at the blade), UV.y runs from the tip inward.
+// The flame a burning fist leaves behind. UV.x is age (0 at the fist), UV.y runs from the tip inward.
 uniform vec4 tones[5] : source_color;
 uniform float beat = 0.0;
 

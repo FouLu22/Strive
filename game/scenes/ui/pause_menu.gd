@@ -454,7 +454,7 @@ func _fill_combos() -> void:
 		_first_button(_combo_box).grab_focus())
 	group.custom_minimum_size.x = 110
 	var mode := _menu_button(top, "", func(): pass)
-	var refresh := func(): mode.text = "Cast: %s  >" % ["Forward", "Around", "Conjure", "Self"][_preview_mode]
+	var refresh := func(): mode.text = "Cast: %s  >" % ["Forward", "Around", "On her fists", "Self"][_preview_mode]
 	refresh.call()
 	mode.pressed.connect(func():
 		_preview_mode = (_preview_mode + 1) % 4

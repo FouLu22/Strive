@@ -1,7 +1,7 @@
 extends Node2D
 ## What her fists and feet leave in the air: the path of a blow, the flash where it lands, and the fire she carries.
 ## Everything follows the drawn hand (martial_arts.gd limb). It only looks: damage and reach live in martial_arts.gd.
-const TRAIL := preload("res://assets/vfx/shaders/conjured_trail.gdshader")
+const TRAIL := preload("res://assets/vfx/shaders/fist_trail.gdshader")
 const TONES := {
 	"": ["5a3a9e", "8e4ee2", "ce8cff", "f4ceff", "fffaff"],     # the light of her dash
 	"F": ["a8233a", "ee4a22", "ff9430", "ffd85a", "fffbdc"],
