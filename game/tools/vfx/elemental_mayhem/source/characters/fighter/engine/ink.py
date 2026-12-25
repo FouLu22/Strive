@@ -117,6 +117,7 @@ def picture(S, hc, view, pitch=8., yaw=None, off=None, slant=None, lit=None, W=1
     for dy, dx, g in ((0, 0, 3), (0, 1, 1), (0, -1, 1), (1, 0, 1), (-1, 0, 1)):
         a, b, c = (np.roll(t, (dy, dx), (0, 1)) for t in (part, val, mat)); same = (a == part) & (c == mat) & on; k += np.where(same, b * g, 0); w += np.where(same, g, 0)
     val = k / np.maximum(w, 1); val = np.where((mat == MAT['hair']) & (val < .34), .17 + .5 * val, val); out = np.zeros((H, W, 4), np.uint8)
+    for name, k in O.get('flat', {}).items(): val = np.where(mat == MAT[name], .52 + (val - .52) * k, val)      # cloth in flat planes: less of the round light
     idx = np.zeros((H, W), int)
     for m, (line, ramp, cut) in LUT.items():
         g = on & (mat == m)

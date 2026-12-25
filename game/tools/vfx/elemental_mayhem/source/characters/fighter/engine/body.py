@@ -157,7 +157,7 @@ def build(p, sim=None):
             if h > v + 1.7: return 'skin' if h > 18.6 + .3 * abs(x) else 'under'
             if h > v - 1.1: return 'trim'
             return 'trim' if h <= 16.4 and abs(x + (16.8 - h) * .62) < .95 else 'coat'
-        S.grid(G, 'chest', cut, wrap=True)
+        S.grid(G, 'chest', cut, wrap=True, tone=O['chest_tone'](hh[:, None], X_, np.cos(f_) > 0) if O.get('chest_tone') else None)
         if O['chest'] == 'qipao':
             for x, h in ((-.6, 20.9), (-3., 19.4), (-5.2, 17.2)): S.tube([at(h + .5, x - .9, np.interp(h, hs, deep) + .9), at(h - .3, x + .9, np.interp(h, hs, deep) + 1.1)], .5, .5, F[18][:, 1], 'button', 'trim', n=6)
     else:
@@ -174,7 +174,7 @@ def build(p, sim=None):
         q = ring(6, 14, .8); S.tube(*q, 'belt', lambda r, c: ('gold', 'gold', 'gold', 'belt', 'belt', 'gold', 'gold')[min(r, 6)], n=24); S.ball(at(8, .3, 5.6), (1.9, 1.6, 1.3), F[8], 'knot', 'gold', n=8)
         S.tube([at(12.5, .4, 5.4), at(15, 1.6, 6.8), at(18, 1., 6.3)], .7, .5, F[14][:, 0], 'lace', 'lace', n=8)
     else:
-        q = ring(6, 13 if O['skirt'] in ('hakama', 'robe', 'flaps') else 11, .9); S.tube(*q, 'belt', 'sash', n=24, tone=lambda u, b: .16 * np.cos(9 * u) - .04)
+        q = ring(6, O.get('belt_top', 13 if O['skirt'] in ('hakama', 'robe', 'flaps') else 11), O.get('belt_out', .9)); S.tube(*q, 'belt', 'sash', n=24, tone=lambda u, b: .16 * np.cos(9 * u) - .04)
         if O['neck'] != 'mandarin': S.ball(at(8, .3, 6.), (2.1, 1.7, 1.5), F[8], 'knot', 'sash', n=8)
     # ---- neck, scarf round it, the sun
     neck = at(24); top = neck + Mc @ V(*p['head']) * .5 + V(0, 5.5, 0) + Mc @ V(0, .6, .6); S.tube([neck - F[24] @ V(0, 3, 0), neck, top], 2.5, 2.5, F[24][:, 0], 'neck', 'skin', n=12)
@@ -201,10 +201,10 @@ def build(p, sim=None):
             t = np.linspace(0, 1, 15); fw = np.interp(t, [0, .1, .3, .7, .9, 1], [1.3, 2.8, 3., 3.3, 2.7, 1.1]); fh = np.interp(t, [0, .1, .3, .5, .8, .95, 1], [1.5, 2.9, 3.1, 2.7, 2.2, 1.6, .8])
             path = np.array([A + foot @ V(0, h - 5.6, -3.8 + 11.2 * q) for q, h in zip(t, fh)]); S.tube(path, fw, fh, foot[:, 0], L, 'boot', n=16, square=.75)
         else:
-            sid = Mp[:, 0]; fold = lambda u, b, s=s: .17 * np.sin(11 * u + 2 * b + s) + .10 * np.sin(3 * b + 5 * u) - .04; end = dict(slim=.62, straight=.80, baggy=.5)[O['leg']]; low_e = K + (A - K) * end; P = spline([H + (H - K) * .08, H + (K - H) * .5, K + unit(K - (H + A) / 2) * -.7, low_e], 22)
-            w = np.interp(u, [0, .2, .45, .68, .86, 1], dict(slim=[5.2, 5.2, 4.8, 4., 3.6, 3.], straight=[5.3, 5.7, 5.7, 5.4, 5.3, 5.4], baggy=[5.3, 5.6, 5.6, 5.4, 4.6, 3.2])[O['leg']]) * O.get('limb', 1.); S.tube(P, w, w * .98, sid, n, p.get('legs', 'plum'), n=18, tone=fold); solids.append((H, K, 6.0)); solids.append((K, low_e, 5.2))
+            sid = Mp[:, 0]; fold = lambda u, b, s=s: .17 * np.sin(11 * u + 2 * b + s) + .10 * np.sin(3 * b + 5 * u) - .04; fold = (lambda u, b, s=s: O['leg_tone'](u, b, s)) if O.get('leg_tone') else fold; end = O.get('cuff', dict(slim=.62, straight=.80, baggy=.5)[O['leg']]); low_e = K + (A - K) * end; P = spline([H + (H - K) * .08, H + (K - H) * .5, K + unit(K - (H + A) / 2) * -.7, low_e], 22)
+            w = np.interp(u, [0, .2, .45, .68, .86, 1], dict(slim=[5.2, 5.2, 4.8, 4., 3.6, 3.], straight=[5.3, 5.7, 5.7, 5.4, 5.3, 5.4], baggy=O.get('puff', [5.3, 5.6, 5.6, 5.4, 4.6, 3.2]))[O['leg']]) * O.get('limb', 1.); S.tube(P, w, w * .98, sid, n, p.get('legs', 'plum'), n=O.get('leg_n', 18), tone=fold); solids.append((H, K, 6.0)); solids.append((K, low_e, 5.2))
             d = unit(A - K); foot = rot('y', out + p['pel'][1] * .3) @ rot('x', up); kind = O['shoe']; a_ = .22 if kind in ('shin', 'high') else .5; sh = [K + (A - K) * t for t in np.linspace(a_, 1.06, 13)]; wide_ = [3.7, 3., 3.1] if kind in ('shin', 'high') else [2.6, 2.3, 2.5]
-            S.tube(sh, np.interp(range(13), [0, 8, 12], wide_), np.interp(range(13), [0, 8, 12], wide_), foot[:, 0], L, lambda r, c: {'bare': 'wrap' if r in (7, 8, 10, 11) or r > 11 else 'skin', 'shin': 'trim' if r in (0, 5, 10) else 'leather', 'high': 'trim' if r == 0 else 'leather', 'tabi': 'trim' if r in (6, 9) and O.get('rich') else 'leather'}.get(kind, 'leather'), n=14, tone=lambda u, b: .12 * np.sin(24 * u))
+            S.tube(sh, np.interp(range(13), [0, 8, 12], wide_), np.interp(range(13), [0, 8, 12], wide_), foot[:, 0], L, lambda r, c: {'bare': 'wrap' if r in (7, 8, 10, 11) or r > 11 else 'skin', 'shin': 'trim' if r in (0, 5, 10) else 'leather', 'high': 'trim' if r == 0 else 'leather', 'tabi': 'trim' if r in (6, 9) and O.get('rich') else 'leather'}.get(kind, 'leather'), n=14, tone=O.get('shin_tone', lambda u, b: .12 * np.sin(24 * u)))
             t = np.linspace(0, 1, 15); g_ = .86 if kind in ('bare', 'slipper', 'tabi') else .95; fw = g_ * np.interp(t, [0, .1, .3, .7, .9, 1], [1.3, 2.8, 3., 3.3, 2.7, 1.1]); fh = g_ * np.interp(t, [0, .1, .3, .5, .8, .95, 1], [1.5, 2.9, 3.1, 2.6, 2.0, 1.5, .8])
             path = np.array([A + foot @ V(0, h - 5.6, -3.6 + 10.6 * q) for q, h in zip(t, fh)]); S.tube(path, fw, fh, foot[:, 0], L, (lambda r, c: 'wrap' if 4 <= r <= 7 else 'skin') if kind == 'bare' else (lambda r, c: 'trim' if r in (7, 10) else 'boot') if O.get('rich') else 'boot', n=16, square=.75)
             if kind == 'tabi': S.tube(path - V(0, 1.2, 0), fw + .5, fh * .5, foot[:, 0], 'sole%d' % s, 'trim', n=12, square=.7)
@@ -258,6 +258,9 @@ def build(p, sim=None):
         E = sh + d1 * UP; W = E + d2 * FORE; n = f'arm{s}'; sid = unit(np.cross(d1, V(0, 0, 1)) + V(.3 * s, 0, 0)); u = np.linspace(0, 1, 9)
         if O['sleeve'] == 'short':
             S.tube([lerp(sh - d1 * 1.8, sh + d1 * 7.4, t) for t in u], np.interp(u, [0, .2, .6, 1], [2., 3.7, 3.9, 4.3]), np.interp(u, [0, .2, .6, 1], [2., 3.6, 3.7, 4.1]), sid, 'sleeve%d' % s, lambda r, c: 'gold' if r >= 7 else 'coat', n=14)
+        elif O['sleeve'] == 'half':                                                       # down to the elbow, wide at the end
+            Q = spline([sh - d1 * 1.8, sh + d1 * 5, E - d1 * .8, E + d2 * 2.], 16); u = np.linspace(0, 1, 16); half = np.interp(u, [0, .15, .5, .8, 1], [2., 3.4, 3.3, 3.9, 4.7])
+            S.tube(Q, half, half, sid, 'sleeve%d' % s, lambda r, c: 'trim' if r >= 14 else 'coat', n=18, inside='vio', tone=O.get('sleeve_tone', lambda u, b: .12 * np.sin(2 * b + 9 * u) + .08 * np.sin(17 * u + b)))
         elif O['sleeve'] in ('cap', 'none'):
             e_ = 3.6 if O['sleeve'] == 'cap' else 1.6; S.tube([lerp(sh - d1 * 1.8, sh + d1 * e_, t) for t in u], np.interp(u, [0, .3, 1], [2., 3.4, 3.7]), np.interp(u, [0, .3, 1], [2., 3.4, 3.6]), sid, 'sleeve%d' % s, lambda r, c: 'trim' if r >= 6 else 'coat', n=14)
         else:
@@ -312,6 +315,7 @@ def build(p, sim=None):
         for s in (1, -1):
             d_ = unit(V(.95 * s, .42, -.12)); t = np.linspace(0, 1, 9); S.tube([kn + d_ * (2 + 9. * q) for q in t], 1., 3. * np.sin(math.pi * np.clip(t * .82 + .09, 0, 1)) ** .7, V(0, .2, 1), 'ribbon%d' % s, 'bow', n=12, tone=lambda u, b: .22 * np.cos(3 * b + 4 * u) - .10 * (1 - u))
             P = stream(kn + V(4.5 * s, .5, 0), unit(V(.9 * s, .1, -.5)), unit(V(.35 * s, -.9, -.5)) * (1 - .5 * wind) + aim * .5 * wind, 21, 16, 2.6, .22, ph, 5., (1, 0, .3), ofs=1.4 * s); P = clear(go_('end%d' % s, P, flow=dict(late=5.5, pull=.28, most=1.5, wave=.24, beat=.14, ofs=1.3 * s)), solid_body); S.tube(P, np.interp(np.linspace(0, 1, len(P)), [0, .2, .85, 1], [.7, 1.3, 1.5, .3]), .6, V(.5, .8, .3), 'end%d' % s, 'bow', n=8, tone=lambda u, b: .18 * np.sin(12 * u))
+    middle = np.array([tie, tie - up_]) if middle is None else middle                      # short hair has no tail
     T0 = unit(np.gradient(middle, axis=0)); m0 = len(middle) - 1; y_ = math.radians(p.get('yaw', 90)); ex, ey, ez = V(math.cos(y_), 0, math.sin(y_)), V(0, 1, 0), V(-math.sin(y_), 0, math.cos(y_)); fl = lambda v: V(v @ ex, v @ ey); at_ = lambda q, X: np.array([np.interp(min(1, q) * m0, range(m0 + 1), X[:, c]) for c in range(3)])
     for j, (s0, way, l, w0, tn, hook) in enumerate(FLICK):                                 # drawn for the eye, as in the picture: hooks that stand out from the edge of the tail, one after another
         P = [at_(s0, middle) - ez * 2.2]; n = 12; l = l * (1 - .3 * behind) * ((1 + .35 * min(1, 2 * max(0, .95 - abs(math.sin(y_))))) if s0 > .1 else .15 + .85 * abs(math.sin(y_)) ** 2); c0 = fl(at_(s0, middle) - hc - V(0, 6, 0)); t0 = fl(at_(s0 + .08, T0)); side_ = math.tanh(4 * (-t0[1] * c0[0] + t0[0] * c0[1]) / (np.linalg.norm(c0) + 1e-6)); sw = abs(math.sin(y_)) ** .5; sg = way * (1 - sw + sw * side_)
