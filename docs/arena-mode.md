@@ -55,7 +55,7 @@ actions" shows her clip, facing and weapon during a real fight. See [animation-p
 ## Martial arts
 
 The Lead Designer's plan (2026-12-24): martial arts and magic combos replace the weapons, one approved step at a time.
-**Step 1, the first playable test, is in, in its second version.** The weapons still work and are still the default.
+**Step 1, the first playable test, is in, in its second version.** She starts with it since 2026-12-25; the weapons are still in the menu until they are removed.
 
 - Switch in the Arena menu: Character, "Fighting style". The choice is kept. `kiana/arena_style` in
   `game/project.godot` is what a new player gets, and the environment variable `KIANA_STYLE=martial` or `weapons`

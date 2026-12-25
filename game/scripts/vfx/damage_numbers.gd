@@ -6,6 +6,7 @@ static var enabled := false
 const WHITE := Color("#f4f1e8")
 const OUTLINE := Color("#0d0c20")
 static var _font: Font
+static var _dice := RandomNumberGenerator.new()
 
 
 static func show(foe: Node2D, amount: int) -> void:
@@ -51,7 +52,7 @@ static func show(foe: Node2D, amount: int) -> void:
 	foe.set_meta(&"dn_time", now)
 	foe.set_meta(&"dn_count", n)
 	var side := 0.0 if n == 0 else (8.0 if n % 2 == 1 else -8.0)
-	l.global_position = foe.global_position + Vector2(-20 + side + randf_range(-2.0, 2.0), -42 - 9.0 * mini(n, 4))
+	l.global_position = foe.global_position + Vector2(-20 + side + _dice.randf_range(-2.0, 2.0), -42 - 9.0 * mini(n, 4))
 	var hero := foe.get_tree().get_first_node_in_group(&"player") as Node2D
 	if hero and absf(hero.global_position.x - l.global_position.x - 20) < 33 and absf(hero.global_position.y - l.global_position.y - 20) < 30:
 		l.global_position.y = hero.global_position.y - 54

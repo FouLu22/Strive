@@ -65,9 +65,14 @@ static func preset_names() -> PackedStringArray:
 	return out
 
 
+static var _dice := RandomNumberGenerator.new()
+
+
 static func make(name: StringName) -> CPUParticles2D:
 	var p: Dictionary = PRESETS[name]
 	var cp := CPUParticles2D.new()
+	cp.use_fixed_seed = true   # by itself it would take a number from the randomness of the fight
+	cp.seed = _dice.randi()
 	cp.name = String(name)
 	cp.texture = load(DIR + p.tex + ".png")
 	cp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

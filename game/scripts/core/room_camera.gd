@@ -5,6 +5,7 @@ extends Camera2D
 var room := Vector2i.ZERO
 var _shake_amp: float = 0.0
 var _shake_t: float = 0.0
+var _dice := RandomNumberGenerator.new()   ## never the randomness of the fight
 
 
 func _ready() -> void:
@@ -38,6 +39,6 @@ func shake(amp: float, time: float) -> void:
 func _process(delta: float) -> void:
 	if _shake_t > 0.0:
 		_shake_t -= delta
-		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)).round() * _shake_amp * clampf(_shake_t * 8.0, 0.0, 1.0)
+		offset = Vector2(_dice.randf_range(-1, 1), _dice.randf_range(-1, 1)).round() * _shake_amp * clampf(_shake_t * 8.0, 0.0, 1.0)
 	else:
 		offset = Vector2.ZERO

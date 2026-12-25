@@ -121,7 +121,6 @@ static func fling(enemy: Enemy, way: Vector2, speed: float) -> void:
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var from := enemy.global_position
 	var at := enemy.sprite.position.y
-	var effect := enemy.death_effect
 	var parent := enemy.get_parent()
 	var to := from + way * speed * CORPSE * 0.6
 	var space := PhysicsRayQueryParameters2D.create(from, to, 1 | 32)   # it does not fly through a wall
@@ -133,10 +132,19 @@ static func fling(enemy: Enemy, way: Vector2, speed: float) -> void:
 	VFX.flash_through_stops = true
 	VFX.flash(body, Color.WHITE, 0.12)
 	VFX.flash_through_stops = false
+	# Made now, because new particles take a number from the randomness of the fight: a flying body must not change what follows.
+	var poof := VFX.make(enemy.death_effect)
+	if poof:
+		body.tree_exited.connect(func() -> void:
+			if is_instance_valid(poof) and poof.get_parent() == null:   # the arena was reset in mid-flight
+				poof.queue_free())
 	var tw := body.create_tween()
 	tw.tween_method(func(t: float) -> void:
 		body.global_position = from.lerp(to, 1.0 - (1.0 - t) * (1.0 - t)) + Vector2(0, at - 4.0 * 9.0 * t * (1.0 - t)), 0.0, 1.0, CORPSE)
 	tw.tween_callback(func() -> void:
-		VFX.spawn(effect, to + Vector2(0, -6))
+		if poof:
+			poof.add_to_group(&"vfx_effect")
+			parent.add_child(poof)
+			poof.global_position = to + Vector2(0, -6)
 		Audio.sfx(&"enemy_die")
 		body.queue_free())

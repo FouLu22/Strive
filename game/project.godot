@@ -14,7 +14,7 @@ config/icon="res://icon.svg"
 [kiana]
 
 ; How Kiana fights in the arena before the player picks a style in the Arena menu: "weapons" or "martial"
-arena_style="weapons"
+arena_style="martial"
 ; Which arena is drawn: "moonwell" (tools/vfx/elemental_mayhem/source/arenas) or "courtyard" (the first one)
 arena="moonwell"
 

@@ -128,6 +128,7 @@ func conjure(key: String) -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:   # blows pressed before a menu are forgotten
 		_next.clear()
+		hero._buffer.clear()
 
 
 ## A calm walk between blows. The run keeps its speed.
