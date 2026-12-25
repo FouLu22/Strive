@@ -422,7 +422,7 @@ func _on_hurt(hb: Hitbox) -> void:
 		var spark := VFX.spawn(effect, at.round(), away.angle() + PI)
 		if spark is AnimatedSprite2D:
 			spark.offset = Vector2(-87, -80) if dmg >= 4 else Vector2(-45, -45)
-	else:
+	elif not hb.has_meta(&"own_flash"):
 		_fx(effect, global_position + Vector2(0, -8) - away * 6.0, away.angle() + PI)
 	var echo: bool = not is_instance_valid(hb.source) or (hb.infusion is ElementHit and hb.infusion.secondary)
 	if not echo or Engine.get_physics_frames() >= settle_until:

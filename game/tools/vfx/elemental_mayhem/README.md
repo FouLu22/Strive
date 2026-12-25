@@ -60,6 +60,10 @@ python -X utf8 animate.py wolf_howl install    also copies the frames into the g
 
 Results go to `characters/`, `contact_sheets/` and `previews/`. The two scripts in `source/characters/` are worked examples: a wolf howl (parts turned at the joints) and a victory salute for Kiana (an arm from another action and a hand-drawn blade). `source/lib/puppet.py` explains the parts. It cannot invent a figure that has no sprite.
 
+## Draw the martial artist
+
+In `source/characters/fighter/`, `python draw.py` draws every clip of the arena's martial arts mage in eight directions and writes the sheets and `joints.json` to `game/assets/rebirth/fighter/`. It takes about three minutes. `python draw.py jab --sheet /tmp/look` draws one clip and a contact sheet to judge it by. The poses are in `clips.py`, the 3D body and ink in `engine/`, the eight drawn heads in `art/`. It needs `numba` as well: `pip install numba`.
+
 ## Draw an arena
 
 In `source/`, `python arenas/moonwell.py` draws the arena and writes it into the game. It takes about twenty

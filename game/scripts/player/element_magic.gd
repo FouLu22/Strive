@@ -11,7 +11,7 @@ enum Cast { FORWARD, AREA, IMBUE, SELF }
 var support := preload("res://scripts/player/arena_support.gd").new()
 const ACTIONS := [&"element_fire", &"element_ice", &"element_lightning", &"element_earth", &"element_water"]
 ## Gameplay actions ignored while element buttons are still held after a release.
-const GUARDED: Array[StringName] = [&"attack", &"dash", &"run", &"interact", &"use_item", &"item_cycle", &"shield"]
+const GUARDED: Array[StringName] = [&"attack", &"dash", &"run", &"interact", &"use_item", &"item_cycle", &"shield", &"kick"]
 const POSE_FRAMES := 6
 
 ## True while the hold button is down (the HUD and item cycling read it).

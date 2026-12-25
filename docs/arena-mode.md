@@ -62,6 +62,38 @@ borrows the nearest one.
 **Pose Comparison** (Combat Lab) puts one of Kiana's poses beside her idle, and "Inspect live
 actions" shows her clip, facing and weapon during a real fight. See [animation-polish.md](animation-polish.md).
 
+## Martial arts
+
+The Lead Designer's plan (2026-12-24): martial arts and magic combos replace the weapons, one approved step at a time.
+**Step 1, the first playable test, is in.** The weapons still work and are still the default.
+
+- Switch in the Arena menu: Character, "Fighting style". The choice is kept. `kiana/arena_style` in
+  `game/project.godot` is what a new player gets, and the environment variable `KIANA_STYLE=martial` or `weapons`
+  decides for one run, until the menu is used.
+- Later steps: 2 the other moves, a perfect dodge and an open-hand deflect; 3 all five elements on her fists and feet;
+  4 enemies and feel; 5 delete the weapons.
+
+| | Keyboard | Gamepad | Touch |
+| --- | --- | --- | --- |
+| Punch | J or Z | A | Attack |
+| Kick | L or Q | X | K |
+| Fire on her fists | hold Space, tap L then H | hold RT, tap B then LT | M, Fire, Imbue |
+
+| Blow | Lasts | Hits on | Next blow from | Damage | Reach |
+| --- | --- | --- | --- | --- | --- |
+| Jab | 20 ticks | 5 to 8 | 10 | 1 | 33 |
+| Cross, after a jab | 24 | 6 to 9 | 13 | 2 | 35 |
+| Spinning heel kick | 38 | 14 to 18 | 29 | 3, or 5 after punches | 39, everyone in front |
+
+She can dodge out of any blow, and a punch pressed during the dodge comes out of it as a cross. With a direction held
+she strikes that way; with none she turns to the nearest enemy at arm's length. She never steps inside an enemy.
+Fire adds Burn. The other elements cannot go on her fists yet, but every spell can be cast.
+
+Code: `scripts/player/martial_arts.gd` (blows, timing, reach), `scripts/player/fist_flame.gd` (trails, flashes and
+flames, drawn live). Pictures: `assets/rebirth/fighter/`, with `joints.json` for where her fists and feet are in every
+picture. They come from `python3 draw.py` in `tools/vfx/elemental_mayhem/source/characters/fighter/`; the poses are in
+its `clips.py`. Test: `martial_arts`.
+
 ## What is preserved and off
 
 Everything below is still in the project, unloaded and tested with
@@ -79,7 +111,7 @@ starts in the mode the setting says. It still contains the world's files.
 ## Testing
 
 `bash scripts/check.sh` follows the setting. Arena coverage includes `conjured_arsenal`, `conjured_flow` (dodging out of a swing, thrusts, remembered presses and aim help with real keys), `arena_elements`, `spell_matrix`, `spell_environment`, `fury`, `arena_mode` (start, no way out, menus, encounters, death, restarts and saves),
-`arena_controls` (every control on keyboard, gamepad and touch), `animation_inspector`,
+`arena_controls` (every control on keyboard, gamepad and touch), `martial_arts` (her fists and feet, with real keys and pad), `animation_inspector`,
 `arena_visual_swap`, and `arena_perf` (1, 5, 10 and 20 enemies).
 World suites are listed as skipped.
 Only run `--scope full` when the designer opens testing outside the Arena. That scope includes the original mode restoration, equipment and world checks.

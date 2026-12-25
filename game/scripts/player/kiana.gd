@@ -47,7 +47,9 @@ var magic := preload("res://scripts/player/guardian_magic.gd").new()
 ## Element magic is the default in all areas. Guardian magic is retained for legacy tests.
 var elements := ElementMagic.new()
 const Arsenal := preload("res://scripts/player/conjured_arsenal.gd")
+const MartialArts := preload("res://scripts/player/martial_arts.gd")
 var arsenal: Arsenal
+var _weapon_clips: SpriteFrames   ## arena: timing of the weapon sheets, kept for take_style
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -74,9 +76,8 @@ func _ready() -> void:
 		for i in MAGIC_POSES.get_frame_count(clip):
 			library.add_frame(dest, MAGIC_POSES.get_frame_texture(clip, i), MAGIC_POSES.get_frame_duration(clip, i))
 	if GameMode.is_arena():
-		arsenal = Arsenal.new()
-		add_child(arsenal)
-		preload("res://scripts/player/arena_hero.gd").install(sprite, library, DIRS, MAGIC_DIRS)
+		_weapon_clips = library
+		take_style(ArenaMode.martial())
 	else:
 		preload("res://scripts/player/kiana_equipment.gd").apply(library)
 		preload("res://scripts/player/weapon_poses.gd").install(library, MAGIC_POSES, DIRS, MAGIC_DIRS)
@@ -91,6 +92,32 @@ func _ready() -> void:
 	hurtbox.evaded.connect(_on_evaded)
 	GameState.player_died.connect(_on_died)
 	_play(&"idle")
+
+
+## Arena: fight with conjured weapons, or with her own hands and feet. The Arena menu can switch at any time.
+func take_style(martial: bool) -> void:
+	if is_instance_valid(arsenal):
+		if state in [State.ATTACK, State.CHARGE_SPIN, State.DASH]:
+			state = State.MOVE
+		arsenal._finish()
+		if is_instance_valid(arsenal.blade):
+			arsenal.blade.queue_free()
+		arsenal.queue_free()
+	for part in sprite.get_children():   # what the weapon sheets need: gear and the full-detail pages
+		part.free()   # at once: they listen to the sprite, which gets new clips below
+	sprite.material = null
+	arsenal = MartialArts.new() if martial else Arsenal.new()
+	add_child(arsenal)
+	const LOOK := preload("res://scripts/player/arena_hero.gd")
+	if martial:
+		LOOK.install_fighter(sprite, DIRS)
+	else:
+		LOOK.install(sprite, _weapon_clips, DIRS, MAGIC_DIRS)
+	_play(&"idle", true)
+
+
+func is_martial() -> bool:
+	return arsenal is MartialArts
 
 
 func lock(locked: bool) -> void:
@@ -132,7 +159,7 @@ func _physics_process(delta: float) -> void:
 		State.CAST: _state_cast(delta)
 		_: velocity = Vector2.ZERO
 	# i-frame flicker, but not for the last of a dodge that became a thrust
-	var gliding: bool = state == State.DASH or (arsenal and arsenal._clip == "dash_strike")
+	var gliding: bool = state == State.DASH or (arsenal and (arsenal._clip == "dash_strike" or is_martial() and state == State.ATTACK))
 	if arsenal:
 		_show_light()
 	sprite.visible = not (hurtbox.is_invulnerable() and not gliding and fmod(_anim_time, 0.1) < 0.05)
@@ -239,6 +266,9 @@ func _state_move(delta: float) -> void:
 	if _buffered(&"attack"):
 		_take(&"attack")
 		_start_attack()
+	elif is_martial() and _buffered(&"kick"):
+		_take(&"kick")
+		arsenal.kick()
 	elif _buffered(&"dash"):
 		_take(&"dash")
 		_start_dash(dir)
@@ -1130,7 +1160,7 @@ func _parry(hb: Hitbox, attacker: Node, front: Vector2) -> void:
 # --- input buffer, counters ------------------------------------------------------
 
 const BUFFER_TIME := 0.15          ## 9 frames: inputs pressed this early still count
-const BUFFERED: Array[StringName] = [&"attack", &"dash"]
+const BUFFERED: Array[StringName] = [&"attack", &"dash", &"kick"]
 const COUNTER_WINDOW := 0.6        ## after a parry or perfect dodge, the next hit deals double
 
 ## Counters for tests and the arena's practice post.

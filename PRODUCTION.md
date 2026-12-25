@@ -9,6 +9,9 @@ one here: goal, approved scope, what was verified, gaps, and the next thing to p
 ## Current handoff | 22 Visual Rebirth II · The Conjured Arsenal
 
 The [Mage and five weapons](docs/conjured-arsenal.md) are ready for a local Arena playtest.
+In progress: [martial arts with magic combos](docs/arena-mode.md#martial-arts), step 1 of 5. Play it with M,
+Character, "Fighting style". Judge the reach, speed and look of the jab, cross and spinning heel kick before step 2.
+
 Start unarmed. Hold Space, tap L then H and release Space to equip the Inferno Greatsword.
 Use M for Combat Lab and the Animation Inspector. The [elemental guide](docs/arena-elements.md)
 lists the 38 spell recipes, self casts and reactions.
