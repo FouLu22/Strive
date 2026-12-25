@@ -16,13 +16,11 @@ extends CharacterBody2D
 
 signal died(enemy: Enemy)
 
-@export var max_hp: int = 2                ## in sword damage units (tap = 2, spin = 4)
+@export var max_hp: int = 2                ## a jab takes 1, a cross 2, a kick 3
 @export var contact_damage: int = 1        ## half hearts
 @export var heart_drop_chance: float = 0.15
 ## Chance to drop a Glimmer (1, sometimes 5) when no heart dropped.
 @export var glimmer_drop_chance: float = 0.6
-## Chance to drop a bundle of 5 arrows (only once Kiana has the bow) when no heart dropped.
-@export var arrow_drop_chance: float = 0.15
 @export var knockback_resist: float = 0.0  ## 0 = full knockback, 1 = none
 @export var death_effect: StringName = &"poof"
 @export var auto_flip: bool = true       ## mirror the sprite when moving left (off for 4/8-direction art)
@@ -38,10 +36,6 @@ var _knock: Vector2 = Vector2.ZERO
 var _stun: float = 0.0
 const ICE_SHEET := preload("res://assets/vfx/pixelfx/ice-spikes/sheet.png")
 var bound_left := 0.0
-var chill_left := 0.0
-var thorn_left := 0.0
-var burn_left := 0.0
-var _ember: Node2D
 var frozen := false
 ## Movement multiplier from element statuses (chilled foes are slower). ElementStatus sets it.
 var speed_mult := 1.0
@@ -52,7 +46,7 @@ var _before_ice_contact: bool
 
 const MAX_ATTACKERS := 2
 static var _attackers: Array = []
-## Until this physics frame, burns and bursts on it do not stop the game: the floating weapon's strike already did.
+## Until this physics frame, burns and bursts on it do not stop the game: the blow that set it alight already did.
 var settle_until := 0
 ## Arena tool: foes stand still and never attack, but still react to hits and statuses.
 static var ai_frozen := false
@@ -106,7 +100,7 @@ func set_room_active(on: bool) -> void:
 
 
 func reset_enemy() -> void:
-	_clear_elements()
+	_clear_binding()
 	var status := get_node_or_null(^"ElementStatus") as ElementStatus
 	if status:
 		status.reset()
@@ -136,9 +130,6 @@ func _physics_process(delta: float) -> void:
 		sprite.rotation = sin(staggered * 30.0) * 0.06
 		if staggered <= 0.0:
 			_end_stagger()
-		return
-	if thorn_left > 0.0:
-		velocity = Vector2.ZERO
 		return
 	if _stun > 0.0:
 		_stun -= delta
@@ -268,14 +259,13 @@ func _on_parried() -> void:
 	_interrupted()
 
 
-## Pushed away without damage (Kiana's shield, explosions' shockwave).
+## Pushed away without damage (an explosion's shockwave).
 func knock_back(dir: Vector2, force: float) -> void:
 	_knock = dir.normalized() * force * (1.0 - knockback_resist)
 	_stun = 0.22
 
 
 func _freeze(crystal_scale: float) -> void:
-	chill_left = 0.0
 	bound_left = 2.0
 	if frozen:
 		return
@@ -301,41 +291,7 @@ func _freeze(crystal_scale: float) -> void:
 	add_child(_ice)
 
 
-func ignite() -> void:
-	if burn_left > 0.0:
-		return
-	burn_left = 0.60
-	_ember = VFX.attach(&"campfire", self, Vector2(0, -5))
-	_ember.scale = Vector2.ONE * 0.38
-	_ember.z_index = 2
-
-
-func _clear_elements() -> void:
-	_clear_binding()
-	chill_left = 0.0
-	thorn_left = 0.0
-	burn_left = 0.0
-	if is_instance_valid(_ember):
-		_ember.queue_free()
-		_ember = null
-
-
 func _tick_elements(delta: float) -> bool:
-	chill_left = maxf(0.0, chill_left - delta)
-	thorn_left = maxf(0.0, thorn_left - delta)
-	if burn_left > 0.0:
-		# A follow-up hit can overlap the due tick. Keep one pending tick
-		# until ordinary damage immunity ends, without stacking more burns.
-		burn_left = maxf(0.0, burn_left - delta)
-		if burn_left == 0.0 and hurtbox.is_invulnerable():
-			burn_left = delta
-		if burn_left == 0.0:
-			_ember.queue_free()
-			_ember = null
-			if hp > 0 and hurtbox.monitoring:
-				preload("res://scripts/items/weapon_infusion.gd").secondary_hit(self, global_position, 1)
-				if hp <= 0:
-					return true
 	if not frozen:
 		return false
 	bound_left -= delta
@@ -370,13 +326,6 @@ func _spell_damage(hb: Hitbox, crystal_scale := 0.45) -> int:
 	if frozen and not hb.infusion and hb.damage >= 4 and ElementMagic.world_active(get_tree()):
 		preload("res://scripts/items/mayhem_field.gd").shatter(self, false)
 		damage += 3
-	if hb.is_in_group(&"ice_spikes"):
-		_freeze(crystal_scale)
-	# At full health the sword wave can reach a foe before the blade.
-	elif frozen and hb is EffectHitbox and is_instance_valid(hb.source) and hb.source.is_in_group(&"player"):
-		_clear_binding()
-		VFX.spawn(&"crit-hit", global_position + Vector2.UP * 8).modulate = Color.SKY_BLUE
-		damage += 2
 	if hb.infusion:
 		damage += hb.infusion.on_hit(self, hb, crystal_scale)
 	if arena and arena.damage_dealt != 1.0:
@@ -400,7 +349,7 @@ func _on_hurt(hb: Hitbox) -> void:
 	# Poise: big enemies shrug off the first hits, then flinch (and drop their attack).
 	_poise_t = 2.0
 	_poise_hits += 1
-	var flinch := poise <= 0 or _poise_hits > poise or staggered > 0.0 or thorn_left > 0.0
+	var flinch := poise <= 0 or _poise_hits > poise or staggered > 0.0
 	if flinch:
 		_poise_hits = 0
 		_knock = away * hb.knockback * (1.0 - knockback_resist)
@@ -416,18 +365,7 @@ func _on_hurt(hb: Hitbox) -> void:
 	_flash()
 	Audio.sfx(&"hit_heavy" if heavy else &"hit")
 	var effect := &"crit-hit" if dmg >= 4 else &"hit-spark"
-	if hb is EffectHitbox and hb.melee_ticks > 0:
-		# Sword impacts rotate about the flash core, not the sheet's floor pivot.
-		var at := global_position + Vector2(0, -8)
-		for child in hurtbox.get_children():
-			if child is CollisionShape2D and not child.disabled and child.shape:
-				var bounds: Rect2 = child.shape.get_rect()
-				at = child.to_global(bounds.get_center() - away * bounds.size * 0.35)
-				break
-		var spark := VFX.spawn(effect, at.round(), away.angle() + PI)
-		if spark is AnimatedSprite2D:
-			spark.offset = Vector2(-87, -80) if dmg >= 4 else Vector2(-45, -45)
-	elif not hb.has_meta(&"own_flash"):
+	if not hb.has_meta(&"own_flash"):
 		_fx(effect, global_position + Vector2(0, -8) - away * 6.0, away.angle() + PI)
 	var echo: bool = not is_instance_valid(hb.source) or (hb.infusion is ElementHit and hb.infusion.secondary)
 	if not echo or Engine.get_physics_frames() >= settle_until:
@@ -448,7 +386,7 @@ func _flash() -> void:
 
 
 func _die() -> void:
-	_clear_elements()
+	_clear_binding()
 	release_attack()
 	_end_stagger()
 	if not has_meta(&"own_death"):   # a martial blow lets it fly first (reel.gd)
@@ -458,13 +396,6 @@ func _die() -> void:
 		var h: Node2D = load(HEART_SCENE).instantiate()
 		h.position = position
 		get_parent().call_deferred(&"add_child", h)
-	elif randf() < arrow_drop_chance and GameState.has_item(&"bow"):
-		var p := ItemPickup.new()
-		p.item_id = &"arrows"
-		p.count = 5
-		p.lifetime = 12.0
-		p.position = position
-		get_parent().call_deferred(&"add_child", p)
 	elif randf() < glimmer_drop_chance and not GameMode.is_arena():   # no money there
 		GlimmerPickup.drop(get_parent(), position, 5 if randf() < 0.2 else 1)
 	died.emit(self)

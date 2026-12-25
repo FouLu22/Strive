@@ -1,7 +1,7 @@
 extends Control
 ## Element magic HUD (training ground): a 3-slot queue next to the hearts card, the queued
-## combo's name and cast type under it, then a row of combos still cooling down and the
-## imbued weapon's timer. Drawn in code in the minimal UI style (UIStyle).
+## combo's name and cast type under it, then a row of combos still cooling
+## down. What her fists carry stands top-right. Drawn in code in the minimal UI style (UIStyle).
 const SLOT := 17
 const GAP := 2
 const PAD := 3
@@ -12,7 +12,7 @@ const ICONS := [
 	preload("res://assets/ui/elements/earth.png"),
 	preload("res://assets/ui/elements/water.png"),
 ]
-const MODE_NAMES := ["", "  around", "  imbue", "  self"]
+const MODE_NAMES := ["", "  around", "  fists", "  self"]
 const MAX_CHIPS := 5
 
 var magic: ElementMagic
@@ -32,21 +32,17 @@ func _process(_delta: float) -> void:
 	if magic == null or not magic.active():
 		return
 	# Redraw only when something visible changed (cooldowns in 0.1 s steps).
-	var sig := "%s|%d|%s|%d|%s" % [magic.queue, magic.mode, ElementMagic.holding,
-			int(magic.imbue_left * 10.0), magic.imbue_key]
+	var sig := "%s|%d|%s" % [magic.queue, magic.mode, ElementMagic.holding]
 	var trials := get_tree().get_first_node_in_group(&"combat_trials") as CombatTrials
 	_dps = trials.dps if trials and trials.show_dps else -1
 	sig += "|%d|" % _dps
-	if GameMode.is_arena() and player.get("arsenal") != null:
-		var pad := get_tree().get_first_node_in_group(&"touch_pad") as Control
-		_touch = pad != null and pad.visible
-		sig += str(_touch)
-		var arm = player.arsenal
-		sig += "%s%s%d%d" % [arm.weapon,arm.phase,int(arm.progress*30),int(arm.perfect_left*10)]
-		for left in magic.support.timers.values():
-			sig += "|%d" % ceili(left)
-		if player.has_meta(&"combat_metrics"):
-			sig += str(magic.support.metrics) + str(arm.strikes) + str(trials.last_hit if trials else 0)
+	var pad := get_tree().get_first_node_in_group(&"touch_pad") as Control
+	_touch = pad != null and pad.visible
+	sig += "%s%s" % [_touch, player.arts.element]
+	for left in magic.support.timers.values():
+		sig += "|%d" % ceili(left)
+	if player.has_meta(&"combat_metrics"):
+		sig += str(magic.support.metrics) + str(player.arts.strikes) + str(trials.last_hit if trials else 0)
 	for k in magic.cooldowns:
 		sig += "%s%d" % [k, int(magic.cooldowns[k] * 10.0)]
 	if sig != _sig:
@@ -57,17 +53,16 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if magic == null:
 		return
-	if GameMode.is_arena():
-		_arsenal()
+	_fists()
 	var w := PAD * 2 + SLOT * 3 + GAP * 2
 	var h := PAD * 2 + SLOT
 	if _dps >= 0:
 		_text_chip(Vector2(w + 3, 0), "%d DPS" % _dps, UIStyle.TEAL)
 	UIStyle.draw_frame(self, Rect2(0, 0, w, h), Color(UIStyle.FILL, UIStyle.PANEL_ALPHA),
-			UIStyle.TEAL if ElementMagic.holding else (Color("bd884f") if GameMode.is_arena() else UIStyle.LINE))
+			UIStyle.TEAL if ElementMagic.holding else Color("bd884f"))
 	var key := magic.queue_key()
 	var wait := magic.cooldown_left(key) if key != "" else 0.0
-	if GameMode.is_arena() and magic.mode == ElementMagic.Cast.IMBUE:
+	if magic.mode == ElementMagic.Cast.IMBUE:
 		wait = 0.0
 	for i in 3:
 		var r := Rect2(PAD + i * (SLOT + GAP), PAD, SLOT, SLOT)
@@ -83,10 +78,8 @@ func _draw() -> void:
 	if key != "":
 		var name: String = ElementSpells.spell_name(key) + MODE_NAMES[magic.mode]
 		var color: Color = ElementSpells.COLORS[ElementSpells.dominant(key)]
-		if GameMode.is_arena() and magic.mode == 2:
-			name = ArenaMenu.NAMES[ArenaMenu.KEYS.find(key)] if key.length() == 1 else "Conjure one element"
-			if magic.player.is_martial():
-				name = "Burning fists" if key == "F" else "Only Fire for now"
+		if magic.mode == ElementMagic.Cast.IMBUE:
+			name = "Burning fists" if key == "F" else "Only Fire for now"
 		elif wait > 0.0:
 			name += "  %.1f s" % wait
 			color = UIStyle.MUTED
@@ -108,60 +101,46 @@ func _draw() -> void:
 		draw_texture(ICONS[ElementSpells.dominant(k)], r.position + Vector2(0.5, 0.5).floor())
 		var dark := ceilf((SLOT - 2) * frac)
 		draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(SLOT - 2, dark)), Color(UIStyle.INK, 0.72))
-		if GameMode.is_arena():
-			var ready := floorf((SLOT - 2) * (1.0 - frac))
-			draw_rect(Rect2(r.position + Vector2(1, SLOT - 1), Vector2(ready, 1)),
-					ElementSpells.COLORS[ElementSpells.dominant(k)])
+		var ready := floorf((SLOT - 2) * (1.0 - frac))
+		draw_rect(Rect2(r.position + Vector2(1, SLOT - 1), Vector2(ready, 1)),
+				ElementSpells.COLORS[ElementSpells.dominant(k)])
 		# one dot per element in the combo
 		for d in k.length():
 			draw_rect(Rect2(r.position + Vector2(2 + d * 3, SLOT - 3), Vector2(2, 1)), UIStyle.CREAM)
 		x += SLOT + GAP
 		chips += 1
-	if magic.imbue_left > 0.0 and magic.imbue_key != "":
-		var color: Color = ElementSpells.COLORS[ElementSpells.dominant(magic.imbue_key)]
-		var iy: float = row_y + (SLOT + 2.0 if chips > 0 else 0.0)
-		var r := _text_chip(Vector2(0, iy), "Imbued: " + ElementSpells.spell_name(magic.imbue_key), color, 4)
-		var full: float = ElementSpells.IMBUE_TIME[magic.imbue_key.length() - 1]
-		var bar := r.size.x - 6
-		draw_rect(Rect2(3, iy + 13, bar, 2), UIStyle.LINE)
-		draw_rect(Rect2(3, iy + 13, ceilf(bar * magic.imbue_left / full), 2), color)
 
 
 ## A line of text on a small flat panel, like the HUD's other chips. Returns its rect.
 func _text_chip(at: Vector2, text: String, color: Color, extra_h := 0) -> Rect2:
-	var w := UIStyle.BODY_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UIStyle.BODY_SIZE).x
-	var r := Rect2(at, Vector2(ceilf(w) + 7, 15 + extra_h))
+	var r := Rect2(at, Vector2(_width(text), 15 + extra_h))
 	UIStyle.draw_frame(self, r, Color(UIStyle.FILL, UIStyle.PANEL_ALPHA), UIStyle.LINE)
 	UIStyle.draw_text(self, at + Vector2(3, 11), text, color)
 	return r
 
 
-func _arsenal() -> void:
-	var hero := magic.get_parent()
-	var arm = hero.get("arsenal")
-	if arm == null:
-		return
-	var i := ArenaMenu.KEYS.find(arm.weapon)
-	var martial: bool = hero.is_martial()
-	var label: String = ArenaMenu.NAMES[i] if not martial else "Martial arts" if i == 0 else "Burning fists"
-	var tint: Color = ElementSpells.COLORS[i-1] if i > 0 else UIStyle.CREAM
-	if arm.perfect_left > 0:
-		label += "  +"
+func _width(text: String) -> float:
+	return ceilf(UIStyle.BODY_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UIStyle.BODY_SIZE).x) + 7.0
+
+
+## Top right: what her fists carry, the hint to light them, and the boons she gave herself.
+func _fists() -> void:
+	var hero := magic.player
+	var arts: MartialArts = hero.arts
+	var lit := arts.element != ""
 	var right := (399.0 if _touch else 472.0) - position.x
-	var w := UIStyle.BODY_FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,UIStyle.BODY_SIZE).x
-	var card := _text_chip(Vector2(right-ceilf(w)-7,0),label,tint,4)
-	var charge: float = arm.progress if arm.phase == "charge" else 1.0
-	draw_rect(Rect2(card.position + Vector2(3,14),Vector2((card.size.x-6)*charge,2)),tint)
-	var at := Vector2(right,21)
+	var tint: Color = ElementSpells.COLORS[ElementSpells.dominant(arts.element)] if lit else UIStyle.CREAM
+	var label := "Burning fists" if lit else "Martial arts"
+	var card := _text_chip(Vector2(right - _width(label), 0), label, tint, 4)
+	draw_rect(Rect2(card.position + Vector2(3, 14), Vector2(card.size.x - 6, 2)), tint)
+	var at := Vector2(right, 21)
 	var key := magic.queue_key()
-	if ElementMagic.holding and magic.mode != 2 and key.length() == 1 and not (martial and key not in arm.ELEMENTS):
-		var j := ArenaMenu.KEYS.find(key)
-		var hint := "H / LT  " + ("Burning fists" if martial else String(ArenaMenu.NAMES[j]))
-		var width := UIStyle.BODY_FONT.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,UIStyle.BODY_SIZE).x
-		_text_chip(Vector2(right-ceilf(width)-7,21),hint,ElementSpells.COLORS[j-1])
+	if ElementMagic.holding and magic.mode != ElementMagic.Cast.IMBUE and key != "" and key in arts.ELEMENTS:
+		var hint := "H / LT  Burning fists"
+		_text_chip(Vector2(right - _width(hint), 21), hint, ElementSpells.COLORS[ElementSpells.dominant(key)])
 		at.y += 17
-	elif ElementMagic.holding and magic.mode == 2 and key == "":
-		_text_chip(Vector2(right-65,21),"Dismiss",UIStyle.CREAM)
+	elif ElementMagic.holding and magic.mode == ElementMagic.Cast.IMBUE and key == "":
+		_text_chip(Vector2(right - _width("Let go"), 21), "Let go", UIStyle.CREAM)
 		at.y += 17
 	for k in magic.support.timers:
 		var t: float = magic.support.timers[k]
@@ -172,9 +151,9 @@ func _arsenal() -> void:
 		var m: Dictionary = magic.support.metrics
 		var trials := get_tree().get_first_node_in_group(&"combat_trials") as CombatTrials
 		if trials:
-			_text_chip(Vector2(-position.x+7,199),"Last %d   Peak %d   Attack %d ms   Switch %d ms" %
-				[trials.last_hit,trials.max_hit,roundi(1000*arm.last_attack_seconds),roundi(1000*arm.last_switch_seconds)],UIStyle.CREAM)
+			_text_chip(Vector2(-position.x+7,199),"Last %d   Peak %d   Attack %d ms" %
+				[trials.last_hit, trials.max_hit, roundi(1000 * arts.last_attack_seconds)],UIStyle.CREAM)
 		_text_chip(Vector2(-position.x+7,215),"Strikes %d   Switches %d   DoT %d   Reactions %d (+%d)" %
-			[arm.strikes,arm.switches,m.dot,m.reactions,m.bonus],UIStyle.TEAL)
+			[arts.strikes, arts.switches, m.dot,m.reactions,m.bonus],UIStyle.TEAL)
 		_text_chip(Vector2(-position.x+7,231),"Heal %d   Block %d   Stagger %d   Control %.1fs" %
 			[m.healing,m.prevented,m.staggers,m.control],UIStyle.CREAM)

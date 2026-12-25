@@ -4,7 +4,7 @@ The game moves every lance on its own (260 px/s, up to 150 px, 10 px above the g
 from dirs import *
 from sim import Sparks
 from III import TONE, GRAIN_, COLD, Blade, Chips, needle3, puffs
-from III_bow import Fly
+from ice_flight import Fly
 from I import Way, lance, flight, wake, grains, breath, shadow, Flower, glints, snowburst, blades, HIT_NOTE
 
 ID, NAME, TIER = 'II', 'Ice Fan', 2

@@ -2,13 +2,12 @@ class_name Scarab
 extends Enemy
 ## Sand Scarab, the Sunscar Temple's guardian beetle (4 HP).
 ##
-## Its bronze shell turns swords and arrows aside. It wanders the floor; when
+## Its bronze shell turns light blows aside. It wanders the floor; when
 ## Kiana lines up with it (same row or column, close) it clicks and rushes at her.
 ## Its rush is announced by a shell rattle and a white flash (0.5 s).
 ## Flip it on its back to hit the soft belly:
-##   - parry the rush with the Leaf Shield (a plain block only stops it),
-##   - hook it with the Sunhook,
-##   - a spin attack or a bomb.
+##   - a hard blow (4 damage or more), such as a kick that ends her punches,
+##   - a parried rush (parried()).
 ## On its back it kicks for `flip_time` seconds, then rights itself.
 ## Seen from above (the art faces south), so the sprite turns in 90 degree steps.
 
@@ -185,17 +184,12 @@ func parried(by: Node2D) -> void:
 	flip_over(by.global_position if by else Vector2.ZERO)
 
 
-## Shoves (bomb shockwave, Divine Shield burst): a rushing scarab goes over.
+## Shoves: a rushing scarab goes over.
 func knock_back(dir: Vector2, force: float) -> void:
 	if state == S.RUSH or state == S.WINDUP:
 		flip_over(global_position - dir * 10.0)
 		return
 	super(dir, force)
-
-
-func hook_hit(hook: Node) -> int:
-	flip_over((hook as Node2D).global_position)
-	return SunHook.STUN
 
 
 func _on_hurt(hb: Hitbox) -> void:
@@ -204,12 +198,10 @@ func _on_hurt(hb: Hitbox) -> void:
 		super(hb)
 		return
 	var from := hb.source.global_position if is_instance_valid(hb.source) else hb.global_position
-	if hb.damage >= 4 or hb.is_in_group(&"bomb_blast"):
+	if hb.damage >= 4:
 		flip_over(from)
 		return
 	# the shell turns the blow aside
-	if hb.has_method(&"blocked"):
-		hb.blocked(self)
 	if _clang_cd > 0.0:
 		return
 	_clang_cd = 0.2

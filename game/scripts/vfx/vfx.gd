@@ -1,8 +1,8 @@
 extends Node
 ## VFX autoload ("VFX"). One place to spawn every visual effect in the game.
 ##
-##   VFX.spawn(&"sword-slash", global_pos, facing.angle())   # one-shot sheet, frees itself
-##   VFX.spawn_dir(&"sword-slash", global_pos, facing)        # same, mirrored so it never reads upside down
+##   VFX.spawn(&"hit-spark", global_pos, facing.angle())   # one-shot sheet, frees itself
+##   VFX.spawn_dir(&"hit-spark", global_pos, facing)        # same, mirrored so it never reads upside down
 ##   VFX.attach(&"stunned", enemy, Vector2(0, -14))           # follows a node; call .queue_free() to stop loops
 ##   VFX.spawn(&"dust", feet_pos)                             # particle presets live in the same namespace
 ##   VFX.flash(sprite)  VFX.shake(3.0)  VFX.hitstop(0.06)  VFX.afterimage(sprite)
@@ -12,10 +12,7 @@ extends Node
 ## Credits: res://assets/vfx/pixelfx/LICENSE and NOTICE.md.
 
 const SHEET_DIR := "res://assets/vfx/pixelfx/"
-## Same layout, drawn for this game by tools/make_kiana_vfx.py (Kiana-sized sword effects).
-const SHEET_DIRS := ["res://assets/vfx/pixelfx/", "res://assets/vfx/kiana/"]
 const PARTICLE_DIR := "res://assets/vfx/particles/"
-const HERO_FULL := preload("res://scripts/player/hero_full.gd")
 const FLASH_SHADER := preload("res://assets/vfx/shaders/flash.gdshader")
 const DEFAULT_Z := 50
 
@@ -26,9 +23,7 @@ const DEFAULT_Z := 50
 ##   z      z_index override (negative = drawn under characters, e.g. ground decals)
 const TUNING := {
 	# combat
-	&"sword-slash": {speed = 1.4},
 	&"spin-slash": {speed = 1.3},
-	&"double-slash": {speed = 1.3},
 	&"hit-spark": {speed = 1.2},
 	&"crit-hit": {speed = 1.2},
 	&"blunt-hit": {speed = 1.2},
@@ -37,23 +32,20 @@ const TUNING := {
 	&"poof": {speed = 1.3},
 	# explosions are authored huge: half size, a bit faster
 	&"small-explosion": {scale = 0.5, speed = 1.6},
-	&"bomb-explosion": {speed = 1.6},   # small-explosion at 0.75, pre-scaled by tools/make_bomb_art.py
+	&"bomb-explosion": {speed = 1.6},   # small-explosion at 0.75, pre-scaled by tools/make_explosion_art.py
 	&"dirt-explosion": {scale = 0.5, speed = 1.4},
 	&"smoke-bomb": {scale = 0.5, speed = 1.4},
 	&"lightning-strike": {speed = 1.2},
 	# fire and light sources
 	&"torch": {light = Color(1.0, 0.62, 0.3)},
 	&"brazier": {light = Color(1.0, 0.6, 0.28)},
-	&"campfire": {light = Color(1.0, 0.58, 0.25)},
 	&"candle": {light = Color(1.0, 0.75, 0.45)},
-	&"fireball": {light = Color(1.0, 0.5, 0.2)},
 	&"spell-charge": {light = Color(0.8, 0.5, 1.0)},
 	&"heart-pickup": {},
 	&"key-glint": {},
 	# ground decals
 	&"ripples": {z = -1},
 	&"poison-cloud": {z = -1},
-	&"thorns": {z = 0},
 }
 
 var _frames_cache: Dictionary = {}   # StringName -> SpriteFrames
@@ -162,16 +154,15 @@ func make(effect: StringName, lit := true) -> Node2D:
 ## Names of every available effect (sheets found on disk + particle presets).
 func list_effects() -> PackedStringArray:
 	var out := PackedStringArray()
-	for root in SHEET_DIRS:
-		for d in DirAccess.get_directories_at(root):
-			if FileAccess.file_exists(root + d + "/sheet.json"):
-				out.append(d)
+	for d in DirAccess.get_directories_at(SHEET_DIR):
+		if FileAccess.file_exists(SHEET_DIR + d + "/sheet.json"):
+			out.append(d)
 	out.append_array(VfxParticles.preset_names())
 	return out
 
 
 func has_effect(effect: StringName) -> bool:
-	return VfxParticles.has_preset(effect) or sheet_dir(effect) != ""
+	return VfxParticles.has_preset(effect) or has_sheet(effect)
 
 
 ## Seconds a one-shot effect lasts (0 for loops). Handy for timing hitboxes to a slash.
@@ -307,8 +298,7 @@ func afterimage(source: Node2D, color := Color(0.55, 0.85, 1.0, 0.7), fade := 0.
 	if _ghost_material == null:
 		_ghost_material = CanvasItemMaterial.new()
 		_ghost_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	var fine := HERO_FULL.ghost(source, tex)
-	ghost.material = fine if fine else _ghost_material
+	ghost.material = _ghost_material
 	ghost.z_index = source.z_index - 1
 	_default_parent().add_child(ghost)
 	ghost.global_transform = source.global_transform
@@ -349,11 +339,10 @@ func make_light(color: Color, radius_px := 64.0) -> PointLight2D:
 func get_frames(effect: StringName) -> SpriteFrames:
 	if _frames_cache.has(effect):
 		return _frames_cache[effect]
-	var root := sheet_dir(effect)
-	if root == "":
+	if not has_sheet(effect):
 		return null
-	var base := root + String(effect) + "/"
-	var frames := SheetFrames.get_frames(effect, root)  # shared loader/cache with props
+	var base := SHEET_DIR + String(effect) + "/"
+	var frames := SheetFrames.get_frames(effect)  # shared loader/cache with props
 	if frames == null:
 		return null
 	var data = JSON.parse_string(FileAccess.get_file_as_string(base + "sheet.json"))
@@ -362,12 +351,8 @@ func get_frames(effect: StringName) -> SpriteFrames:
 	return frames
 
 
-## Folder (one of SHEET_DIRS) holding <effect>/sheet.json, or "" if none.
-func sheet_dir(effect: StringName) -> String:
-	for root in SHEET_DIRS:
-		if FileAccess.file_exists(root + String(effect) + "/sheet.json"):
-			return root
-	return ""
+func has_sheet(effect: StringName) -> bool:
+	return FileAccess.file_exists(SHEET_DIR + String(effect) + "/sheet.json")
 
 
 func _pivot(effect: StringName) -> Vector2:

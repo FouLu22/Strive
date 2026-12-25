@@ -4,10 +4,10 @@ Everything visual that isn't a character or a tile. Code: `scripts/vfx/`.
 
 ## API (autoload `VFX`)
 ```gdscript
-VFX.spawn(&"sword-slash", pos, facing.angle())   # one-shot, frees itself; returns the node
-VFX.spawn_dir(&"sword-slash", pos, facing)        # mirrored when facing left so it never plays upside down
+VFX.spawn(&"hit-spark", pos, facing.angle())     # one-shot, frees itself; returns the node
+VFX.spawn_dir(&"spin-slash", pos, facing)         # mirrored when facing left so it never plays upside down
 VFX.attach(&"stunned", enemy, Vector2(0, -40))    # follows the node; loops stay until you free them
-VFX.duration(&"sword-slash")                       # seconds, e.g. to time a hitbox
+VFX.duration(&"spin-slash")                        # seconds, e.g. to time a hitbox
 VFX.flash(sprite)                                  # white hit flash (shader), restores the old material
 VFX.shake(3.0, 0.2)                                # uses RoomCamera.shake() when present
 VFX.hitstop(0.06)                                  # short freeze on big hits
@@ -19,16 +19,11 @@ Tuning (speed, scale, light, z) lives in `VFX.TUNING`.
 
 | Use | Effects |
 |---|---|
-| Sword (Kiana-sized, our own) | `kiana-slash` (reach 34 px), `kiana-spin` (ring 64x40 px), `sword-wave` (24x16 loop, move it in code), `charge-glow` (loop at her feet). In `assets/vfx/kiana/`, made by `tools/make_kiana_vfx.py`. Active frames are alpha 255, leftover sparkles alpha < 128, so opaque pixels = hit area |
-| Spin attack visual | `spin-slash-kiana`: pixelfx spin-slash fitted onto the `kiana-spin` hit ring (`tools/make_spin_from_pixelfx.py`). Kiana's spin uses `EffectHitbox.visual` so it shows this while the damage area stays `kiana-spin` |
-| Sword (pixelfx, big) | `sword-slash`, `spin-slash` (drawn facing right) |
+| Scythe (Banshee Reaper) | `spin-slash` (drawn facing right) |
 | Hits | `hit-spark`, `crit-hit`, `blunt-hit`, `parry`, `shield-block` |
 | Death / spawn | `poof`, `smoke-bomb` |
-| Bombs | `small-explosion`, `dirt-explosion` |
-| Fire & light | `campfire`, `fireball` |
-| Magic | `spell-charge`, `mana-burst`, `divine-shield` |
-| Bow | `arrow` (loop, drawn facing right) |
-| Plant enemy / boss | `thorns` |
+| Explosions | `small-explosion`, `bomb-explosion`, `dirt-explosion` |
+| Magic | `spell-charge` |
 | Water | `splash` |
 | Status | `stunned` |
 | Pickups / UI | `heart-pickup`, `collect-burst`, `exclamation` |

@@ -5,10 +5,10 @@ extends Area2D
 ## With `hit_once`, each Hurtbox is hit at most once during this hitbox's life
 ## (one swing = one hit per enemy).
 
-@export var damage: int = 1          ## in half hearts (player sword: tap 2, spin 4)
+@export var damage: int = 1          ## in half hearts
 @export var knockback: float = 160.0
 @export var hit_once: bool = false
-## Red telegraph: the Leaf Shield cannot stop this, only a dodge can.
+## Red telegraph: this cannot be parried, only dodged.
 @export var unblockable: bool = false
 @export var active: bool = true:
 	set(v):
@@ -17,7 +17,7 @@ extends Area2D
 
 ## Who attacked (for knockback direction). Defaults to this node.
 var source: Node2D
-var infusion: RefCounted
+var infusion: RefCounted   ## ElementHit: what an element adds to this hit
 var _hit: Dictionary = {}
 
 signal landed(hurtbox: Area2D)

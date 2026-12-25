@@ -1,7 +1,7 @@
 class_name EnemyBolt
 extends Node2D
 ## A slow enemy projectile (foxfire, the imp's heart, harpy feathers, dryad thorns).
-## White: the shield blocks it and a perfect parry sends it back at the enemies for
+## White: a deflect sends it back at the enemies for
 ## `reflect_damage`. Breaks on walls or after `life` seconds. Optional homing
 ## (`turn` rad/s towards Kiana for the first `home_time` s).
 
@@ -90,7 +90,7 @@ func reflect(by: Node, _facing: Vector2) -> void:
 	_sprite.modulate = Color(1.6, 1.6, 1.2)
 
 
-## A plain block: the bolt fizzles on the shield.
+## A plain block: the bolt fizzles.
 func blocked(_by: Node) -> void:
 	_break()
 

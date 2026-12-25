@@ -27,8 +27,6 @@ SUITES = {
     "spell_environment": ("SPELL ENVIRONMENT TEST PASS", True, []),
     "directional_assets": ("DIRECTIONAL ASSETS TEST PASS", False, []),
     "spell_matrix": ("SPELL MATRIX TEST PASS", False, []),
-    "conjured_arsenal": ("CONJURED ARSENAL TEST PASS", True, []),
-    "conjured_flow": ("CONJURED FLOW TEST PASS", False, []),
     "martial_arts": ("MARTIAL ARTS TEST PASS", True, []),
     "arena_elements": ("ARENA ELEMENTS TEST PASS", True, []),
     "arena_mode": ("ARENA MODE TEST PASS", True, []),
@@ -43,8 +41,6 @@ SUITES = {
     "scene_load_check": ("SCENE LOAD CHECK PASS", False, []),
 }
 
-# These play the conjured weapons, which stay in the Arena menu until they are removed. The rest runs the game as it starts.
-WEAPON_SUITES = {"conjured_arsenal", "conjured_flow", "spell_matrix", "fury", "arena_mode", "arena_controls", "animation_inspector"}
 NOT_TESTS = {"scene_load_check"}      # scripts named without the _test suffix
 ERROR = re.compile(r"SCRIPT ERROR|^\s*ERROR:|USER ERROR|^\s*WARNING:|USER WARNING|"
                    r"\bLEAKED\b|resources still in use|\bFAIL\b", re.M)
@@ -129,8 +125,6 @@ def main():
         script = f"res://tools/{name}.gd" if name in NOT_TESTS else f"res://tools/{name}_test.gd"
         d = out / name
         env = profile_env(d / "home")
-        if name in WEAPON_SUITES:
-            env["KIANA_STYLE"] = "weapons"
         cmd = [godot, "--path", "game", "--fixed-fps", "60", "--script", script]
         if name == "audio_shutdown":
             cmd.insert(1, "--verbose")

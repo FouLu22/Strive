@@ -1,7 +1,7 @@
 """Put effects drawn by the Elemental Mayhem builder into the game. Python 3.11+, Pillow.
 
 python scripts/pack_builder.py reactions/leaf_burst        a new effect: catalog leaf_burst
-python scripts/pack_builder.py spells/T3_FFF/sword --replace    one mode of a spell: catalog FFF_sword
+python scripts/pack_builder.py spells/T3_FFF/area --replace    one mode of a spell: catalog FFF_area
 
 The names are folders the builder wrote (game/tools/vfx/elemental_mayhem). Each becomes one
 JSON catalog and its atlas pages, in the format of scripts/pack_directional.py, which
@@ -23,7 +23,7 @@ BUILDER = Path(__file__).resolve().parents[1] / 'game/tools/vfx/elemental_mayhem
 
 
 def label_of(name):
-    spell = re.fullmatch(r'spells/T[123]_([FILEW]{1,3})/(forward|area|sword|bow)', name)
+    spell = re.fullmatch(r'spells/T[123]_([FILEW]{1,3})/(forward|area)', name)
     if spell:
         return '_'.join(spell.groups())
     effect = re.fullmatch(r'reactions/([a-z0-9_]+)', name)

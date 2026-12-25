@@ -2642,7 +2642,7 @@
   }
  ],
  "meta": {
-  "app": "tools/make_bomb_art.py (pixelfx explosions/small-explosion at 0.75, MIT)",
+  "app": "tools/make_explosion_art.py (pixelfx explosions/small-explosion at 0.75, MIT)",
   "image": "sheet.png",
   "format": "RGBA8888",
   "size": {

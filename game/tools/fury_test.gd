@@ -13,7 +13,6 @@ extends SceneTree
 var gs: Node
 var main: Node
 var player: Node2D
-var _shield_hold := 0
 var _cool := 0
 var _passive := false
 var fails: Array[String] = []
@@ -63,8 +62,6 @@ func _run() -> void:
 
 func _trial(number: int) -> void:
 	gs.reset_run()
-	if not load("res://scripts/systems/game_mode.gd").is_arena():
-		gs.give_item(&"shield")
 	gs.spawn_area = "res://scenes/levels/training_ground.tscn"
 	gs.spawn_point = &"start"
 	change_scene_to_file("res://scenes/core/main.tscn")
@@ -75,10 +72,9 @@ func _trial(number: int) -> void:
 	await _frames(10)
 	var trials = main.area.get_node("Trials")
 	var tname: String = trials.TRIALS[number - 1].name
-	if player.arsenal:
-		await _conjure()
-		if player.arsenal.weapon != "F":
-			fails.append("%s: could not summon the greatsword" % tname)
+	await _light()
+	if player.arts.element != "F":
+		fails.append("%s: her fists did not catch fire" % tname)
 	trials.start_trial(number - 1)
 	await _frames(90)
 	var foes := get_nodes_in_group(&"trial_enemy")
@@ -136,13 +132,13 @@ func _trial(number: int) -> void:
 		fails.append("%s: not cleared in %d s" % [tname, limit / 60])
 	if strikes == 0:
 		fails.append("%s: never attacked" % tname)
-	if player.arsenal and player.arsenal.strikes == 0:
-		fails.append("%s: no conjured weapon strikes" % tname)
-	print("trial %d %s: attacks=%d cleared=%s parries=%d dodges=%d" % [number, tname, strikes,
-			str(not trials.is_running()), player.parries, player.perfect_dodges])
+	if player.arts.strikes == 0:
+		fails.append("%s: she never threw a blow" % tname)
+	print("trial %d %s: attacks=%d cleared=%s blows=%d dodges=%d" % [number, tname, strikes,
+			str(not trials.is_running()), player.arts.strikes, player.perfect_dodges])
 
 
-func _conjure() -> void:
+func _light() -> void:
 	# Run the actual queue and Imbue inputs before the first wave.
 	_release_all()
 	Input.action_press(&"element_hold")
@@ -157,7 +153,7 @@ func _conjure() -> void:
 
 
 func _release_all() -> void:
-	for a in [&"attack", &"dash", &"move_left", &"move_right", &"move_up", &"move_down"]:
+	for a in [&"attack", &"kick", &"dash", &"move_left", &"move_right", &"move_up", &"move_down"]:
 		Input.action_release(a)
 
 
@@ -182,7 +178,6 @@ func _bot() -> void:
 	_cool -= 1
 	var foes := get_nodes_in_group(&"trial_enemy").filter(func(e): return is_instance_valid(e) and e.hp > 0)
 	if foes.is_empty():
-		Input.action_release(&"shield")
 		return
 	foes.sort_custom(func(a, b): return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
 	var near: Node2D = foes[0]
@@ -192,57 +187,25 @@ func _bot() -> void:
 	for e in foes:
 		var dist: float = e.global_position.distance_to(player.global_position)
 		if e.contact.active and dist < 46.0:
-			if player.arsenal or e.contact.unblockable:
-				if player.state == player.State.MOVE and _cool <= 0:
-					_face(e.global_position - player.global_position)
-					var side: Vector2 = (e.global_position - player.global_position).orthogonal().normalized()
-					_move(side)
-					Input.action_press(&"dash")
-					_cool = 30
-				return
-			if _shield_hold <= 0 and player.state == player.State.MOVE:
+			if player.state == player.State.MOVE and _cool <= 0:
 				_face(e.global_position - player.global_position)
-				_shield_hold = 16
-	if _shield_hold > 0:
-		_shield_hold -= 1
-		Input.action_press(&"shield")
-		return
-	Input.action_release(&"shield")
+				var side: Vector2 = (e.global_position - player.global_position).orthogonal().normalized()
+				_move(side)
+				Input.action_press(&"dash")
+				_cool = 30
+			return
 	if _passive:
 		_face(to)
-		# Let short-range enemies commit to their wind-up. The new
-		# greatsword can otherwise finish them from outside grab range.
-		if d < (25.0 if player.arsenal else 40.0):
+		# Let short-range enemies commit to their wind-up.
+		if d < 25.0:
 			_move(-to.normalized())
-		elif player.arsenal and d > 85.0:
+		elif d > 85.0:
 			_move(to.normalized())
 		return
-	if player.arsenal:
-		# Close to just inside the first cleave. Tap on recovery to chain
-		# without accidentally holding through to the charged stance.
-		if d > 42.0:
-			_move(to.normalized())
-		elif _cool <= 0 and (player.state == player.State.MOVE or (
-				player.state == player.State.ATTACK and player.arsenal.progress >= 0.68)):
-			_move(to.normalized())
-			Input.action_press(&"attack")
-			_cool = 6
-		return
-	# offence: punish an opening
-	var open: bool = near.staggered > 0.0 or near._stun > 0.0 or (near.has_method(&"is_flipped") and near.is_flipped())
-	if near.get(&"state") != null and String(near.get_script().resource_path).ends_with("slime.gd") and near.state == 4:
-		open = true
-	if open or (d < 34.0 and not near.contact.active):
-		_face(to)
-		if d > 26.0:
-			_move(to.normalized())
-		elif _cool <= 0 or player.state == player.State.ATTACK:
-			Input.action_press(&"attack")
-			_cool = 6
-		return
-	# spacing: keep about 44 px, facing the nearest
-	if d > 30.0:
+	# Close in, then punch, punch, kick.
+	if d > 38.0:
 		_move(to.normalized())
-	elif d < 34.0:
-		_move(-to.normalized())
-	_face(to)
+	elif _cool <= 0:
+		_move(to.normalized())
+		Input.action_press(&"kick" if player.arts._clip == "cross" else &"attack")
+		_cool = 6

@@ -1,6 +1,6 @@
 # Elemental Mayhem builder
 
-Draws the directional spell set for The Legend of Kiana from code: 38 spells in 4 modes (forward, area, sword, bow) and 14 reactions. It only draws the pictures and their timing data. It contains no Godot code.
+Draws the directional spell set for The Legend of Kiana from code: 38 spells in 2 modes (forward and area) and 14 reactions. It only draws the pictures and their timing data. It contains no Godot code.
 
 ## Set up (once)
 
@@ -15,8 +15,8 @@ python -m pip install -r requirements.txt
 | Command | What it does |
 |---|---|
 | `python build.py` | shows the help and the list of spells |
-| `python build.py FFF` | draws one spell in all four modes |
-| `python build.py FFF sword` | draws one spell in one mode |
+| `python build.py FFF` | draws one spell in both modes |
+| `python build.py FFF area` | draws one spell in one mode |
 | `python build.py combustion` | draws one reaction |
 | `python build.py all` | draws everything (takes hours) |
 | `python build.py check` | checks everything that has been drawn |
@@ -38,14 +38,14 @@ Three pictures are drawn at a time, at the lowest priority. For more, set `JOBS`
 
 ## Change a spell
 
-- `source/spells/`: one script per spell. `FFF.py` holds forward and area, `FFF_sword.py` the sword, `FFF_bow.py` the bow. Many scripts share code with others, so a change in one can alter several spells.
+- `source/spells/`: one script per spell. `FFF.py` holds forward and area. Many scripts share code with others, so a change in one can alter several spells.
 - `source/lib/`: the shared drawing code (flames, water, ice, rock, lightning, colours, directions).
-- `source/GUIDE_DIRECTIONAL.md`, `GUIDE_AREA.md`, `GUIDE_WEAPONS.md`: the drawing rules.
+- `source/GUIDE_DIRECTIONAL.md`, `GUIDE_AREA.md`: the drawing rules.
 - `integration_notes.md`: how the game should play the files.
 
 ## Add a new effect
 
-1. Copy the script in `source/spells/` that is closest to what you want: `wet_loop.py` or `burn_loop.py` for something on a character, `FFF.py` for a cast, `FFF_sword.py` for a blade, `III_bow.py` for an arrow, `L.py` for a bolt. A lower-case file name is an effect of its own, drawn into `reactions/<name>`.
+1. Copy the script in `source/spells/` that is closest to what you want: `wet_loop.py` or `burn_loop.py` for something on a character, `FFF.py` for a cast, `L.py` for a bolt. A lower-case file name is an effect of its own, drawn into `reactions/<name>`.
 2. Follow the `GUIDE_*.md` rules and look at it with `look.py` while drawing (in `source/`, usage in `source/look.py`), then run `python build.py <name>` and check the contact sheet and GIF next to Kiana.
 3. From the repository root, `python scripts/pack_builder.py reactions/<name>` puts it into the game. `DirectionalPart` plays it.
 
@@ -58,11 +58,11 @@ python -X utf8 animate.py wolf_howl            draws it
 python -X utf8 animate.py wolf_howl install    also copies the frames into the game
 ```
 
-Results go to `characters/`, `contact_sheets/` and `previews/`. The two scripts in `source/characters/` are worked examples: a wolf howl (parts turned at the joints) and a victory salute for Kiana (an arm from another action and a hand-drawn blade). `source/lib/puppet.py` explains the parts. It cannot invent a figure that has no sprite.
+Results go to `characters/`, `contact_sheets/` and `previews/`. `source/characters/wolf_howl.py` is the worked example (parts turned at the joints). `source/lib/puppet.py` explains the parts. It cannot invent a figure that has no sprite.
 
-## Draw the martial artist
+## Draw Kiana
 
-In `source/characters/fighter/`, `python draw.py` draws every clip of the arena's martial arts mage in eight directions and writes the sheets and `joints.json` to `game/assets/rebirth/fighter/`. It takes about three minutes. `python draw.py jab --sheet /tmp/look` draws one clip and a contact sheet to judge it by. The poses are in `clips.py`, the 3D body and ink in `engine/`, the eight drawn heads in `art/`. It needs `numba` as well: `pip install numba`.
+In `source/characters/fighter/`, `python draw.py` draws every clip Kiana has in the arena in eight directions and writes the sheets and `joints.json` to `game/assets/rebirth/fighter/`. It takes about three minutes. `python draw.py jab --sheet /tmp/look` draws one clip and a contact sheet to judge it by. The poses are in `clips.py`, the 3D body and ink in `engine/`, the eight drawn heads in `art/`. When her look changes, `python lib/poses.py` renews her in the builder's own previews. It needs `numba` as well: `pip install numba`.
 
 ## Draw an arena
 
@@ -72,7 +72,7 @@ seconds. `python arenas/props.py /tmp/look all` draws only the props, each into 
 
 ## In this repository
 
-This is the Lead Designer's builder (delivered 2026-12-21). Changed since the delivery: `source/lib/slot.py` also runs on Linux and macOS, `tools/build_gallery.py` prints one line instead of one per undrawn animation, and this file. Added: `source/animate.py`, `source/lib/puppet.py`, `source/characters/`, `source/lib/stage.py` and `source/arenas/`. Everything it draws is ignored by git.
+This is the Lead Designer's builder (delivered 2026-12-21). Changed since the delivery: `source/lib/slot.py` also runs on Linux and macOS, `tools/build_gallery.py` prints one line instead of one per undrawn animation, and this file. Added: `source/animate.py`, `source/lib/puppet.py`, `source/characters/`, `source/lib/stage.py` and `source/arenas/`. Removed on 2026-12-25 with the weapons: the sword and bow modes. Everything it draws is ignored by git.
 
 `source/kiana/` and `source/enemies/` hold sprites from the game. The previews show them, and some scripts use her outline to keep effects off her. They are never drawn into the spell files.
 

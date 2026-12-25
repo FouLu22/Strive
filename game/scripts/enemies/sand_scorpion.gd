@@ -59,7 +59,6 @@ func _ready() -> void:
 	auto_flip = false
 	heart_drop_chance = 0.0
 	glimmer_drop_chance = 0.0
-	arrow_drop_chance = 0.0
 	knockback_resist = 1.0
 	hurtbox.invulnerable_time = 0.2
 	attack_shape.shape = attack_shape.shape.duplicate()
@@ -88,7 +87,7 @@ func set_room_active(on: bool) -> void:
 
 
 func reset_enemy() -> void:
-	_clear_elements()
+	_clear_binding()
 
 
 # ------------------------------------------------------------------ loop
@@ -265,19 +264,9 @@ func _state_sting() -> void:
 ## A kick that ends her punches: it hits harder than the kick alone, whatever that is tuned to.
 func _finishing_kick(hb: Hitbox) -> bool:
 	var kiana := hb.source as Kiana
-	if kiana == null or not kiana.is_martial() or not hb.has_meta(&"own_flash"):
+	if kiana == null or not hb.has_meta(&"own_flash"):
 		return false
-	return kiana.arsenal._clip == "spin_kick" and hb.damage > int(kiana.arsenal.BLOWS.spin_kick.damage)
-
-
-func hook_hit(hook: Node) -> int:
-	if state == S.STUCK:
-		_flip_over((hook as Node2D).global_position)
-		return SunHook.STUN
-	if state == S.FLIPPED:
-		return SunHook.STUN
-	_clang_fx((hook as Node2D).global_position)
-	return SunHook.CLANK
+	return kiana.arts._clip == "spin_kick" and hb.damage > int(kiana.arts.BLOWS.spin_kick.damage)
 
 
 ## Kiana parried the claws: Skarrak is thrown onto its back.
@@ -398,8 +387,6 @@ func _on_hurt(hb: Hitbox) -> void:
 		return
 	if state != S.FLIPPED:
 		# armour: everything else glances off
-		if hb.has_method(&"blocked"):
-			hb.blocked(self)
 		_clang_fx(hb.source.global_position if is_instance_valid(hb.source) else hb.global_position)
 		return
 	if is_instance_valid(hb.source) and hb.source.is_in_group(&"player"):
@@ -416,7 +403,7 @@ func _on_hurt(hb: Hitbox) -> void:
 	if vfx and vfx.has_method(&"hitstop"):
 		vfx.hitstop(0.12 if hp <= 0 else (0.09 if hb.damage >= 4 else 0.05))
 	if hp <= 0:
-		_clear_elements()
+		_clear_binding()
 		_start_dying()
 	elif not frozen and phase == 1 and hp <= max_hp / 2:
 		_enter_phase_two()

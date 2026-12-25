@@ -110,7 +110,6 @@ func _run() -> void:
 		quit(1)
 		return
 	arena = get_first_node_in_group(&"combat_trials")
-	hero.take_style(true)
 	await _frames(5)
 	await _armour()
 	await _finisher()
@@ -128,18 +127,18 @@ func _run() -> void:
 
 func _combo() -> void:
 	await _tap(&"attack")
-	await _until(func() -> bool: return hero.arsenal._clip == "jab" and hero.arsenal._elapsed() >= 4.0, 20)
+	await _until(func() -> bool: return hero.arts._clip == "jab" and hero.arts._elapsed() >= 4.0, 20)
 	await _tap(&"kick")
-	await _until(func() -> bool: return hero.arsenal._clip == "spin_kick", 30)
-	await _until(func() -> bool: return hero.arsenal._clip != "spin_kick" or boss.state == boss.S.FLIPPED, 60)
+	await _until(func() -> bool: return hero.arts._clip == "spin_kick", 30)
+	await _until(func() -> bool: return hero.arts._clip != "spin_kick" or boss.state == boss.S.FLIPPED, 60)
 
 
 func _armour() -> void:
 	await _fresh()
 	hero.hurtbox.set_deferred(&"monitoring", false)
-	var before: int = hero.arsenal.strikes
+	var before: int = hero.arts.strikes
 	await _combo()
-	_check(hero.arsenal.strikes >= before + 2, "a punch and a kick are thrown")
+	_check(hero.arts.strikes >= before + 2, "a punch and a kick are thrown")
 	_check(boss.state == boss.S.CHASE and boss.hp == boss.max_hp, "on its feet its armour turns even a finishing kick")
 
 
@@ -217,7 +216,7 @@ func _fight() -> void:
 		if boss.state in [boss.S.STUCK, boss.S.FLIPPED]:
 			_walk(gap if gap.length() > 34.0 else Vector2.ZERO)
 			if gap.length() < 48.0 and t % 4 == 0:
-				var arts: Node = hero.arsenal
+				var arts: Node = hero.arts
 				_send(&"kick" if arts._clip in ["jab", "cross"] and arts._elapsed() >= 4.0 else &"attack", true)
 		elif boss.state in [boss.S.STING, boss.S.SNAP, boss.S.UNDER, boss.S.ERUPT] and gap.length() < 64.0:
 			_walk(Vector2(-gap.x, -absf(gap.y) if hero.global_position.y > 190.0 else -gap.y))

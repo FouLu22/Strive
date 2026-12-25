@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from dirs import DIRS, LAYERS, Dir
 from export import folder, spec, OUT
 BG = {'sand': (203, 166, 102), 'grass': (96, 134, 78), 'dark': (30, 28, 44), 'bright': (232, 226, 210)}
-RATE = {'idle': 6, 'cast_charge': 8, 'cast_forward': 20, 'cast_hold': 6, 'cast_area': 18, 'attack': 20, 'bow': 16, 'spin': 20, 'imbue_sword': 16, 'imbue_bow': 16, 'cast_raise': 16}; ONCE = {'cast_forward', 'cast_area', 'attack', 'bow', 'spin', 'imbue_sword', 'cast_raise'}
+RATE = {'idle': 6, 'cast_charge': 8, 'cast_forward': 20, 'cast_hold': 6, 'cast_area': 18, 'cast_raise': 16}; ONCE = {'cast_forward', 'cast_area', 'cast_raise'}
 
 
 @lru_cache(4096)

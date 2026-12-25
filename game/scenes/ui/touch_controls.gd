@@ -15,15 +15,11 @@ const STICK_KNOB := preload("res://assets/ui/touch_stick_knob.png")
 ## Buttons: action, label, position from the bottom-right corner, radius scale.
 var buttons_layout: Array = [
 	{"action": &"attack", "label": "A", "pos": Vector2(-34, -40), "scale": 1.25},
-	{"action": &"use_item", "label": "B", "pos": Vector2(-72, -26), "scale": 1.0},
 	{"action": &"kick", "label": "K", "pos": Vector2(-72, -26), "scale": 1.0},
 	{"action": &"dash", "label": "»", "pos": Vector2(-70, -66), "scale": 1.0},
-	{"action": &"shield", "label": "S", "pos": Vector2(-34, -82), "scale": 1.0},
 	{"action": &"interact", "label": "!", "pos": Vector2(-108, -40), "scale": 1.0},
-	{"action": &"item_cycle", "label": "<>", "pos": Vector2(-108, -78), "scale": 0.8},
-	{"action": &"magic", "label": "M", "pos": Vector2(-146, -74), "scale": 1.0},
 	{"action": &"run", "label": "Run", "pos": Vector2(-146, -34), "scale": 0.9, "toggle": true},
-	# Holding M replaces the action pad with the element queue, even before obtaining items.
+	# Holding M replaces the action pad with the element queue.
 	{"action": &"element_hold", "label": "M", "pos": Vector2(-146, -74), "scale": 1.0},
 	{"action": &"element_fire", "label": "F", "pos": Vector2(-34, -40), "scale": 1.0},
 	{"action": &"element_ice", "label": "I", "pos": Vector2(-72, -26), "scale": 1.0},
@@ -46,7 +42,7 @@ var _button_touches: Dictionary = {}  # touch index -> action
 var _pause_button: Button
 var _map_button: Button
 ## Run is a toggle on touch (tap to run, tap again to walk), so one thumb stays on the stick
-## and the other is free for the sword. While it is on, the run action is held.
+## and the other is free for the fight. While it is on, the run action is held.
 var _run_on := false
 
 
@@ -101,14 +97,14 @@ func _build() -> void:
 	_pause_button = Button.new()
 	_pause_button.text = "II"
 	_pause_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_pause_button.position = Vector2(-30 if GameMode.is_arena() else -74, 6)   # left of the HUD item slot
+	_pause_button.position = Vector2(-30, 6)
 	_pause_button.focus_mode = Control.FOCUS_NONE
 	_pause_button.pressed.connect(func(): _pause_menu_call(&"toggle"))
 	add_child(_pause_button)
 	_map_button = Button.new()
 	_map_button.text = "Arena"
 	_map_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_map_button.position = Vector2(-76 if GameMode.is_arena() else -108, 6)   # left of the pause button
+	_map_button.position = Vector2(-76, 6)   # left of the pause button
 	_map_button.focus_mode = Control.FOCUS_NONE
 	_map_button.pressed.connect(func(): ArenaMode.open_menu(get_tree(), "arena"))
 	add_child(_map_button)
@@ -137,36 +133,12 @@ func _process(_delta: float) -> void:
 		_set_stick_visible(false)
 
 
-func _hero_is_martial() -> bool:
-	var hero := get_tree().get_first_node_in_group(&"player")
-	return hero is Kiana and hero.is_martial()
-
-
-## Item buttons only show once Kiana has something for them.
 func _button_available(action: StringName) -> bool:
-	if GameMode.is_arena() and action in [&"shield", &"use_item", &"item_cycle"]:
-		return false
-	if action == &"kick" and not (GameMode.is_arena() and _hero_is_martial()):
-		return false
 	var elements := ElementMagic.world_active(get_tree())
 	if action == &"element_hold":
 		return elements
-	if action == &"magic":
-		return not elements
-	if String(action).begins_with("element_"):
-		return elements and Input.is_action_pressed(&"element_hold")
-	if elements and Input.is_action_pressed(&"element_hold"):
-		return false
-	match action:
-		&"shield": return GameState.has_item(&"shield")
-		&"use_item": return GameState.equipped_item != &""
-		&"item_cycle":
-			var n := 0
-			for id in GameState.owned_items:
-				if GameState.get_item(id).get("equippable", false):
-					n += 1
-			return n > 1
-	return true
+	var held := elements and Input.is_action_pressed(&"element_hold")
+	return held if String(action).begins_with("element_") else not held
 
 
 func _input(event: InputEvent) -> void:
@@ -182,8 +154,8 @@ func _input(event: InputEvent) -> void:
 			_update_stick(event.position)
 			get_viewport().set_input_as_handled()
 		elif _button_touches.has(event.index):
-			if _button_touches[event.index] in [&"magic", &"element_hold"]:
-				return  # keep the wheel open while the other thumb steers
+			if _button_touches[event.index] == &"element_hold":
+				return  # keep the queue open while the other thumb steers
 			# Sliding a thumb onto another button switches to it.
 			var action: Variant = _button_at(event.position)
 			if action != null and action != _button_touches[event.index] and not _is_toggle(action):

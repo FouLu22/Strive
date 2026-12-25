@@ -3,7 +3,7 @@ extends RefCounted
 ## The element combo table: which spell a queue of 1 to 3 elements makes, its damage,
 ## cooldown and what it does. Order never matters: a set is keyed by its elements sorted
 ## as F I L E W (Fire, Ice, Lightning, Earth, Water), e.g. "FEW" = Steam rock.
-## Damage is in sword units (a sword tap deals 2). Tuning table: STUDIO.md "Element magic".
+## Damage is on the scale of her blows (a jab deals 1, a cross 2). Tuning table: STUDIO.md "Element magic".
 
 enum E { FIRE, ICE, LIGHTNING, EARTH, WATER }
 enum Kind { ROCK, ARC, SHARDS, SPRAY }
@@ -90,7 +90,6 @@ const ARSENAL := {
 	"EWW": [4, 4, 7.0],
 }
 const TRIPLE_COOLDOWN := 7.0
-const IMBUE_TIME := [6.0, 8.0, 10.0]
 const AREA_RADIUS := [40.0, 66.0, 104.0]
 const SPRAY_TIME := [0.8, 1.2, 1.5]
 

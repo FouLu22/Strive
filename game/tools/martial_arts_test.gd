@@ -1,7 +1,7 @@
 extends SceneTree
-## Her own hands and feet in the arena (martial_arts.gd), on a real keyboard and a real gamepad: the switch in the
-## Arena menu, jab, cross and spinning heel kick in eight directions, reach, damage, dodging in and out, fire on her
-## fists, spells beside them, and the conjured weapons again afterwards.
+## Her own hands and feet in the arena (martial_arts.gd), on a real keyboard and a real gamepad: the menu
+## pages that name them, jab, cross and spinning heel kick in eight directions, reach, damage, dodging in and out, fire on
+## her fists and spells beside them.
 ##   xvfb-run godot --path game --fixed-fps 60 --script res://tools/martial_arts_test.gd -- /tmp/martial
 ## Prints "MARTIAL ARTS TEST PASS" / "MARTIAL ARTS TEST FAIL: ...".
 const DIRS := ["east", "south_east", "south", "south_west", "west", "north_west", "north", "north_east"]
@@ -98,7 +98,7 @@ func _until(test: Callable, limit := 90) -> int:
 
 
 func _clip() -> String:
-	return hero.arsenal._clip
+	return hero.arts._clip
 
 
 func _run() -> void:
@@ -112,7 +112,7 @@ func _run() -> void:
 		quit(1)
 		return
 	arena = get_first_node_in_group(&"combat_trials")
-	await _switch()
+	await _pages()
 	_art()
 	for device in [false, true]:
 		pad = device
@@ -127,8 +127,7 @@ func _run() -> void:
 	await _directions()
 	await _reach()
 	await _lab()
-	await _switching()
-	await _back_to_weapons()
+	await _interrupted()
 	if _fails.is_empty():
 		print("MARTIAL ARTS TEST PASS")
 		quit(0)
@@ -141,32 +140,11 @@ func _menu() -> Node:
 	return get_first_node_in_group(&"pause_menu")
 
 
-func _style(name: String) -> void:
-	load("res://scripts/systems/arena_mode.gd").open_menu(self, "arena", 0)
-	await process_frame
-	var menu: Control = _menu().arena_menu
-	var row: Control = menu.row("Fighting style")
-	if not row.value_text().contains(name):
-		row.step(1)
-	await process_frame
-	await process_frame
-	_check(menu.row("Fighting style").value_text().contains(name), "the Arena menu says " + name)
-	await _shot("menu_" + name.to_snake_case())
-	_menu().close()
-	await _frames(20)
-
-
-func _switch() -> void:
-	_check(hero.is_martial(), "martial arts are what the game starts with, whatever was picked before that")
-	await _style("Conjured weapons")
-	_check(not hero.is_martial(), "the menu switches to the weapons")
-	await _style("Martial arts")
-	_check(hero.is_martial(), "the menu switches to martial arts")
-	_check(root.get_node("SaveManager").settings.get("fighting_style") == "martial" and load("res://scripts/systems/arena_mode.gd").martial(), "and the choice is kept")
+func _pages() -> void:
 	load("res://scripts/systems/arena_mode.gd").open_menu(self, "controls")
 	await _frames(4)
 	_check(_menu()._pages["controls"].size.y <= 266, "the controls page fits (%s)" % _menu()._pages["controls"].size)
-	_check(_menu()._controls.get_child(0).get_children().any(func(l: Label) -> bool: return l.text == "Punch / Kick"), "and names her punch and kick")
+	_check(_menu()._pages["controls"].find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Punch / Kick"), "and names her punch and kick")
 	await _shot("controls")
 	_menu().close()
 	await _frames(20)
@@ -182,7 +160,7 @@ func _art() -> void:
 			elif frames.get_frame_texture(name, 0).get_size().x != frames.get_frame_texture(name, 0).get_size().y:
 				_check(false, "%s has square cells" % name)
 	for clip: String in PICTURES:
-		_check(hero.arsenal.joints[clip].left.size() == 8 and hero.arsenal.joints[clip].left[0].size() == PICTURES[clip], clip + " knows where her hands are")
+		_check(hero.arts.joints[clip].left.size() == 8 and hero.arts.joints[clip].left[0].size() == PICTURES[clip], clip + " knows where her hands are")
 
 
 func _combo() -> void:
@@ -262,7 +240,7 @@ func _tidy() -> void:
 	paused = false
 	await _until(func() -> bool: return hero.state == hero.State.MOVE)
 	await _frames(20)
-	_check(hero.arsenal.stage == 0 and hero.state == hero.State.MOVE, "a menu forgets the next blow")
+	_check(hero.arts.stage == 0 and hero.state == hero.State.MOVE, "a menu forgets the next blow")
 	await _frames(60)
 	await _tap(&"attack")
 	await _tap(&"kick")
@@ -271,7 +249,7 @@ func _tidy() -> void:
 	paused = false
 	await _until(func() -> bool: return hero.state == hero.State.MOVE)
 	await _frames(20)
-	_check(hero.arsenal.stage == 0 and hero.state == hero.State.MOVE, "however early it was pressed")
+	_check(hero.arts.stage == 0 and hero.state == hero.State.MOVE, "however early it was pressed")
 
 
 ## A whole combo pressed at once lands on one enemy that tries to live: it is caught from the first hit to the last.
@@ -364,12 +342,12 @@ func _blow() -> Hitbox:
 
 ## A dodge without any other press ends without a blow.
 func _plain_dodge(what: String) -> void:
-	var before: int = hero.arsenal.strikes
+	var before: int = hero.arts.strikes
 	_tap(&"dash")
 	await _until(func() -> bool: return hero.state == hero.State.DASH, 8)
 	var dodged: bool = hero.state == hero.State.DASH
 	var struck := await _until(func() -> bool: return hero.state == hero.State.ATTACK, 50)
-	_check(dodged and struck < 0 and hero.arsenal.strikes == before, what)
+	_check(dodged and struck < 0 and hero.arts.strikes == before, what)
 	await _frames(20)
 
 
@@ -389,12 +367,12 @@ func _cast(elements: Array, how := &"") -> void:
 
 func _fire() -> void:
 	await _reset()
-	var before: int = hero.arsenal.strikes
+	var before: int = hero.arts.strikes
 	await _cast([&"element_fire"], &"element_imbue")
-	_check(hero.arsenal.weapon == "F", "Imbue sets her fists alight")
+	_check(hero.arts.element == "F", "Imbue sets her fists alight")
 	await _frames(20)
-	_check(hero.arsenal.strikes == before and hero.state == hero.State.MOVE, "and the buttons of the element pad throw no blow")
-	_check(not hero.arsenal.flame._flames.is_empty(), "the flames are drawn")
+	_check(hero.arts.strikes == before and hero.state == hero.State.MOVE, "and the buttons of the element pad throw no blow")
+	_check(not hero.arts.flame._flames.is_empty(), "the flames are drawn")
 	var foe := _foe(Vector2(40, 0))
 	await _frames(5)
 	_tap(&"attack")
@@ -403,7 +381,7 @@ func _fire() -> void:
 	await _shot("fire_" + ("pad" if pad else "keys"))
 	await _reset()
 	await _cast([&"element_ice"], &"element_imbue")
-	_check(hero.arsenal.weapon == "F", "the other elements wait for their turn")
+	_check(hero.arts.element == "F", "the other elements wait for their turn")
 	await _cast([&"element_clear"])
 	await _reset()
 	foe = _foe(Vector2(60, 0))
@@ -413,7 +391,7 @@ func _fire() -> void:
 	hero.elements.cancel()
 	await _reset()
 	await _cast([], &"element_imbue")
-	_check(hero.arsenal.weapon == "", "an empty Imbue puts the fire out")
+	_check(hero.arts.element == "", "an empty Imbue puts the fire out")
 
 
 func _directions() -> void:
@@ -469,7 +447,7 @@ func _reach() -> void:
 func _lab() -> void:
 	await _reset()
 	var lab: Node = arena.lab
-	_check(lab.arsenal_modes()[6] == "Heel kick", "the lab lists her blows")
+	_check(lab.MODES[6] == "Heel kick", "the lab lists her blows")
 	var elements: Array = lab.keys
 	for run in [["F", 4, "jab"], ["F", 5, "cross"], ["F", 6, "spin_kick"], ["I", 4, ""]]:
 		lab.spell = elements.find(run[0])
@@ -477,7 +455,7 @@ func _lab() -> void:
 		lab._remaining = 1
 		lab._wait = 0.0
 		var began := await _until(func() -> bool:
-			lab._arsenal_step(hero)
+			lab._run_step(hero)
 			lab._wait = maxf(0.0, lab._wait - 1.0 / 60.0)
 			return hero.state == hero.State.ATTACK, 60)
 		if run[2] == "":
@@ -487,38 +465,19 @@ func _lab() -> void:
 		await _frames(60)
 	lab.mode = 0
 	lab._remaining = 0
-	hero.arsenal.conjure("")
+	hero.arts.imbue("")
 
 
-## Both ways in the middle of a step, a blow and a dodge.
-func _switching() -> void:
-	for action: StringName in [&"move_right", &"attack", &"dash"]:
-		for to_fists in [false, true]:
+## Putting out and lighting the fire in the middle of a step, a blow and a dodge leaves her standing.
+func _interrupted() -> void:
+	for action: StringName in [&"move_right", &"attack", &"kick", &"dash"]:
+		for key in ["F", ""]:
 			await _reset()
-			if not hero.is_martial():
-				hero.arsenal.conjure("F")
-				await _frames(30)
 			_send(action, true)
 			await _frames(6)
 			_send(action, false)
-			hero.take_style(to_fists)
-			await _frames(2)
-			_check(hero.is_martial() == to_fists and hero.state == hero.State.MOVE, "switches during %s" % action)
-
-
-func _back_to_weapons() -> void:
-	await _reset()
-	await _tap(&"kick")
-	await _style("Conjured weapons")
-	_check(not hero.is_martial() and hero.state == hero.State.MOVE, "switching in the middle of a kick is safe")
-	hero.arsenal.conjure("F")
-	await _frames(30)
-	var foe := _foe(Vector2(40, 0))
-	await _frames(5)
-	_tap(&"attack")
-	await _until(func() -> bool: return foe.hp < 100)
-	_check(foe.hp < 100 and String(hero.sprite.animation).begins_with("arsenal_fire"), "the greatsword is back")
-	await _reset()
-	_tap(&"kick")
-	await _frames(10)
-	_check(hero.state == hero.State.MOVE, "the kick button does nothing with weapons")
+			_check(hero.arts.imbue(key) and hero.arts.element == key, "her fists change during %s" % action)
+			await _until(func() -> bool: return hero.state == hero.State.MOVE)
+			await _frames(20)
+			var stands := "ready" if action in [&"attack", &"kick"] else "idle"   # after a blow her guard stays up
+			_check(hero.state == hero.State.MOVE and String(hero.sprite.animation).begins_with(stands), "and she stands again (%s)" % hero.sprite.animation)

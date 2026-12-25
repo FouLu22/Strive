@@ -3,6 +3,30 @@
 Moved out of [PRODUCTION.md](../../PRODUCTION.md) on 2026-12-18 so threads only read the current goal.
 Newest first. Asset paths and PixelLab IDs here are still valid references.
 
+(The weapons and the red-scarf mage below were removed on 2026-12-25.)
+
+## 22 Visual Rebirth II · The Conjured Arsenal
+
+The Mage and five weapons are ready for a local Arena playtest.
+In progress: [martial arts with magic combos](../arena-mode.md#martial-arts), step 1 of 5, second version. The game starts
+with it. Judge the reach, speed and look of the jab, cross and spinning heel kick before step 2.
+Next: remove the other two Kianas and the weapons (Lead Designer, 2026-12-25).
+
+For the weapons pick M, Character, "Fighting style". Hold Space, tap L then H and release Space to equip the Inferno Greatsword.
+Use M for Combat Lab and the Animation Inspector. The [elemental guide](../arena-elements.md)
+lists the 38 spell recipes, self casts and reactions.
+
+All 13 Arena suites passed on Godot 4.8. The rendered checks included all 168 attack
+cases, 20 switches and a separate 64-check input route. Memory stayed flat across five
+extra groups after releasing recipe textures at practice reset. Native Windows and
+hardware-accelerated Web booted correctly. The standard software Web export fell
+below the 50 FPS check. The original world was removed on 2026-12-25 (DECISIONS.md).
+
+**Next playtest** — Wet a target, freeze it and switch into a hammer slam. Try the
+same opening with daggers. Compare input timing, knockback and the clarity of each
+reaction before expanding the arsenal. Review north-facing grips and sprint readability.
+The remaining enemy roster, full VFX review and physical-device tests are open.
+
 ## 21 Arena First · Visual Rebirth
 
 The [Version C courtyard](../visual-rebirth.md) opens directly with one
@@ -38,7 +62,7 @@ at Kiana's walk, run, dash and shield in the Animation Inspector with "All eight
 
 ## 19 Kiana animation polish
 
-Check [weapon poses and transitions](../animation-polish.md) in Willowbrook
+Check weapon poses and transitions in Willowbrook
 and the Training Ground. Use the Spell Laboratory's Animation Inspector to
 step the charge walk and compare it with idle. Existing source art stays intact.
 
@@ -49,7 +73,7 @@ Check whether the shared front and rear poses read clearly on diagonal attacks.
 
 ## 18 Guardian Sword
 
-Playtest [eight-direction sword combat](../guardian-sword.md) in Willowbrook
+Playtest eight-direction sword combat in Willowbrook
 and the Training Ground. Standard and infused attacks share the supplied body
 clips. The original magic sheets, weapon requirements and sandbox saves remain intact.
 
@@ -122,7 +146,7 @@ or lava on the ground, and those react: lightning electrifies water, ice freezes
 steam. Frozen foes shatter, burning foes explode, and wet packs conduct. Each combo also changes the
 sword and the bow. Arena Tools gained groups of up to 20 foes, a practice dummy, a DPS readout,
 infinite health and camera shake. Everything stays inside the training ground. Details:
-[spells](../elemental-mayhem.md), [imbues](../mayhem-weapons.md), STUDIO.md "Element magic".
+[spells](../elemental-mayhem.md), imbues, STUDIO.md "Element magic".
 
 **Next playtest** — Pause and pick To Arena (or F9 in a debug build). Spawn a mixed group of 10. Try Water x3 then
 Lightning x3, Ice x3 into a heavy sword hit, and Fire x2 + Earth. Are two-element casts still worth
