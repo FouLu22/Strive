@@ -55,6 +55,12 @@ func _wall() -> float:
 	return snappedf(main.player.global_position.x, 0.01)
 
 
+func _dummies_match(trials: Node) -> bool:
+	var dummy: Node = trials.spawn_practice(0, Vector2(120, 120), true)
+	var post: Sprite2D = main.area.entities().get_node("PracticePost0/Sprite")
+	return dummy.sprite.sprite_frames.get_frame_texture(&"idle", 0) == post.texture
+
+
 func _run() -> void:
 	OS.set_environment("KIANA_ARENA", "moonwell")
 	change_scene_to_file("res://scenes/core/boot.tscn")
@@ -87,6 +93,9 @@ func _run() -> void:
 		await _frames(8)
 	_check(stage._tinted.size() <= 65, "enemies that are gone are forgotten (%d)" % stage._tinted.size())
 
+	_check(_dummies_match(trials), "a dummy from the menu looks like the ones of the Moonwell")
+	trials.clear_practice()
+
 	var hero: Node = main.player
 	main.restart_arena()
 	await _settle(hero)
@@ -98,6 +107,7 @@ func _run() -> void:
 	await _settle(hero)
 	stage = _look()
 	_check(stage != null and stage.name == "Courtyard", "the first courtyard still loads")
+	_check(_dummies_match(get_first_node_in_group(&"combat_trials")), "and like the ones of the courtyard")
 	_check(main.player.sprite.self_modulate == Color.WHITE, "no tint is left on the mage")
 	_check(await _wall() == wall, "both arenas have the same wall")
 	if _fails.is_empty():

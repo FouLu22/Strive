@@ -1,6 +1,6 @@
 """The Moonwell: a stone terrace in a turquoise pool under blossom trees. Everything here is drawn by code.
 
-    python arenas/moonwell.py [output folder]        (from source/, about ten seconds)
+    python arenas/moonwell.py [output folder]        (from source/, about twenty seconds)
 
 960x540 art pixels, two per game unit. The walkable floor is FLOOR; the collision tiles in training_ground.tscn
 end there, so scenery that stands on the floor may only overlap its edge.
@@ -13,7 +13,8 @@ from PIL import Image
 from scipy import ndimage as nd
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "lib"))
+sys.path[:0] = [str(HERE.parent / "lib"), str(HERE)]
+import props  # noqa: E402
 from stage import NAMES, Stage, noise  # noqa: E402
 
 FLOOR = (60, 88, 900, 456)      # feet reach y 462
@@ -57,46 +58,11 @@ def cliff(s):
 
 
 def shrine(s):
-    """The moon gate in the middle of the cliff."""
-    x0, x1 = 384, 576
-    s.blockwork((x0, 26, x1, 90), 13, (24, 38), "slab", .5, .75, .9)
-    arch = np.hypot((s.xx - 480) / 58, (s.yy - 66) / 58)
-    s.put((arch < 1.0) & (s.yy < 88), "slab", .74 - .2 * (s.yy / 88), -.2, .3, .9)
-    s.put((arch < .97) & (arch > .93) & (s.yy < 88), "slab", .2, 0, .3, .9)
-    seg = np.abs(((np.degrees(np.arctan2(s.yy - 66, s.xx - 480)) + 360) % 18) - 9) > 8.2
-    s.put((arch < 1.0) & (arch > .8) & seg & (s.yy < 88), "slab", .22, 0, .3, .9)
-    s.put((arch < .80) & (s.yy < 88), "gold", np.clip(.72 - .4 * (s.xx - 430) / 100, .2, .9), -.3, .2, .9)
-    s.put((arch < .76) & (s.yy < 88), "inlay", .1 + .3 * (s.yy / 88), 0, .4, .8)
-    # The moon: a crescent that glows, inside a ring of stars.
-    disc, bite = np.hypot(s.xx - 480, s.yy - 54) < 24, np.hypot(s.xx - 489, s.yy - 48) < 20
-    s.put(disc, "inlay", .32, 0, .3, .8)
-    s.put(disc & ~bite, "gem", np.clip(.95 - .012 * (s.xx - 456), 0, 1), 0, .2, .8, glow=1)
-    for x, y, r in [(490, 46, 4), (498, 58, 2), (446, 40, 2), (514, 40, 2), (444, 66, 2), (516, 66, 2)]:
-        star = np.abs(s.xx - x) + np.abs(s.yy - y) <= r
-        s.put(star & ((np.abs(s.xx - x) < 1) | (np.abs(s.yy - y) < 1) | (r < 3)), "gem", .95, 0, 0, .8, glow=1)
+    """The moon gate in the middle of the cliff, between two tall pillars."""
+    props.shrine_front().stand(s, 382, 3, .85)
     for side in (-1, 1):
-        cx = 480 + side * 82
-        pillar(s, cx, 92, 30, 74)
-    s.put((s.yy >= 88) & (s.yy < 95) & (np.abs(s.xx - 480) < 100), "slab", .78, 0, -.4, .3)
-    s.put((s.yy >= 95) & (s.yy < 99) & (np.abs(s.xx - 480) < 100), "slab", .3, 0, .8, .3)
-
-
-def pillar(s, cx, foot, w, tall, banded=True):
-    u = (s.xx - cx) / (w / 2)
-    m = (np.abs(u) < 1) & (s.yy > foot - tall) & (s.yy <= foot)
-    s.put(m, "slab", np.clip(.62 - .3 * u, .12, .8), u * .8, .3, .9)
-    s.put(m & (np.abs(u) > .9), "slab", .05, u * .8, .3, .9)
-    for y, t in [(foot - tall, 8), (foot - 9, 9)]:
-        cap = (np.abs(s.xx - cx) < w / 2 + 4) & (s.yy > y - 2) & (s.yy <= y + t)
-        s.put(cap, "slab", np.clip(.7 - .25 * u, .2, .9), u * .6, .2, .95)
-        s.put(cap & (s.yy < y + 1), "slab", .93, 0, -.6, .95)
-        s.put(cap & (s.yy > y + t - 2), "slab", .1, 0, .8, .95)
-    if banded:
-        y = foot - tall // 2
-        s.put(m & (np.abs(s.yy - y) < 7), "gold", np.clip(.62 - .35 * u, .1, .9), u * .8, .2, .9)
-        s.put(m & (np.abs(s.yy - y) < 5), "inlay", np.clip(.5 - .3 * u, .1, .8), u * .8, .2, .9)
-        gem = np.abs(s.xx - cx) + np.abs(s.yy - y) * .8 < 4.5
-        s.put(gem, "gem", np.clip(.7 - .1 * (s.xx - cx) - .06 * (s.yy - y), .2, 1), 0, 0, .9, glow=.67)
+        props.pillar(78, 14, 33 + side).stand(s, 480 + side * 82 - 22, 11, .9)
+    s.put((s.yy >= 93) & (s.yy < 97) & (np.abs(s.xx - 480) < 100), "slab", .3, 0, .8, .3)
 
 
 def terrace(s):
@@ -108,16 +74,7 @@ def terrace(s):
         kerb(s, box, True)
     for box in [(x0 - 8, y0 + 2, x0 + 6, y1 + 6), (x1 - 6, y0 + 2, x1 + 8, y1 + 6)]:
         kerb(s, box, False)
-    s.blockwork((x0 - 8, y1 + 6, x1 + 8, y1 + 36), 12, (22, 40), "slab", .4)
-    wall = (s.yy >= y1 + 6) & (s.yy < y1 + 11) & (s.xx > x0 - 8) & (s.xx < x1 + 8)
-    s.shade(wall, -.16)
-    # A band of tiles along the front wall.
-    for x in range(x0 + 12, x1 - 10, 38):
-        if STAIRS[0] - 40 < x < STAIRS[1] + 22:
-            continue
-        d = np.abs(s.xx - x) + np.abs(s.yy - (y1 + 20)) * 1.3
-        s.put(d < 9, "gold", np.where(s.xx + s.yy < x + y1 + 20, .7, .42), 0, .7, .5)
-        s.put(d < 6.5, "inlay", np.where(s.xx + s.yy < x + y1 + 20, .7, .4), 0, .7, .5)
+    props.front_wall(x1 - x0 + 16, (STAIRS[0] - x0 - 20, STAIRS[1] - x0 + 36)).stand(s, x0 - 8, y1 + 1, .5)
 
 
 def kerb(s, box, flat):
@@ -180,74 +137,19 @@ def medallion(s):
 
 def stairs(s):
     x0, x1 = STAIRS
-    y = FLOOR[3] + 4
-    for i in range(7):
-        h = 13
-        m = (s.xx >= x0) & (s.xx < x1) & (s.yy >= y) & (s.yy < y + h)
-        s.put(m & (s.yy < y + 8), "slab", .82 - .05 * i, 0, -.2, .1)
-        s.put(m & (s.yy < y + 1), "slab", .97, 0, -.5, .1)
-        s.put(m & (s.yy >= y + 8), "slab", .3 - .02 * i, 0, .8, .1)
-        for x in range(x0 + 20 + 17 * (i % 2), x1, 38):
-            s.put(m & (s.xx == x), "slab", .22)
-        y += h
+    props.moon_stairs(x1 - x0).stand(s, x0, FLOOR[3] + 2, .1)
     for cx in (x0 - 12, x1 + 12):
-        pillar(s, cx, 526, 30, 42)
-        orb(s, cx, 474)
-    gate(s, x0 + 2, x1 - 2, 486)
-
-
-def gate(s, x0, x1, foot):
-    """A low closed gate across the stairs: nobody leaves this way, and it has to look like it."""
-    mid = (x0 + x1) / 2
-    x = s.xx - mid
-    span = (s.xx >= x0) & (s.xx < x1)
-    rails = span & ((np.abs(s.yy - foot + 20) < 2.5) | (np.abs(s.yy - foot + 5) < 2.5))
-    bars = span & (np.abs((np.abs(x) % 20) - 10) < 2) & (s.yy > foot - 25) & (s.yy <= foot)
-    disc = np.hypot(x, s.yy - foot + 13)
-    s.put(nd.binary_dilation(rails | bars, iterations=1) | (disc < 16), "ink", .3, 0, 0, .5)
-    s.put(bars, "gold", np.where((x % 20) < 10, .5, .25), 0, .3, .5)
-    s.put(rails, "gold", np.where((s.yy - foot + 22) % 15 < 1.5, .6, .3), 0, .1, .5)
-    s.put(disc < 14.5, "gold", np.where(x + s.yy - foot + 13 < 0, .78, .42), 0, .2, .5)
-    s.put(disc < 11.5, "inlay", .2, 0, .3, .5)
-    s.put((disc < 9) & ~(np.hypot(x - 4, s.yy - foot + 16) < 7.5), "gem", .8, 0, 0, .5, glow=.67)
-
-
-def orb(s, cx, cy):
-    """A moonstone on a gold cup: the light by the stairs."""
-    s.put((np.abs(s.xx - cx) < 10 - (s.yy - cy - 8) * .5) & (s.yy > cy + 6) & (s.yy < cy + 13), "gold", np.clip(.7 - .06 * (s.xx - cx), .1, .95), 0, .3, .9)
-    d = np.hypot(s.xx - cx, s.yy - cy)
-    s.put(d < 11.5, "ink", .5, 0, 0, .9)
-    s.put(d < 10.5, "gem", np.clip(.68 - .035 * (s.xx - cx) - .045 * (s.yy - cy), .2, 1), 0, 0, .9, glow=1)
-
-
-def lantern(s, cx, foot):
-    """A stone lantern with a warm flame."""
-    base = lambda w, y0, y1: (np.abs(s.xx - cx) < w) & (s.yy > foot - y1) & (s.yy <= foot - y0)
-    shape = base(17, 0, 7) | base(13, 7, 11) | base(7, 11, 34) | base(15, 34, 39) | base(13, 39, 60) | base(19, 60, 65)
-    roof = (s.yy > foot - 78) & (s.yy <= foot - 63) & (np.abs(s.xx - cx) < (s.yy - foot + 80) * 1.35)
-    s.put(nd.binary_dilation(shape | roof), "ink", .3, 0, 0, .8)
-    u = (s.xx - cx) / 17
-    s.put(shape, "slab", np.clip(.58 - .28 * u, .1, .9), u * .7, .4, .8)
-    for w, y in [(17, 7), (15, 39), (13, 11)]:
-        s.put(base(w, y - 2, y), "slab", .92, -.2, -.6, .8)
-    s.put(roof, "slab", np.clip(.6 - .5 * u, .15, .95), u * .8, -.2, .8)
-    s.put(roof & (((s.xx - cx) * 1.0) % 7 < 1), "slab", .25, u, 0, .8)
-    s.put(base(19, 62, 65), "gold", np.clip(.66 - .3 * u, .1, .9), u * .5, .3, .8)
-    s.put((np.abs(s.xx - cx) + np.abs(s.yy - foot + 79) < 5), "gold", np.clip(.7 - .1 * (s.xx - cx), .1, .95), 0, 0, .8)
-    pane = base(10, 41, 58)
-    s.put(pane, "gold", .1, 0, .3, .8)
-    d = np.hypot((s.xx - cx) / 8.5, (s.yy - foot + 48) / 10)
-    s.put(pane & (d < 1.1), "gold", np.clip(1.06 - d * .55, .3, 1), 0, 0, .8, glow=1)
-    s.put(pane & (np.abs(np.abs(s.xx - cx) - 4) < 1), "ink", .3, 0, 0, .8)
-    s.put(base(10, 49, 50), "ink", .3, 0, 0, .8)
+        props.pillar(40, 12, 35 + cx % 2).stand(s, cx - 22, 482, .8)
+        props.moon_orb().stand(s, cx - 17, 455, .9)
+    props.moon_gate().stand(s, (x0 + x1) // 2 - 82, 448, .5)      # nobody leaves this way, and it has to look like it
 
 
 def banks(s):
     """Rocks and islets in the pool, east, west and south."""
     for x, y, rx, ry in [(14, 236, 24, 22), (34, 254, 13, 11), (6, 412, 22, 20), (30, 330, 25, 10), (946, 224, 23, 24), (924, 246, 12, 11), (956, 408, 24, 21), (930, 330, 25, 10),
                          (150, 528, 20, 14), (262, 536, 27, 16), (706, 534, 24, 15), (820, 526, 19, 13), (330, 512, 11, 8), (636, 514, 12, 9)]:
-        s.rock(x, y, rx, ry, "rock", .52)
-        s.meadow(s.drawn & (np.hypot((s.xx - x) / rx, (s.yy - (y - 1.55 * ry)) / (ry * .42)) < .85), .6)
+        rock = props.islet(rx, ry, int(x + y))
+        rock.stand(s, int(x - rock.w / 2), int(y - rock.h + 3), .5)
 
 
 def lilies(s):
@@ -306,20 +208,12 @@ def vines(s):
 def tree(s, x, y, flip):
     """The trunk stands on its own islet by the corner of the terrace and leans in under its crown."""
     root = (x - 48 * flip, y + 88)
-    s.rock(root[0], root[1] + 14, 30, 13, "rock", .5)
+    rock = props.islet(32, 14, 300 + flip)
+    rock.stand(s, int(root[0] - rock.w / 2), int(root[1] + 17 - rock.h), .5)
     s.meadow(np.hypot((s.xx - root[0]) / 28, (s.yy - root[1] + 2) / 8) < 1, .6)
-    limbs = [((root[0], root[1]), (x - 40 * flip, y + 40), (x - 2 * flip, y - 6), 13, 6),
-             ((x - 36 * flip, y + 42), (x - 44 * flip, y + 10), (x - 56 * flip, y - 10), 8, 4)]
-    limbs += [((root[0], root[1] - 8), (root[0] + k * 9, root[1] - 2), (root[0] + k * 21, root[1] + 5 + abs(k)), 6, 1.6) for k in (-1, .2, 1)]
-    for a, b, c, r0, r1 in limbs:
-        for t in np.linspace(0, 1, 60):
-            px, py = [(1 - t) ** 2 * a[i] + 2 * t * (1 - t) * b[i] + t * t * c[i] for i in (0, 1)]
-            r = r0 + (r1 - r0) * t ** .7
-            d = np.hypot(s.xx - px, s.yy - py)
-            u, v = (s.xx - px) / r, (s.yy - py) / r
-            s.put((d < r + 1.2) & (s.mat != NAMES.index("wood")), "ink", .3, 0, 0, 1)
-            grain = .13 * (np.sin(s.xx * .95 - (s.yy + flip * s.xx) * .22) > .35)
-            s.put(d < r, "wood", np.clip(.6 - .3 * u - .1 * v - grain, .1, .95), u * .8, .1, 1)
+    props.tree_trunk(flip).stand(s, root[0] - (52 if flip > 0 else 98), root[1] - 126, 1)
+    # Blossom on the tips of the branches. It belongs to the painting: in front it would hide the mage in the corner.
+    s.foliage([(x + 12 * flip, y - 1, 20, 13), (x + 30 * flip, y - 16, 20, 15)], "bloom", "bloom", .085, 1, .6, .5, .1)
 
 
 def crown(s, x, y, flip):
@@ -376,67 +270,6 @@ def lamplight(s, folder):
     Image.fromarray(np.dstack(out + [np.zeros_like(s.sun)]).astype(np.uint8)).save(Path(folder) / "lamplight.png")
 
 
-def training_post():
-    """The practice dummy: a straw figure on a post, with a moon target. Its feet are 5 px above the lower edge."""
-    s = Stage(68, 88, 5)
-    s.drawn[:] = False
-    x, y = s.xx - 34, s.yy
-    ball = lambda cx, cy, rx, ry: np.hypot((s.xx - cx) / rx, (y - cy) / ry) < 1
-    box = lambda w, a, b: (np.abs(x) < w) & (y >= a) & (y < b)
-    arms = (np.abs(x) < 31) & (np.abs(y - 36 - .05 * np.abs(x)) < 3)
-    whole = [box(3.5, 50, 82), arms, ball(34, 45, 15, 17), ball(34, 20, 10.5, 11)]
-    s.put(nd.binary_dilation(np.any(whole, 0)), "ink", .4)
-    s.put(whole[0], "wood", np.clip(.55 - .12 * x, .1, .95))
-    s.put(whole[1], "wood", np.clip(.8 - .16 * (y - 34), .1, .95))
-    straw = s.noise((7, 2), 1)
-    for part, cx, cy, r in [(whole[2], 34, 45, 16), (whole[3], 34, 20, 11)]:
-        s.put(part, "wood", np.clip(.74 - .3 * (s.xx - cx) / r - .28 * (y - cy) / r + .22 * (straw - .5), .2, 1))
-    for cy in (31, 57):
-        s.put(whole[2] & (np.abs(y - cy) < 2), "bloom", np.clip(.42 - .02 * x, .1, .8))
-    for r, name, t in [(11, "ink", .5), (10, "slab", .85), (8, "inlay", .4), (4.6, "slab", .92), (2.4, "gem", .7)]:
-        s.put(np.hypot(x, y - 45) < r, name, t)
-    s.put((np.hypot(x, y - 45) < 8) & (np.hypot(x, y - 45) > 4.6) & (x + y < 41), "inlay", .66)
-    for side in (-1, 1):         # straw hands, blue rags and two stitched eyes
-        for k in range(-2, 3):
-            s.put((np.abs(x - side * (29 + np.abs(k) * -.6)) < 3) & (np.abs(y - 38 - k * 1.4) < .8), "gold", .62 + .06 * k)
-        s.put((np.abs(x - side * 21) < 4) & (y > 32) & (y < 45 - np.abs(x - side * 21) + 2 * (s.xx % 2)), "inlay", np.where(x < side * 21, .5, .3))
-        s.put((np.abs(x - side * 4) < 1.2) & (np.abs(y - 21) < 2), "ink", 0)
-    hood = ball(34, 17, 12.5, 11) & (y < 17 + .05 * x * x)
-    s.put(nd.binary_dilation(hood) & (y < 24), "ink", .3)
-    s.put(hood, "inlay", np.clip(.5 - .035 * x - .03 * (y - 14), .15, .85))
-    s.put(hood & (np.abs(y - 15 - .05 * x * x) < 1.2), "gold", .66)
-    for k in range(14):
-        s.blade(int(34 + s.rng.integers(-13, 14)), 84, int(s.rng.integers(4, 9)), s.rng.uniform(.4, .8))
-    return s
-
-
-def sign(foes=False):
-    """A small standing stone: a glowing moon for the controls, three claw marks for the enemies."""
-    s = Stage(40, 58, 9)
-    s.drawn[:] = False
-    x, y = s.xx - 20, s.yy
-    slab = (np.abs(x) < 15) & (y > 8) & (y < 50) & (np.hypot(x / 15, (y - 22) / 15) < 1.02 + 9 * (y > 22))
-    foot = (np.abs(x) < 18) & (y >= 47) & (y < 54)
-    s.put(nd.binary_dilation(slab | foot), "ink", .4)
-    s.put(slab, "slab", np.clip(.62 - .014 * x - .004 * (y - 20), .1, .9))
-    s.put(slab & ~nd.shift(slab, (2, 2), order=0), "slab", .95)
-    s.put(slab & ~nd.shift(slab, (-2, -2), order=0), "slab", .3)
-    s.put(foot, "slab", np.where(y < 49, .92, .48 - .008 * x))
-    s.put((np.abs(x) < 10) & (np.abs(y - 41) < 1), "gold", .55)
-    for row, w in [(33, 8), (36.5, 6)]:
-        s.put((np.abs(x) < w) & (np.abs(y - row) < .8) & (s.xx % 5 > 0), "slab", .3)
-    s.put(np.hypot(x, y - 21) < 8.4, "gold", np.where(x + y < 21, .75, .45))
-    s.put(np.hypot(x, y - 21) < 7, "inlay", .25)
-    if foes:
-        claws = np.any([np.abs(x + (y - 21) * .45 - k) < 1 for k in (-4.4, 0, 4.4)], 0)
-        s.put(claws & (np.hypot(x, y - 21) < 6.4), "bloom", .6)
-    else:
-        s.put((np.hypot(x, y - 21) < 6) & ~(np.hypot(x - 2.5, y - 19) < 5), "gem", .75)
-    for k in range(10):
-        s.blade(int(20 + s.rng.choice([-1, 1]) * s.rng.integers(6, 18)), 55, int(s.rng.integers(3, 8)), s.rng.uniform(.4, .8))
-    return s
-
-
 def main(folder):
     s = Stage(seed=11)
     bed(s)
@@ -458,7 +291,7 @@ def main(folder):
     solid = s.drawn.copy()
     for x, y in LANTERNS:
         before = s.height.copy()
-        lantern(s, x, y)
+        props.lantern().stand(s, x - 28, y - 92, .8)
         s.shadow((s.height > .75) & (before < .7) & (s.yy > y - 12), 1.6, .55, 26)
     solid |= s.drawn
     s.pool(~solid & ~s.fall)
@@ -476,8 +309,7 @@ def main(folder):
     f.save(folder, alpha=True)
     sway = np.where(f.drawn, np.clip(np.round(f.sway * 3), 0, 3) * 85, 0).astype(np.uint8)
     Image.fromarray(sway).save(Path(folder) / "front_sway.png")
-    for name, prop in [("post", training_post()), ("sign", sign()), ("sign_foes", sign(True))]:
-        prop.save(folder, alpha=True, name=name)
+    props.main(folder)
 
 
 if __name__ == "__main__":

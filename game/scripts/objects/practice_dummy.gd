@@ -8,7 +8,7 @@ func _ready() -> void:
 	knockback_resist = 1.0
 	var frames := SpriteFrames.new()
 	frames.add_animation(&"idle")
-	var texture: Texture2D = load("res://assets/rebirth/arena_post.png") if GameMode.is_arena() else POST
+	var texture: Texture2D = load(ArenaMode.post()) if GameMode.is_arena() else POST
 	frames.add_frame(&"idle", texture)
 	sprite.sprite_frames = frames
 	sprite.position.y = -floorf(texture.get_height() * 0.5)
