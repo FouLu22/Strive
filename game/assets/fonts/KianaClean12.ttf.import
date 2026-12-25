@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/KianaClean12.ttf-a907c91ab403510b5dbd88807881
 [params]
 
 Rendering=null
-antialiasing=0
+antialiasing=1
 generate_mipmaps=false
 disable_embedded_bitmaps=true
 multichannel_signed_distance_field=false

@@ -6,6 +6,8 @@
     -> game/assets/fonts/KianaRound16.ttf   titles, 16 px, strokes of 2 px: the pen paths in ROUND
 
 Use them at exactly those sizes or whole multiples, so every font pixel is a screen pixel.
+Their .import files keep antialiasing on: whole multiples stay hard-edged, and in a window
+smaller than 960x540 thin strokes fade a little instead of dropping out.
 Both have the line height, and at most the letter widths, of the fonts they replaced on
 2026-12-25, so no panel had to change.
 """
