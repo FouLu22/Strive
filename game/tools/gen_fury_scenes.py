@@ -27,6 +27,10 @@ FOES = {
     "banshee_reaper": ("BansheeReaper", 60, 4, 6, 1.0, 44.0, True, {"display_name": '"Banshee Reaper"'}),
 }
 
+# Drawn by tools/vfx/elemental_mayhem/source/characters/foes with twice the game's pixels.
+# name: sprite height, half of what the feet stand below the middle of the picture
+FINE = {"fox_girl": -23}
+
 TEMPLATE = """[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/fury/{name}.gd" id="1"]
@@ -61,7 +65,7 @@ polygon = PackedVector2Array({shadow})
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, {sy})
-sprite_frames = ExtResource("2")
+{fine}sprite_frames = ExtResource("2")
 animation = &"idle_south"
 
 [node name="Body" type="CollisionShape2D" parent="."]
@@ -103,7 +107,8 @@ for name, (node, hp, dmg, poise, kr, speed, boss, extra) in FOES.items():
         body=12 if boss else 6, hw=36 if boss else 20, hh=54 if boss else 30,
         hy=-26 if boss else -14, contact=16 if boss else 9,
         # feet sit on the canvas bottom row: sprite centre = -(canvas/2) + 1
-        sy=-39 if boss else -23,
+        sy=FINE.get(name, -39 if boss else -23),
+        fine="scale = Vector2(0.5, 0.5)\n" if name in FINE else "",
         shadow=shadow(18, 5) if boss else shadow(10, 3))
     path = os.path.join(ROOT, "scenes", "enemies", "fury", name + ".tscn")
     with open(path, "w") as f:

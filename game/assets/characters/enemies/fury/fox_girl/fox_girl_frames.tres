@@ -1,219 +1,1693 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_000.png" id="1_algmn"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_001.png" id="2_ihyqb"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_002.png" id="3_0c5q1"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_003.png" id="4_slnx3"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_004.png" id="5_oi2tx"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_005.png" id="6_r26tt"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_006.png" id="7_b6aci"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_007.png" id="8_of0fc"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/east/frame_008.png" id="9_wq0si"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_000.png" id="10_bui58"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_001.png" id="11_bhh60"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_002.png" id="12_1d58m"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_003.png" id="13_d7ugo"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_004.png" id="14_quv8s"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_005.png" id="15_8qiby"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_006.png" id="16_iwwl7"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_007.png" id="17_jd7u7"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/north/frame_008.png" id="18_tcioc"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_000.png" id="19_p000y"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_001.png" id="20_1neto"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_002.png" id="21_ja2sv"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_003.png" id="22_374g5"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_004.png" id="23_bdr1l"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_005.png" id="24_p4inp"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_006.png" id="25_hvvis"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_007.png" id="26_3flq8"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/south/frame_008.png" id="27_ysc17"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_000.png" id="28_a608x"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_001.png" id="29_ic8tg"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_002.png" id="30_6d3uw"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_003.png" id="31_xaryv"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_004.png" id="32_pxmwt"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_005.png" id="33_ijebu"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_006.png" id="34_6sf7x"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_007.png" id="35_5iqa5"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/attack/west/frame_008.png" id="36_iwx1l"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_000.png" id="37_dw23x"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_001.png" id="38_cyunp"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_002.png" id="39_dbglv"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_003.png" id="40_1wefu"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_004.png" id="41_qna8j"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_005.png" id="42_oleju"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_006.png" id="43_wekf0"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_007.png" id="44_rykom"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/east/frame_008.png" id="45_fqaop"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_000.png" id="46_uq2oh"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_001.png" id="47_85sxb"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_002.png" id="48_x4j4k"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_003.png" id="49_oqory"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_004.png" id="50_cdodg"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_005.png" id="51_demd0"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_006.png" id="52_yrb5p"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_007.png" id="53_5t7op"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/north/frame_008.png" id="54_m2tls"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_000.png" id="55_tkwwp"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_001.png" id="56_77w0n"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_002.png" id="57_7rf74"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_003.png" id="58_o7gn7"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_004.png" id="59_0gsj5"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_005.png" id="60_ky4y5"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_006.png" id="61_pyqg4"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_007.png" id="62_07j71"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/south/frame_008.png" id="63_tjbpg"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_000.png" id="64_u3sjg"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_001.png" id="65_bkuh0"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_002.png" id="66_68my7"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_003.png" id="67_rilel"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_004.png" id="68_q1cak"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_005.png" id="69_fuf5b"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_006.png" id="70_gps3x"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_007.png" id="71_k7gsw"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/death/west/frame_008.png" id="72_tn2u3"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/east/frame_000.png" id="73_n6hf2"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/east/frame_001.png" id="74_bj5rq"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/east/frame_002.png" id="75_01tq7"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/east/frame_003.png" id="76_me0nc"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/east/frame_004.png" id="77_b53vb"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/north/frame_000.png" id="78_ii850"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/north/frame_001.png" id="79_6q5f3"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/north/frame_002.png" id="80_0hgdq"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/north/frame_003.png" id="81_5dc5j"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/north/frame_004.png" id="82_30515"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/south/frame_000.png" id="83_xcv6y"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/south/frame_001.png" id="84_3ma01"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/south/frame_002.png" id="85_216vo"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/south/frame_003.png" id="86_aa1uc"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/south/frame_004.png" id="87_hqc5v"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/west/frame_000.png" id="88_qnvno"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/west/frame_001.png" id="89_o1fuf"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/west/frame_002.png" id="90_gwb6c"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/west/frame_003.png" id="91_cbpki"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/hit/west/frame_004.png" id="92_m76f3"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_000.png" id="93_c7tng"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_001.png" id="94_1dspa"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_002.png" id="95_nabsr"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_003.png" id="96_sr3my"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_004.png" id="97_cfpri"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_005.png" id="98_yyras"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_006.png" id="99_wo7bd"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_007.png" id="100_h0sjl"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/east/frame_008.png" id="101_0q40c"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_000.png" id="102_g3mpm"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_001.png" id="103_qduy4"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_002.png" id="104_1cqd0"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_003.png" id="105_46tdo"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_004.png" id="106_jjfw4"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_005.png" id="107_bdywk"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_006.png" id="108_cn6af"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_007.png" id="109_tmu5o"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/north/frame_008.png" id="110_kke41"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_000.png" id="111_s0p3f"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_001.png" id="112_8pwlg"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_002.png" id="113_pcv8g"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_003.png" id="114_efkfc"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_004.png" id="115_s2ffq"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_005.png" id="116_dbe4t"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_006.png" id="117_abwpx"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_007.png" id="118_s2ibu"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/south/frame_008.png" id="119_sqr8j"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_000.png" id="120_41dg4"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_001.png" id="121_b7fwb"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_002.png" id="122_oacs0"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_003.png" id="123_rlwc8"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_004.png" id="124_ifetf"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_005.png" id="125_brcmd"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_006.png" id="126_843cm"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_007.png" id="127_whdgc"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/idle/west/frame_008.png" id="128_t7pat"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_000.png" id="129_okh0f"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_001.png" id="130_nalcn"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_002.png" id="131_1mg21"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_003.png" id="132_d8n5k"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_004.png" id="133_3vp6a"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_005.png" id="134_arhen"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_006.png" id="135_huyaj"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_007.png" id="136_ygfkk"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/east/frame_008.png" id="137_cg1d0"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_000.png" id="138_mfqr4"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_001.png" id="139_kcncu"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_002.png" id="140_xudy4"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_003.png" id="141_uw0sp"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_004.png" id="142_adkam"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_005.png" id="143_agsfm"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_006.png" id="144_23ken"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_007.png" id="145_2n778"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/north/frame_008.png" id="146_w37ws"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_000.png" id="147_ct1gm"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_001.png" id="148_0irbt"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_002.png" id="149_awy7t"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_003.png" id="150_dndi3"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_004.png" id="151_uw0po"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_005.png" id="152_ge1f7"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_006.png" id="153_8rqsy"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_007.png" id="154_rulxe"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/south/frame_008.png" id="155_bu5b3"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_000.png" id="156_rq2bv"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_001.png" id="157_rhsx8"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_002.png" id="158_1d5eb"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_003.png" id="159_b3yfi"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_004.png" id="160_3cs31"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_005.png" id="161_4urk1"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_006.png" id="162_3bfo4"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_007.png" id="163_vhe5q"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/move/west/frame_008.png" id="164_k8vu0"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/east/frame_000.png" id="165_v6m7s"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/east/frame_001.png" id="166_a6720"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/east/frame_002.png" id="167_hkxk2"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/east/frame_003.png" id="168_2ygjr"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/east/frame_004.png" id="169_me4ox"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/north/frame_000.png" id="170_t6od4"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/north/frame_001.png" id="171_p5pxj"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/north/frame_002.png" id="172_ehk0f"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/north/frame_003.png" id="173_2sjdj"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/north/frame_004.png" id="174_qsj07"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/south/frame_000.png" id="175_grd73"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/south/frame_001.png" id="176_h1or8"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/south/frame_002.png" id="177_5ixgr"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/south/frame_003.png" id="178_s5c4y"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/south/frame_004.png" id="179_6lrcu"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/west/frame_000.png" id="180_5u1k1"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/west/frame_001.png" id="181_spk1s"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/west/frame_002.png" id="182_x7ioy"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/west/frame_003.png" id="183_4ubxd"]
-[ext_resource type="Texture2D" path="res://assets/characters/enemies/fury/fox_girl/animations/windup/west/frame_004.png" id="184_v8fve"]
+[ext_resource type="Texture2D" path="res://assets/rebirth/foes/fox_girl.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="p0"]
+atlas = ExtResource("1")
+region = Rect2(1192, 502, 63, 93)
+margin = Rect2(34, 30, 89, 51)
+
+[sub_resource type="AtlasTexture" id="p1"]
+atlas = ExtResource("1")
+region = Rect2(1416, 406, 73, 94)
+margin = Rect2(34, 29, 79, 50)
+
+[sub_resource type="AtlasTexture" id="p2"]
+atlas = ExtResource("1")
+region = Rect2(374, 108, 73, 102)
+margin = Rect2(45, 23, 79, 42)
+
+[sub_resource type="AtlasTexture" id="p3"]
+atlas = ExtResource("1")
+region = Rect2(1256, 502, 75, 93)
+margin = Rect2(48, 30, 77, 51)
+
+[sub_resource type="AtlasTexture" id="p4"]
+atlas = ExtResource("1")
+region = Rect2(1198, 596, 80, 92)
+margin = Rect2(33, 31, 72, 52)
+
+[sub_resource type="AtlasTexture" id="p5"]
+atlas = ExtResource("1")
+region = Rect2(687, 309, 71, 96)
+margin = Rect2(39, 27, 81, 48)
+
+[sub_resource type="AtlasTexture" id="p6"]
+atlas = ExtResource("1")
+region = Rect2(847, 108, 71, 101)
+margin = Rect2(42, 24, 81, 43)
+
+[sub_resource type="AtlasTexture" id="p7"]
+atlas = ExtResource("1")
+region = Rect2(500, 690, 77, 90)
+margin = Rect2(42, 33, 75, 54)
+
+[sub_resource type="AtlasTexture" id="p8"]
+atlas = ExtResource("1")
+region = Rect2(1332, 502, 85, 93)
+margin = Rect2(31, 30, 67, 51)
+
+[sub_resource type="AtlasTexture" id="p9"]
+atlas = ExtResource("1")
+region = Rect2(759, 309, 70, 96)
+margin = Rect2(43, 27, 82, 48)
+
+[sub_resource type="AtlasTexture" id="p10"]
+atlas = ExtResource("1")
+region = Rect2(1214, 108, 70, 100)
+margin = Rect2(39, 25, 82, 44)
+
+[sub_resource type="AtlasTexture" id="p11"]
+atlas = ExtResource("1")
+region = Rect2(1219, 690, 76, 89)
+margin = Rect2(42, 34, 76, 55)
+
+[sub_resource type="AtlasTexture" id="p12"]
+atlas = ExtResource("1")
+region = Rect2(1418, 502, 86, 93)
+margin = Rect2(30, 30, 66, 51)
+
+[sub_resource type="AtlasTexture" id="p13"]
+atlas = ExtResource("1")
+region = Rect2(734, 211, 70, 97)
+margin = Rect2(45, 26, 82, 47)
+
+[sub_resource type="AtlasTexture" id="p14"]
+atlas = ExtResource("1")
+region = Rect2(919, 108, 70, 101)
+margin = Rect2(37, 24, 82, 43)
+
+[sub_resource type="AtlasTexture" id="p15"]
+atlas = ExtResource("1")
+region = Rect2(578, 690, 76, 90)
+margin = Rect2(42, 33, 76, 54)
+
+[sub_resource type="AtlasTexture" id="p16"]
+atlas = ExtResource("1")
+region = Rect2(1505, 502, 81, 93)
+margin = Rect2(34, 30, 71, 51)
+
+[sub_resource type="AtlasTexture" id="p17"]
+atlas = ExtResource("1")
+region = Rect2(830, 309, 72, 96)
+margin = Rect2(44, 27, 80, 48)
+
+[sub_resource type="AtlasTexture" id="p18"]
+atlas = ExtResource("1")
+region = Rect2(332, 0, 72, 104)
+margin = Rect2(36, 21, 80, 40)
+
+[sub_resource type="AtlasTexture" id="p19"]
+atlas = ExtResource("1")
+region = Rect2(1490, 406, 72, 94)
+margin = Rect2(42, 29, 80, 50)
+
+[sub_resource type="AtlasTexture" id="p20"]
+atlas = ExtResource("1")
+region = Rect2(1587, 502, 76, 93)
+margin = Rect2(38, 30, 76, 51)
+
+[sub_resource type="AtlasTexture" id="p21"]
+atlas = ExtResource("1")
+region = Rect2(903, 309, 74, 96)
+margin = Rect2(43, 27, 78, 48)
+
+[sub_resource type="AtlasTexture" id="p22"]
+atlas = ExtResource("1")
+region = Rect2(257, 0, 74, 105)
+margin = Rect2(35, 20, 78, 39)
+
+[sub_resource type="AtlasTexture" id="p23"]
+atlas = ExtResource("1")
+region = Rect2(1778, 108, 69, 98)
+margin = Rect2(42, 25, 83, 46)
+
+[sub_resource type="AtlasTexture" id="p24"]
+atlas = ExtResource("1")
+region = Rect2(1279, 596, 73, 92)
+margin = Rect2(39, 30, 79, 52)
+
+[sub_resource type="AtlasTexture" id="p25"]
+atlas = ExtResource("1")
+region = Rect2(192, 406, 75, 95)
+margin = Rect2(42, 28, 77, 49)
+
+[sub_resource type="AtlasTexture" id="p26"]
+atlas = ExtResource("1")
+region = Rect2(405, 0, 75, 104)
+margin = Rect2(35, 20, 77, 40)
+
+[sub_resource type="AtlasTexture" id="p27"]
+atlas = ExtResource("1")
+region = Rect2(1848, 108, 68, 98)
+margin = Rect2(43, 24, 84, 46)
+
+[sub_resource type="AtlasTexture" id="p28"]
+atlas = ExtResource("1")
+region = Rect2(268, 406, 69, 95)
+margin = Rect2(38, 27, 83, 49)
+
+[sub_resource type="AtlasTexture" id="p29"]
+atlas = ExtResource("1")
+region = Rect2(1664, 502, 77, 93)
+margin = Rect2(40, 28, 75, 51)
+
+[sub_resource type="AtlasTexture" id="p30"]
+atlas = ExtResource("1")
+region = Rect2(1766, 0, 77, 103)
+margin = Rect2(35, 20, 75, 41)
+
+[sub_resource type="AtlasTexture" id="p31"]
+atlas = ExtResource("1")
+region = Rect2(1353, 108, 67, 99)
+margin = Rect2(45, 23, 85, 45)
+
+[sub_resource type="AtlasTexture" id="p32"]
+atlas = ExtResource("1")
+region = Rect2(805, 211, 63, 97)
+margin = Rect2(28, 24, 89, 47)
+
+[sub_resource type="AtlasTexture" id="p33"]
+atlas = ExtResource("1")
+region = Rect2(1353, 596, 78, 92)
+margin = Rect2(39, 28, 74, 52)
+
+[sub_resource type="AtlasTexture" id="p34"]
+atlas = ExtResource("1")
+region = Rect2(1844, 0, 78, 103)
+margin = Rect2(35, 18, 74, 41)
+
+[sub_resource type="AtlasTexture" id="p35"]
+atlas = ExtResource("1")
+region = Rect2(869, 211, 67, 97)
+margin = Rect2(55, 25, 85, 47)
+
+[sub_resource type="AtlasTexture" id="p36"]
+atlas = ExtResource("1")
+region = Rect2(1563, 406, 63, 94)
+margin = Rect2(27, 27, 89, 50)
+
+[sub_resource type="AtlasTexture" id="p37"]
+atlas = ExtResource("1")
+region = Rect2(1296, 690, 77, 89)
+margin = Rect2(40, 31, 75, 55)
+
+[sub_resource type="AtlasTexture" id="p38"]
+atlas = ExtResource("1")
+region = Rect2(448, 108, 77, 102)
+margin = Rect2(35, 19, 75, 42)
+
+[sub_resource type="AtlasTexture" id="p39"]
+atlas = ExtResource("1")
+region = Rect2(338, 406, 65, 95)
+margin = Rect2(57, 27, 87, 49)
+
+[sub_resource type="AtlasTexture" id="p40"]
+atlas = ExtResource("1")
+region = Rect2(1828, 596, 63, 91)
+margin = Rect2(28, 31, 89, 53)
+
+[sub_resource type="AtlasTexture" id="p41"]
+atlas = ExtResource("1")
+region = Rect2(916, 871, 77, 85)
+margin = Rect2(39, 35, 75, 59)
+
+[sub_resource type="AtlasTexture" id="p42"]
+atlas = ExtResource("1")
+region = Rect2(526, 108, 77, 102)
+margin = Rect2(36, 19, 75, 42)
+
+[sub_resource type="AtlasTexture" id="p43"]
+atlas = ExtResource("1")
+region = Rect2(1432, 596, 64, 92)
+margin = Rect2(58, 30, 88, 52)
+
+[sub_resource type="AtlasTexture" id="p44"]
+atlas = ExtResource("1")
+region = Rect2(1892, 596, 67, 91)
+margin = Rect2(31, 32, 85, 53)
+
+[sub_resource type="AtlasTexture" id="p45"]
+atlas = ExtResource("1")
+region = Rect2(1195, 958, 75, 80)
+margin = Rect2(39, 42, 77, 64)
+
+[sub_resource type="AtlasTexture" id="p46"]
+atlas = ExtResource("1")
+region = Rect2(990, 108, 75, 101)
+margin = Rect2(38, 19, 77, 43)
+
+[sub_resource type="AtlasTexture" id="p47"]
+atlas = ExtResource("1")
+region = Rect2(1627, 406, 65, 94)
+margin = Rect2(54, 29, 87, 50)
+
+[sub_resource type="AtlasTexture" id="p48"]
+atlas = ExtResource("1")
+region = Rect2(1742, 502, 63, 93)
+margin = Rect2(41, 31, 89, 51)
+
+[sub_resource type="AtlasTexture" id="p49"]
+atlas = ExtResource("1")
+region = Rect2(1008, 958, 70, 81)
+margin = Rect2(41, 43, 82, 63)
+
+[sub_resource type="AtlasTexture" id="p50"]
+atlas = ExtResource("1")
+region = Rect2(1917, 108, 70, 98)
+margin = Rect2(41, 22, 82, 46)
+
+[sub_resource type="AtlasTexture" id="p51"]
+atlas = ExtResource("1")
+region = Rect2(404, 406, 61, 95)
+margin = Rect2(48, 29, 91, 49)
+
+[sub_resource type="AtlasTexture" id="p52"]
+atlas = ExtResource("1")
+region = Rect2(1960, 596, 58, 91)
+margin = Rect2(46, 33, 94, 53)
+
+[sub_resource type="AtlasTexture" id="p53"]
+atlas = ExtResource("1")
+region = Rect2(994, 871, 69, 85)
+margin = Rect2(42, 40, 83, 59)
+
+[sub_resource type="AtlasTexture" id="p54"]
+atlas = ExtResource("1")
+region = Rect2(466, 406, 69, 95)
+margin = Rect2(41, 25, 83, 49)
+
+[sub_resource type="AtlasTexture" id="p55"]
+atlas = ExtResource("1")
+region = Rect2(536, 406, 57, 95)
+margin = Rect2(48, 29, 95, 49)
+
+[sub_resource type="AtlasTexture" id="p56"]
+atlas = ExtResource("1")
+region = Rect2(655, 690, 57, 90)
+margin = Rect2(46, 34, 95, 54)
+
+[sub_resource type="AtlasTexture" id="p57"]
+atlas = ExtResource("1")
+region = Rect2(511, 782, 74, 87)
+margin = Rect2(39, 40, 78, 57)
+
+[sub_resource type="AtlasTexture" id="p58"]
+atlas = ExtResource("1")
+region = Rect2(0, 690, 74, 91)
+margin = Rect2(39, 29, 78, 53)
+
+[sub_resource type="AtlasTexture" id="p59"]
+atlas = ExtResource("1")
+region = Rect2(1497, 596, 58, 92)
+margin = Rect2(48, 32, 94, 52)
+
+[sub_resource type="AtlasTexture" id="p60"]
+atlas = ExtResource("1")
+region = Rect2(1453, 690, 58, 89)
+margin = Rect2(46, 35, 94, 55)
+
+[sub_resource type="AtlasTexture" id="p61"]
+atlas = ExtResource("1")
+region = Rect2(586, 782, 78, 87)
+margin = Rect2(35, 40, 74, 57)
+
+[sub_resource type="AtlasTexture" id="p62"]
+atlas = ExtResource("1")
+region = Rect2(1374, 690, 78, 89)
+margin = Rect2(39, 31, 74, 55)
+
+[sub_resource type="AtlasTexture" id="p63"]
+atlas = ExtResource("1")
+region = Rect2(713, 690, 57, 90)
+margin = Rect2(49, 34, 95, 54)
+
+[sub_resource type="AtlasTexture" id="p64"]
+atlas = ExtResource("1")
+region = Rect2(1389, 782, 58, 86)
+margin = Rect2(45, 38, 94, 58)
+
+[sub_resource type="AtlasTexture" id="p65"]
+atlas = ExtResource("1")
+region = Rect2(1448, 782, 80, 86)
+margin = Rect2(35, 41, 72, 58)
+
+[sub_resource type="AtlasTexture" id="p66"]
+atlas = ExtResource("1")
+region = Rect2(1308, 782, 80, 86)
+margin = Rect2(37, 34, 72, 58)
+
+[sub_resource type="AtlasTexture" id="p67"]
+atlas = ExtResource("1")
+region = Rect2(1932, 690, 57, 88)
+margin = Rect2(48, 36, 95, 56)
+
+[sub_resource type="AtlasTexture" id="p68"]
+atlas = ExtResource("1")
+region = Rect2(1609, 782, 57, 86)
+margin = Rect2(47, 38, 95, 58)
+
+[sub_resource type="AtlasTexture" id="p69"]
+atlas = ExtResource("1")
+region = Rect2(1064, 871, 79, 85)
+margin = Rect2(37, 42, 73, 59)
+
+[sub_resource type="AtlasTexture" id="p70"]
+atlas = ExtResource("1")
+region = Rect2(1529, 782, 79, 86)
+margin = Rect2(36, 34, 73, 58)
+
+[sub_resource type="AtlasTexture" id="p71"]
+atlas = ExtResource("1")
+region = Rect2(665, 782, 59, 87)
+margin = Rect2(48, 37, 93, 57)
+
+[sub_resource type="AtlasTexture" id="p72"]
+atlas = ExtResource("1")
+region = Rect2(978, 309, 65, 96)
+margin = Rect2(24, 25, 87, 48)
+
+[sub_resource type="AtlasTexture" id="p73"]
+atlas = ExtResource("1")
+region = Rect2(1224, 782, 83, 87)
+margin = Rect2(37, 33, 69, 57)
+
+[sub_resource type="AtlasTexture" id="p74"]
+atlas = ExtResource("1")
+region = Rect2(688, 108, 83, 102)
+margin = Rect2(32, 19, 69, 42)
+
+[sub_resource type="AtlasTexture" id="p75"]
+atlas = ExtResource("1")
+region = Rect2(1339, 211, 66, 97)
+margin = Rect2(58, 25, 86, 47)
+
+[sub_resource type="AtlasTexture" id="p76"]
+atlas = ExtResource("1")
+region = Rect2(1002, 690, 61, 90)
+margin = Rect2(28, 32, 91, 54)
+
+[sub_resource type="AtlasTexture" id="p77"]
+atlas = ExtResource("1")
+region = Rect2(1483, 958, 82, 78)
+margin = Rect2(37, 42, 70, 66)
+
+[sub_resource type="AtlasTexture" id="p78"]
+atlas = ExtResource("1")
+region = Rect2(1631, 108, 82, 99)
+margin = Rect2(33, 22, 70, 45)
+
+[sub_resource type="AtlasTexture" id="p79"]
+atlas = ExtResource("1")
+region = Rect2(1767, 596, 60, 92)
+margin = Rect2(61, 30, 92, 52)
+
+[sub_resource type="AtlasTexture" id="p80"]
+atlas = ExtResource("1")
+region = Rect2(448, 782, 62, 88)
+margin = Rect2(26, 34, 90, 56)
+
+[sub_resource type="AtlasTexture" id="p81"]
+atlas = ExtResource("1")
+region = Rect2(934, 958, 73, 82)
+margin = Rect2(41, 39, 79, 62)
+
+[sub_resource type="AtlasTexture" id="p82"]
+atlas = ExtResource("1")
+region = Rect2(1693, 596, 73, 92)
+margin = Rect2(38, 28, 79, 52)
+
+[sub_resource type="AtlasTexture" id="p83"]
+atlas = ExtResource("1")
+region = Rect2(940, 690, 61, 90)
+margin = Rect2(61, 33, 91, 54)
+
+[sub_resource type="AtlasTexture" id="p84"]
+atlas = ExtResource("1")
+region = Rect2(146, 958, 67, 84)
+margin = Rect2(22, 39, 85, 60)
+
+[sub_resource type="AtlasTexture" id="p85"]
+atlas = ExtResource("1")
+region = Rect2(843, 871, 72, 86)
+margin = Rect2(42, 38, 80, 58)
+
+[sub_resource type="AtlasTexture" id="p86"]
+atlas = ExtResource("1")
+region = Rect2(277, 596, 72, 93)
+margin = Rect2(38, 26, 80, 51)
+
+[sub_resource type="AtlasTexture" id="p87"]
+atlas = ExtResource("1")
+region = Rect2(1646, 871, 65, 85)
+margin = Rect2(61, 38, 87, 59)
+
+[sub_resource type="AtlasTexture" id="p88"]
+atlas = ExtResource("1")
+region = Rect2(0, 1043, 65, 76)
+margin = Rect2(26, 47, 87, 68)
+
+[sub_resource type="AtlasTexture" id="p89"]
+atlas = ExtResource("1")
+region = Rect2(631, 958, 71, 83)
+margin = Rect2(42, 44, 81, 61)
+
+[sub_resource type="AtlasTexture" id="p90"]
+atlas = ExtResource("1")
+region = Rect2(1354, 958, 71, 80)
+margin = Rect2(39, 39, 81, 64)
+
+[sub_resource type="AtlasTexture" id="p91"]
+atlas = ExtResource("1")
+region = Rect2(66, 1043, 64, 76)
+margin = Rect2(59, 47, 88, 68)
+
+[sub_resource type="AtlasTexture" id="p92"]
+atlas = ExtResource("1")
+region = Rect2(200, 1043, 63, 72)
+margin = Rect2(30, 55, 89, 72)
+
+[sub_resource type="AtlasTexture" id="p93"]
+atlas = ExtResource("1")
+region = Rect2(1566, 958, 68, 78)
+margin = Rect2(42, 51, 84, 66)
+
+[sub_resource type="AtlasTexture" id="p94"]
+atlas = ExtResource("1")
+region = Rect2(460, 1043, 68, 69)
+margin = Rect2(42, 56, 84, 75)
+
+[sub_resource type="AtlasTexture" id="p95"]
+atlas = ExtResource("1")
+region = Rect2(329, 1043, 64, 70)
+margin = Rect2(56, 57, 88, 74)
+
+[sub_resource type="AtlasTexture" id="p96"]
+atlas = ExtResource("1")
+region = Rect2(264, 1043, 64, 70)
+margin = Rect2(32, 58, 88, 74)
+
+[sub_resource type="AtlasTexture" id="p97"]
+atlas = ExtResource("1")
+region = Rect2(1762, 958, 66, 77)
+margin = Rect2(43, 52, 86, 67)
+
+[sub_resource type="AtlasTexture" id="p98"]
+atlas = ExtResource("1")
+region = Rect2(902, 1043, 66, 65)
+margin = Rect2(43, 60, 86, 79)
+
+[sub_resource type="AtlasTexture" id="p99"]
+atlas = ExtResource("1")
+region = Rect2(394, 1043, 65, 69)
+margin = Rect2(54, 59, 87, 75)
+
+[sub_resource type="AtlasTexture" id="p100"]
+atlas = ExtResource("1")
+region = Rect2(529, 1043, 69, 68)
+margin = Rect2(30, 60, 83, 76)
+
+[sub_resource type="AtlasTexture" id="p101"]
+atlas = ExtResource("1")
+region = Rect2(1635, 958, 69, 78)
+margin = Rect2(41, 51, 83, 66)
+
+[sub_resource type="AtlasTexture" id="p102"]
+atlas = ExtResource("1")
+region = Rect2(1280, 1043, 69, 62)
+margin = Rect2(42, 63, 83, 82)
+
+[sub_resource type="AtlasTexture" id="p103"]
+atlas = ExtResource("1")
+region = Rect2(599, 1043, 72, 68)
+margin = Rect2(50, 60, 80, 76)
+
+[sub_resource type="AtlasTexture" id="p104"]
+atlas = ExtResource("1")
+region = Rect2(827, 1043, 74, 66)
+margin = Rect2(28, 62, 78, 78)
+
+[sub_resource type="AtlasTexture" id="p105"]
+atlas = ExtResource("1")
+region = Rect2(1902, 958, 73, 77)
+margin = Rect2(39, 52, 79, 67)
+
+[sub_resource type="AtlasTexture" id="p106"]
+atlas = ExtResource("1")
+region = Rect2(1426, 1043, 73, 60)
+margin = Rect2(40, 65, 79, 84)
+
+[sub_resource type="AtlasTexture" id="p107"]
+atlas = ExtResource("1")
+region = Rect2(672, 1043, 76, 67)
+margin = Rect2(48, 61, 76, 77)
+
+[sub_resource type="AtlasTexture" id="p108"]
+atlas = ExtResource("1")
+region = Rect2(969, 1043, 75, 64)
+margin = Rect2(28, 64, 77, 80)
+
+[sub_resource type="AtlasTexture" id="p109"]
+atlas = ExtResource("1")
+region = Rect2(1829, 958, 72, 77)
+margin = Rect2(40, 52, 80, 67)
+
+[sub_resource type="AtlasTexture" id="p110"]
+atlas = ExtResource("1")
+region = Rect2(1500, 1043, 72, 58)
+margin = Rect2(40, 67, 80, 86)
+
+[sub_resource type="AtlasTexture" id="p111"]
+atlas = ExtResource("1")
+region = Rect2(749, 1043, 77, 66)
+margin = Rect2(47, 62, 75, 78)
+
+[sub_resource type="AtlasTexture" id="p112"]
+atlas = ExtResource("1")
+region = Rect2(1124, 1043, 76, 63)
+margin = Rect2(29, 65, 76, 81)
+
+[sub_resource type="AtlasTexture" id="p113"]
+atlas = ExtResource("1")
+region = Rect2(1976, 958, 70, 77)
+margin = Rect2(41, 52, 82, 67)
+
+[sub_resource type="AtlasTexture" id="p114"]
+atlas = ExtResource("1")
+region = Rect2(1573, 1043, 70, 54)
+margin = Rect2(41, 71, 82, 90)
+
+[sub_resource type="AtlasTexture" id="p115"]
+atlas = ExtResource("1")
+region = Rect2(1045, 1043, 78, 64)
+margin = Rect2(45, 64, 74, 80)
+
+[sub_resource type="AtlasTexture" id="p116"]
+atlas = ExtResource("1")
+region = Rect2(1350, 1043, 75, 62)
+margin = Rect2(31, 66, 77, 82)
+
+[sub_resource type="AtlasTexture" id="p117"]
+atlas = ExtResource("1")
+region = Rect2(131, 1043, 68, 76)
+margin = Rect2(42, 53, 84, 68)
+
+[sub_resource type="AtlasTexture" id="p118"]
+atlas = ExtResource("1")
+region = Rect2(1644, 1043, 68, 53)
+margin = Rect2(42, 72, 84, 91)
+
+[sub_resource type="AtlasTexture" id="p119"]
+atlas = ExtResource("1")
+region = Rect2(1201, 1043, 78, 63)
+margin = Rect2(44, 65, 74, 81)
+
+[sub_resource type="AtlasTexture" id="p120"]
+atlas = ExtResource("1")
+region = Rect2(786, 406, 65, 95)
+margin = Rect2(24, 26, 87, 49)
+
+[sub_resource type="AtlasTexture" id="p121"]
+atlas = ExtResource("1")
+region = Rect2(759, 871, 83, 86)
+margin = Rect2(37, 34, 69, 58)
+
+[sub_resource type="AtlasTexture" id="p122"]
+atlas = ExtResource("1")
+region = Rect2(604, 108, 83, 102)
+margin = Rect2(32, 19, 69, 42)
+
+[sub_resource type="AtlasTexture" id="p123"]
+atlas = ExtResource("1")
+region = Rect2(1196, 211, 67, 97)
+margin = Rect2(58, 25, 85, 47)
+
+[sub_resource type="AtlasTexture" id="p124"]
+atlas = ExtResource("1")
+region = Rect2(75, 690, 62, 91)
+margin = Rect2(27, 30, 90, 53)
+
+[sub_resource type="AtlasTexture" id="p125"]
+atlas = ExtResource("1")
+region = Rect2(1271, 958, 82, 80)
+margin = Rect2(37, 40, 70, 64)
+
+[sub_resource type="AtlasTexture" id="p126"]
+atlas = ExtResource("1")
+region = Rect2(1066, 108, 82, 101)
+margin = Rect2(33, 20, 70, 43)
+
+[sub_resource type="AtlasTexture" id="p127"]
+atlas = ExtResource("1")
+region = Rect2(1765, 406, 61, 94)
+margin = Rect2(61, 28, 91, 50)
+
+[sub_resource type="AtlasTexture" id="p128"]
+atlas = ExtResource("1")
+region = Rect2(138, 690, 59, 91)
+margin = Rect2(30, 30, 93, 53)
+
+[sub_resource type="AtlasTexture" id="p129"]
+atlas = ExtResource("1")
+region = Rect2(556, 958, 74, 83)
+margin = Rect2(41, 37, 78, 61)
+
+[sub_resource type="AtlasTexture" id="p130"]
+atlas = ExtResource("1")
+region = Rect2(1264, 211, 74, 97)
+margin = Rect2(37, 24, 78, 47)
+
+[sub_resource type="AtlasTexture" id="p131"]
+atlas = ExtResource("1")
+region = Rect2(150, 596, 58, 93)
+margin = Rect2(61, 29, 94, 51)
+
+[sub_resource type="AtlasTexture" id="p132"]
+atlas = ExtResource("1")
+region = Rect2(198, 690, 68, 91)
+margin = Rect2(22, 30, 84, 53)
+
+[sub_resource type="AtlasTexture" id="p133"]
+atlas = ExtResource("1")
+region = Rect2(1571, 871, 74, 85)
+margin = Rect2(41, 35, 78, 59)
+
+[sub_resource type="AtlasTexture" id="p134"]
+atlas = ExtResource("1")
+region = Rect2(1827, 406, 74, 94)
+margin = Rect2(37, 27, 78, 50)
+
+[sub_resource type="AtlasTexture" id="p135"]
+atlas = ExtResource("1")
+region = Rect2(209, 596, 67, 93)
+margin = Rect2(59, 29, 85, 51)
+
+[sub_resource type="AtlasTexture" id="p136"]
+atlas = ExtResource("1")
+region = Rect2(1902, 406, 69, 94)
+margin = Rect2(22, 27, 83, 50)
+
+[sub_resource type="AtlasTexture" id="p137"]
+atlas = ExtResource("1")
+region = Rect2(374, 782, 73, 88)
+margin = Rect2(41, 32, 79, 56)
+
+[sub_resource type="AtlasTexture" id="p138"]
+atlas = ExtResource("1")
+region = Rect2(1557, 108, 73, 99)
+margin = Rect2(38, 22, 79, 45)
+
+[sub_resource type="AtlasTexture" id="p139"]
+atlas = ExtResource("1")
+region = Rect2(852, 406, 70, 95)
+margin = Rect2(57, 27, 82, 49)
+
+[sub_resource type="AtlasTexture" id="p140"]
+atlas = ExtResource("1")
+region = Rect2(1714, 108, 63, 98)
+margin = Rect2(28, 23, 89, 46)
+
+[sub_resource type="AtlasTexture" id="p141"]
+atlas = ExtResource("1")
+region = Rect2(0, 502, 78, 93)
+margin = Rect2(39, 27, 74, 51)
+
+[sub_resource type="AtlasTexture" id="p142"]
+atlas = ExtResource("1")
+region = Rect2(558, 0, 78, 103)
+margin = Rect2(35, 18, 74, 41)
+
+[sub_resource type="AtlasTexture" id="p143"]
+atlas = ExtResource("1")
+region = Rect2(133, 211, 68, 97)
+margin = Rect2(54, 25, 84, 47)
+
+[sub_resource type="AtlasTexture" id="p144"]
+atlas = ExtResource("1")
+region = Rect2(271, 211, 64, 97)
+margin = Rect2(28, 24, 88, 47)
+
+[sub_resource type="AtlasTexture" id="p145"]
+atlas = ExtResource("1")
+region = Rect2(155, 502, 77, 93)
+margin = Rect2(39, 27, 75, 51)
+
+[sub_resource type="AtlasTexture" id="p146"]
+atlas = ExtResource("1")
+region = Rect2(713, 0, 77, 103)
+margin = Rect2(36, 18, 75, 41)
+
+[sub_resource type="AtlasTexture" id="p147"]
+atlas = ExtResource("1")
+region = Rect2(336, 211, 66, 97)
+margin = Rect2(55, 25, 86, 47)
+
+[sub_resource type="AtlasTexture" id="p148"]
+atlas = ExtResource("1")
+region = Rect2(0, 211, 64, 97)
+margin = Rect2(28, 24, 88, 47)
+
+[sub_resource type="AtlasTexture" id="p149"]
+atlas = ExtResource("1")
+region = Rect2(1972, 406, 76, 93)
+margin = Rect2(39, 27, 76, 51)
+
+[sub_resource type="AtlasTexture" id="p150"]
+atlas = ExtResource("1")
+region = Rect2(481, 0, 76, 103)
+margin = Rect2(37, 18, 76, 41)
+
+[sub_resource type="AtlasTexture" id="p151"]
+atlas = ExtResource("1")
+region = Rect2(65, 211, 67, 97)
+margin = Rect2(54, 25, 85, 47)
+
+[sub_resource type="AtlasTexture" id="p152"]
+atlas = ExtResource("1")
+region = Rect2(1406, 211, 63, 96)
+margin = Rect2(29, 25, 89, 48)
+
+[sub_resource type="AtlasTexture" id="p153"]
+atlas = ExtResource("1")
+region = Rect2(79, 502, 75, 93)
+margin = Rect2(39, 27, 77, 51)
+
+[sub_resource type="AtlasTexture" id="p154"]
+atlas = ExtResource("1")
+region = Rect2(637, 0, 75, 103)
+margin = Rect2(38, 18, 77, 41)
+
+[sub_resource type="AtlasTexture" id="p155"]
+atlas = ExtResource("1")
+region = Rect2(202, 211, 68, 97)
+margin = Rect2(53, 25, 84, 47)
+
+[sub_resource type="AtlasTexture" id="p156"]
+atlas = ExtResource("1")
+region = Rect2(1470, 211, 62, 96)
+margin = Rect2(29, 25, 90, 48)
+
+[sub_resource type="AtlasTexture" id="p157"]
+atlas = ExtResource("1")
+region = Rect2(233, 502, 73, 93)
+margin = Rect2(40, 27, 79, 51)
+
+[sub_resource type="AtlasTexture" id="p158"]
+atlas = ExtResource("1")
+region = Rect2(791, 0, 73, 103)
+margin = Rect2(39, 18, 79, 41)
+
+[sub_resource type="AtlasTexture" id="p159"]
+atlas = ExtResource("1")
+region = Rect2(1533, 211, 68, 96)
+margin = Rect2(53, 26, 84, 48)
+
+[sub_resource type="AtlasTexture" id="p160"]
+atlas = ExtResource("1")
+region = Rect2(1044, 309, 62, 95)
+margin = Rect2(30, 26, 90, 49)
+
+[sub_resource type="AtlasTexture" id="p161"]
+atlas = ExtResource("1")
+region = Rect2(307, 502, 74, 93)
+margin = Rect2(40, 27, 78, 51)
+
+[sub_resource type="AtlasTexture" id="p162"]
+atlas = ExtResource("1")
+region = Rect2(865, 0, 74, 103)
+margin = Rect2(38, 18, 78, 41)
+
+[sub_resource type="AtlasTexture" id="p163"]
+atlas = ExtResource("1")
+region = Rect2(1602, 211, 69, 96)
+margin = Rect2(53, 26, 83, 48)
+
+[sub_resource type="AtlasTexture" id="p164"]
+atlas = ExtResource("1")
+region = Rect2(1170, 309, 62, 95)
+margin = Rect2(30, 26, 90, 49)
+
+[sub_resource type="AtlasTexture" id="p165"]
+atlas = ExtResource("1")
+region = Rect2(457, 502, 73, 93)
+margin = Rect2(41, 27, 79, 51)
+
+[sub_resource type="AtlasTexture" id="p166"]
+atlas = ExtResource("1")
+region = Rect2(1015, 0, 73, 103)
+margin = Rect2(38, 18, 79, 41)
+
+[sub_resource type="AtlasTexture" id="p167"]
+atlas = ExtResource("1")
+region = Rect2(1741, 211, 69, 96)
+margin = Rect2(53, 26, 83, 48)
+
+[sub_resource type="AtlasTexture" id="p168"]
+atlas = ExtResource("1")
+region = Rect2(1107, 309, 62, 95)
+margin = Rect2(30, 26, 90, 49)
+
+[sub_resource type="AtlasTexture" id="p169"]
+atlas = ExtResource("1")
+region = Rect2(382, 502, 74, 93)
+margin = Rect2(41, 27, 78, 51)
+
+[sub_resource type="AtlasTexture" id="p170"]
+atlas = ExtResource("1")
+region = Rect2(940, 0, 74, 103)
+margin = Rect2(37, 18, 78, 41)
+
+[sub_resource type="AtlasTexture" id="p171"]
+atlas = ExtResource("1")
+region = Rect2(1672, 211, 68, 96)
+margin = Rect2(54, 26, 84, 48)
+
+[sub_resource type="AtlasTexture" id="p172"]
+atlas = ExtResource("1")
+region = Rect2(1811, 211, 63, 96)
+margin = Rect2(29, 25, 89, 48)
+
+[sub_resource type="AtlasTexture" id="p173"]
+atlas = ExtResource("1")
+region = Rect2(531, 502, 75, 93)
+margin = Rect2(41, 27, 77, 51)
+
+[sub_resource type="AtlasTexture" id="p174"]
+atlas = ExtResource("1")
+region = Rect2(1089, 0, 75, 103)
+margin = Rect2(36, 18, 77, 41)
+
+[sub_resource type="AtlasTexture" id="p175"]
+atlas = ExtResource("1")
+region = Rect2(1875, 211, 70, 96)
+margin = Rect2(53, 26, 82, 48)
+
+[sub_resource type="AtlasTexture" id="p176"]
+atlas = ExtResource("1")
+region = Rect2(1946, 211, 63, 96)
+margin = Rect2(29, 25, 89, 48)
+
+[sub_resource type="AtlasTexture" id="p177"]
+atlas = ExtResource("1")
+region = Rect2(607, 502, 77, 93)
+margin = Rect2(40, 27, 75, 51)
+
+[sub_resource type="AtlasTexture" id="p178"]
+atlas = ExtResource("1")
+region = Rect2(1165, 0, 77, 103)
+margin = Rect2(35, 18, 75, 41)
+
+[sub_resource type="AtlasTexture" id="p179"]
+atlas = ExtResource("1")
+region = Rect2(0, 309, 70, 96)
+margin = Rect2(53, 26, 82, 48)
+
+[sub_resource type="AtlasTexture" id="p180"]
+atlas = ExtResource("1")
+region = Rect2(403, 211, 63, 97)
+margin = Rect2(28, 24, 89, 47)
+
+[sub_resource type="AtlasTexture" id="p181"]
+atlas = ExtResource("1")
+region = Rect2(685, 502, 77, 93)
+margin = Rect2(40, 27, 75, 51)
+
+[sub_resource type="AtlasTexture" id="p182"]
+atlas = ExtResource("1")
+region = Rect2(1243, 0, 77, 103)
+margin = Rect2(35, 18, 75, 41)
+
+[sub_resource type="AtlasTexture" id="p183"]
+atlas = ExtResource("1")
+region = Rect2(71, 309, 68, 96)
+margin = Rect2(54, 26, 84, 48)
+
+[sub_resource type="AtlasTexture" id="p184"]
+atlas = ExtResource("1")
+region = Rect2(467, 211, 64, 97)
+margin = Rect2(28, 24, 88, 47)
+
+[sub_resource type="AtlasTexture" id="p185"]
+atlas = ExtResource("1")
+region = Rect2(763, 502, 77, 93)
+margin = Rect2(40, 27, 75, 51)
+
+[sub_resource type="AtlasTexture" id="p186"]
+atlas = ExtResource("1")
+region = Rect2(1321, 0, 77, 103)
+margin = Rect2(35, 18, 75, 41)
+
+[sub_resource type="AtlasTexture" id="p187"]
+atlas = ExtResource("1")
+region = Rect2(532, 211, 68, 97)
+margin = Rect2(54, 25, 84, 47)
+
+[sub_resource type="AtlasTexture" id="p188"]
+atlas = ExtResource("1")
+region = Rect2(1512, 690, 57, 89)
+margin = Rect2(53, 32, 95, 55)
+
+[sub_resource type="AtlasTexture" id="p189"]
+atlas = ExtResource("1")
+region = Rect2(1570, 690, 86, 89)
+margin = Rect2(33, 32, 66, 55)
+
+[sub_resource type="AtlasTexture" id="p190"]
+atlas = ExtResource("1")
+region = Rect2(94, 871, 86, 86)
+margin = Rect2(33, 31, 66, 58)
+
+[sub_resource type="AtlasTexture" id="p191"]
+atlas = ExtResource("1")
+region = Rect2(1657, 690, 56, 89)
+margin = Rect2(42, 32, 96, 55)
+
+[sub_resource type="AtlasTexture" id="p192"]
+atlas = ExtResource("1")
+region = Rect2(181, 871, 54, 86)
+margin = Rect2(54, 35, 98, 58)
+
+[sub_resource type="AtlasTexture" id="p193"]
+atlas = ExtResource("1")
+region = Rect2(817, 782, 82, 87)
+margin = Rect2(35, 34, 70, 57)
+
+[sub_resource type="AtlasTexture" id="p194"]
+atlas = ExtResource("1")
+region = Rect2(473, 958, 82, 83)
+margin = Rect2(35, 34, 70, 61)
+
+[sub_resource type="AtlasTexture" id="p195"]
+atlas = ExtResource("1")
+region = Rect2(900, 782, 54, 87)
+margin = Rect2(44, 34, 98, 57)
+
+[sub_resource type="AtlasTexture" id="p196"]
+atlas = ExtResource("1")
+region = Rect2(1328, 871, 57, 85)
+margin = Rect2(51, 36, 95, 59)
+
+[sub_resource type="AtlasTexture" id="p197"]
+atlas = ExtResource("1")
+region = Rect2(236, 871, 78, 86)
+margin = Rect2(37, 36, 74, 58)
+
+[sub_resource type="AtlasTexture" id="p198"]
+atlas = ExtResource("1")
+region = Rect2(791, 958, 78, 82)
+margin = Rect2(37, 35, 74, 62)
+
+[sub_resource type="AtlasTexture" id="p199"]
+atlas = ExtResource("1")
+region = Rect2(315, 871, 57, 86)
+margin = Rect2(44, 35, 95, 58)
+
+[sub_resource type="AtlasTexture" id="p200"]
+atlas = ExtResource("1")
+region = Rect2(373, 871, 59, 86)
+margin = Rect2(50, 35, 93, 58)
+
+[sub_resource type="AtlasTexture" id="p201"]
+atlas = ExtResource("1")
+region = Rect2(433, 871, 81, 86)
+margin = Rect2(35, 36, 71, 58)
+
+[sub_resource type="AtlasTexture" id="p202"]
+atlas = ExtResource("1")
+region = Rect2(1897, 871, 81, 84)
+margin = Rect2(36, 33, 71, 60)
+
+[sub_resource type="AtlasTexture" id="p203"]
+atlas = ExtResource("1")
+region = Rect2(955, 782, 59, 87)
+margin = Rect2(43, 34, 93, 57)
+
+[sub_resource type="AtlasTexture" id="p204"]
+atlas = ExtResource("1")
+region = Rect2(1448, 871, 59, 85)
+margin = Rect2(50, 36, 93, 59)
+
+[sub_resource type="AtlasTexture" id="p205"]
+atlas = ExtResource("1")
+region = Rect2(596, 871, 82, 86)
+margin = Rect2(34, 36, 70, 58)
+
+[sub_resource type="AtlasTexture" id="p206"]
+atlas = ExtResource("1")
+region = Rect2(0, 958, 82, 84)
+margin = Rect2(36, 33, 70, 60)
+
+[sub_resource type="AtlasTexture" id="p207"]
+atlas = ExtResource("1")
+region = Rect2(1096, 782, 60, 87)
+margin = Rect2(42, 34, 92, 57)
+
+[sub_resource type="AtlasTexture" id="p208"]
+atlas = ExtResource("1")
+region = Rect2(1386, 871, 61, 85)
+margin = Rect2(49, 36, 91, 59)
+
+[sub_resource type="AtlasTexture" id="p209"]
+atlas = ExtResource("1")
+region = Rect2(1015, 782, 80, 87)
+margin = Rect2(35, 36, 72, 57)
+
+[sub_resource type="AtlasTexture" id="p210"]
+atlas = ExtResource("1")
+region = Rect2(515, 871, 80, 86)
+margin = Rect2(37, 32, 72, 58)
+
+[sub_resource type="AtlasTexture" id="p211"]
+atlas = ExtResource("1")
+region = Rect2(89, 782, 61, 88)
+margin = Rect2(42, 33, 91, 56)
+
+[sub_resource type="AtlasTexture" id="p212"]
+atlas = ExtResource("1")
+region = Rect2(83, 958, 62, 84)
+margin = Rect2(46, 37, 90, 60)
+
+[sub_resource type="AtlasTexture" id="p213"]
+atlas = ExtResource("1")
+region = Rect2(679, 871, 79, 86)
+margin = Rect2(36, 37, 73, 58)
+
+[sub_resource type="AtlasTexture" id="p214"]
+atlas = ExtResource("1")
+region = Rect2(151, 782, 79, 88)
+margin = Rect2(37, 32, 73, 56)
+
+[sub_resource type="AtlasTexture" id="p215"]
+atlas = ExtResource("1")
+region = Rect2(231, 782, 62, 88)
+margin = Rect2(44, 34, 90, 56)
+
+[sub_resource type="AtlasTexture" id="p216"]
+atlas = ExtResource("1")
+region = Rect2(870, 958, 63, 82)
+margin = Rect2(39, 40, 89, 62)
+
+[sub_resource type="AtlasTexture" id="p217"]
+atlas = ExtResource("1")
+region = Rect2(1613, 596, 79, 92)
+margin = Rect2(36, 31, 73, 52)
+
+[sub_resource type="AtlasTexture" id="p218"]
+atlas = ExtResource("1")
+region = Rect2(294, 782, 79, 88)
+margin = Rect2(37, 33, 73, 56)
+
+[sub_resource type="AtlasTexture" id="p219"]
+atlas = ExtResource("1")
+region = Rect2(1508, 871, 62, 85)
+margin = Rect2(50, 37, 90, 59)
+
+[sub_resource type="AtlasTexture" id="p220"]
+atlas = ExtResource("1")
+region = Rect2(1157, 782, 66, 87)
+margin = Rect2(31, 34, 86, 57)
+
+[sub_resource type="AtlasTexture" id="p221"]
+atlas = ExtResource("1")
+region = Rect2(1865, 502, 80, 93)
+margin = Rect2(36, 28, 72, 51)
+
+[sub_resource type="AtlasTexture" id="p222"]
+atlas = ExtResource("1")
+region = Rect2(859, 690, 80, 90)
+margin = Rect2(36, 31, 72, 54)
+
+[sub_resource type="AtlasTexture" id="p223"]
+atlas = ExtResource("1")
+region = Rect2(1714, 690, 65, 89)
+margin = Rect2(54, 33, 87, 55)
+
+[sub_resource type="AtlasTexture" id="p224"]
+atlas = ExtResource("1")
+region = Rect2(0, 596, 68, 93)
+margin = Rect2(25, 28, 84, 51)
+
+[sub_resource type="AtlasTexture" id="p225"]
+atlas = ExtResource("1")
+region = Rect2(69, 596, 80, 93)
+margin = Rect2(37, 27, 72, 51)
+
+[sub_resource type="AtlasTexture" id="p226"]
+atlas = ExtResource("1")
+region = Rect2(705, 406, 80, 95)
+margin = Rect2(35, 26, 72, 49)
+
+[sub_resource type="AtlasTexture" id="p227"]
+atlas = ExtResource("1")
+region = Rect2(1693, 406, 71, 94)
+margin = Rect2(54, 28, 81, 50)
+
+[sub_resource type="AtlasTexture" id="p228"]
+atlas = ExtResource("1")
+region = Rect2(1055, 211, 68, 97)
+margin = Rect2(23, 24, 84, 47)
+
+[sub_resource type="AtlasTexture" id="p229"]
+atlas = ExtResource("1")
+region = Rect2(1946, 502, 78, 93)
+margin = Rect2(39, 27, 74, 51)
+
+[sub_resource type="AtlasTexture" id="p230"]
+atlas = ExtResource("1")
+region = Rect2(1478, 108, 78, 99)
+margin = Rect2(35, 22, 74, 45)
+
+[sub_resource type="AtlasTexture" id="p231"]
+atlas = ExtResource("1")
+region = Rect2(1124, 211, 71, 97)
+margin = Rect2(55, 25, 81, 47)
+
+[sub_resource type="AtlasTexture" id="p232"]
+atlas = ExtResource("1")
+region = Rect2(1233, 309, 77, 95)
+margin = Rect2(20, 28, 75, 49)
+
+[sub_resource type="AtlasTexture" id="p233"]
+atlas = ExtResource("1")
+region = Rect2(140, 309, 65, 96)
+margin = Rect2(40, 28, 87, 48)
+
+[sub_resource type="AtlasTexture" id="p234"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 65, 107)
+margin = Rect2(47, 20, 87, 37)
+
+[sub_resource type="AtlasTexture" id="p235"]
+atlas = ExtResource("1")
+region = Rect2(350, 596, 83, 92)
+margin = Rect2(50, 28, 69, 52)
+
+[sub_resource type="AtlasTexture" id="p236"]
+atlas = ExtResource("1")
+region = Rect2(1311, 309, 74, 95)
+margin = Rect2(22, 27, 78, 49)
+
+[sub_resource type="AtlasTexture" id="p237"]
+atlas = ExtResource("1")
+region = Rect2(434, 596, 64, 92)
+margin = Rect2(40, 27, 88, 52)
+
+[sub_resource type="AtlasTexture" id="p238"]
+atlas = ExtResource("1")
+region = Rect2(129, 0, 64, 105)
+margin = Rect2(48, 19, 88, 39)
+
+[sub_resource type="AtlasTexture" id="p239"]
+atlas = ExtResource("1")
+region = Rect2(499, 596, 81, 92)
+margin = Rect2(51, 27, 71, 52)
+
+[sub_resource type="AtlasTexture" id="p240"]
+atlas = ExtResource("1")
+region = Rect2(206, 309, 74, 96)
+margin = Rect2(21, 26, 78, 48)
+
+[sub_resource type="AtlasTexture" id="p241"]
+atlas = ExtResource("1")
+region = Rect2(841, 502, 63, 93)
+margin = Rect2(41, 25, 89, 51)
+
+[sub_resource type="AtlasTexture" id="p242"]
+atlas = ExtResource("1")
+region = Rect2(1399, 0, 63, 103)
+margin = Rect2(48, 19, 89, 41)
+
+[sub_resource type="AtlasTexture" id="p243"]
+atlas = ExtResource("1")
+region = Rect2(664, 596, 81, 92)
+margin = Rect2(51, 26, 71, 52)
+
+[sub_resource type="AtlasTexture" id="p244"]
+atlas = ExtResource("1")
+region = Rect2(1386, 309, 75, 95)
+margin = Rect2(19, 26, 77, 49)
+
+[sub_resource type="AtlasTexture" id="p245"]
+atlas = ExtResource("1")
+region = Rect2(923, 406, 64, 94)
+margin = Rect2(43, 26, 88, 50)
+
+[sub_resource type="AtlasTexture" id="p246"]
+atlas = ExtResource("1")
+region = Rect2(1149, 108, 64, 100)
+margin = Rect2(45, 19, 88, 44)
+
+[sub_resource type="AtlasTexture" id="p247"]
+atlas = ExtResource("1")
+region = Rect2(581, 596, 82, 92)
+margin = Rect2(51, 25, 70, 52)
+
+[sub_resource type="AtlasTexture" id="p248"]
+atlas = ExtResource("1")
+region = Rect2(988, 406, 78, 94)
+margin = Rect2(18, 27, 74, 50)
+
+[sub_resource type="AtlasTexture" id="p249"]
+atlas = ExtResource("1")
+region = Rect2(1462, 309, 63, 95)
+margin = Rect2(46, 27, 89, 49)
+
+[sub_resource type="AtlasTexture" id="p250"]
+atlas = ExtResource("1")
+region = Rect2(1923, 0, 63, 102)
+margin = Rect2(43, 20, 89, 42)
+
+[sub_resource type="AtlasTexture" id="p251"]
+atlas = ExtResource("1")
+region = Rect2(905, 502, 80, 93)
+margin = Rect2(53, 26, 72, 51)
+
+[sub_resource type="AtlasTexture" id="p252"]
+atlas = ExtResource("1")
+region = Rect2(746, 596, 81, 92)
+margin = Rect2(19, 28, 71, 52)
+
+[sub_resource type="AtlasTexture" id="p253"]
+atlas = ExtResource("1")
+region = Rect2(281, 309, 62, 96)
+margin = Rect2(48, 28, 90, 48)
+
+[sub_resource type="AtlasTexture" id="p254"]
+atlas = ExtResource("1")
+region = Rect2(66, 0, 62, 107)
+margin = Rect2(42, 20, 90, 37)
+
+[sub_resource type="AtlasTexture" id="p255"]
+atlas = ExtResource("1")
+region = Rect2(1526, 309, 78, 95)
+margin = Rect2(53, 28, 74, 49)
+
+[sub_resource type="AtlasTexture" id="p256"]
+atlas = ExtResource("1")
+region = Rect2(828, 596, 73, 92)
+margin = Rect2(21, 27, 79, 52)
+
+[sub_resource type="AtlasTexture" id="p257"]
+atlas = ExtResource("1")
+region = Rect2(902, 596, 62, 92)
+margin = Rect2(49, 27, 90, 52)
+
+[sub_resource type="AtlasTexture" id="p258"]
+atlas = ExtResource("1")
+region = Rect2(194, 0, 62, 105)
+margin = Rect2(41, 19, 90, 39)
+
+[sub_resource type="AtlasTexture" id="p259"]
+atlas = ExtResource("1")
+region = Rect2(1605, 309, 76, 95)
+margin = Rect2(53, 27, 76, 49)
+
+[sub_resource type="AtlasTexture" id="p260"]
+atlas = ExtResource("1")
+region = Rect2(965, 596, 75, 92)
+margin = Rect2(20, 26, 77, 52)
+
+[sub_resource type="AtlasTexture" id="p261"]
+atlas = ExtResource("1")
+region = Rect2(986, 502, 64, 93)
+margin = Rect2(47, 25, 88, 51)
+
+[sub_resource type="AtlasTexture" id="p262"]
+atlas = ExtResource("1")
+region = Rect2(1463, 0, 64, 103)
+margin = Rect2(41, 19, 88, 41)
+
+[sub_resource type="AtlasTexture" id="p263"]
+atlas = ExtResource("1")
+region = Rect2(344, 309, 78, 96)
+margin = Rect2(53, 26, 74, 48)
+
+[sub_resource type="AtlasTexture" id="p264"]
+atlas = ExtResource("1")
+region = Rect2(1041, 596, 77, 92)
+margin = Rect2(18, 25, 75, 52)
+
+[sub_resource type="AtlasTexture" id="p265"]
+atlas = ExtResource("1")
+region = Rect2(1152, 406, 67, 94)
+margin = Rect2(44, 26, 85, 50)
+
+[sub_resource type="AtlasTexture" id="p266"]
+atlas = ExtResource("1")
+region = Rect2(1285, 108, 67, 99)
+margin = Rect2(41, 20, 85, 45)
+
+[sub_resource type="AtlasTexture" id="p267"]
+atlas = ExtResource("1")
+region = Rect2(1750, 309, 81, 95)
+margin = Rect2(52, 26, 71, 49)
+
+[sub_resource type="AtlasTexture" id="p268"]
+atlas = ExtResource("1")
+region = Rect2(1051, 502, 78, 93)
+margin = Rect2(18, 26, 74, 51)
+
+[sub_resource type="AtlasTexture" id="p269"]
+atlas = ExtResource("1")
+region = Rect2(1682, 309, 67, 95)
+margin = Rect2(41, 27, 85, 49)
+
+[sub_resource type="AtlasTexture" id="p270"]
+atlas = ExtResource("1")
+region = Rect2(0, 108, 67, 102)
+margin = Rect2(44, 20, 85, 42)
+
+[sub_resource type="AtlasTexture" id="p271"]
+atlas = ExtResource("1")
+region = Rect2(1067, 406, 84, 94)
+margin = Rect2(51, 27, 68, 50)
+
+[sub_resource type="AtlasTexture" id="p272"]
+atlas = ExtResource("1")
+region = Rect2(214, 958, 86, 83)
+margin = Rect2(27, 35, 66, 61)
+
+[sub_resource type="AtlasTexture" id="p273"]
+atlas = ExtResource("1")
+region = Rect2(1079, 958, 56, 81)
+margin = Rect2(48, 42, 96, 63)
+
+[sub_resource type="AtlasTexture" id="p274"]
+atlas = ExtResource("1")
+region = Rect2(1556, 596, 56, 92)
+margin = Rect2(48, 21, 96, 52)
+
+[sub_resource type="AtlasTexture" id="p275"]
+atlas = ExtResource("1")
+region = Rect2(703, 958, 87, 82)
+margin = Rect2(38, 36, 65, 62)
+
+[sub_resource type="AtlasTexture" id="p276"]
+atlas = ExtResource("1")
+region = Rect2(1667, 782, 88, 86)
+margin = Rect2(30, 30, 64, 58)
+
+[sub_resource type="AtlasTexture" id="p277"]
+atlas = ExtResource("1")
+region = Rect2(301, 958, 53, 83)
+margin = Rect2(49, 35, 99, 61)
+
+[sub_resource type="AtlasTexture" id="p278"]
+atlas = ExtResource("1")
+region = Rect2(594, 406, 53, 95)
+margin = Rect2(50, 16, 99, 49)
+
+[sub_resource type="AtlasTexture" id="p279"]
+atlas = ExtResource("1")
+region = Rect2(1756, 782, 88, 86)
+margin = Rect2(34, 30, 64, 58)
+
+[sub_resource type="AtlasTexture" id="p280"]
+atlas = ExtResource("1")
+region = Rect2(1845, 782, 92, 86)
+margin = Rect2(29, 27, 60, 58)
+
+[sub_resource type="AtlasTexture" id="p281"]
+atlas = ExtResource("1")
+region = Rect2(355, 958, 57, 83)
+margin = Rect2(47, 32, 95, 61)
+
+[sub_resource type="AtlasTexture" id="p282"]
+atlas = ExtResource("1")
+region = Rect2(937, 211, 57, 97)
+margin = Rect2(48, 13, 95, 47)
+
+[sub_resource type="AtlasTexture" id="p283"]
+atlas = ExtResource("1")
+region = Rect2(725, 782, 91, 87)
+margin = Rect2(31, 26, 61, 57)
+
+[sub_resource type="AtlasTexture" id="p284"]
+atlas = ExtResource("1")
+region = Rect2(1144, 871, 93, 85)
+margin = Rect2(28, 25, 59, 59)
+
+[sub_resource type="AtlasTexture" id="p285"]
+atlas = ExtResource("1")
+region = Rect2(413, 958, 59, 83)
+margin = Rect2(46, 29, 93, 61)
+
+[sub_resource type="AtlasTexture" id="p286"]
+atlas = ExtResource("1")
+region = Rect2(995, 211, 59, 97)
+margin = Rect2(47, 10, 93, 47)
+
+[sub_resource type="AtlasTexture" id="p287"]
+atlas = ExtResource("1")
+region = Rect2(1938, 782, 92, 86)
+margin = Rect2(31, 24, 60, 58)
+
+[sub_resource type="AtlasTexture" id="p288"]
+atlas = ExtResource("1")
+region = Rect2(1803, 871, 93, 84)
+margin = Rect2(28, 26, 59, 60)
+
+[sub_resource type="AtlasTexture" id="p289"]
+atlas = ExtResource("1")
+region = Rect2(1136, 958, 58, 81)
+margin = Rect2(46, 30, 94, 63)
+
+[sub_resource type="AtlasTexture" id="p290"]
+atlas = ExtResource("1")
+region = Rect2(1806, 502, 58, 93)
+margin = Rect2(48, 12, 94, 51)
+
+[sub_resource type="AtlasTexture" id="p291"]
+atlas = ExtResource("1")
+region = Rect2(0, 871, 93, 86)
+margin = Rect2(31, 24, 59, 58)
+
+[sub_resource type="AtlasTexture" id="p292"]
+atlas = ExtResource("1")
+region = Rect2(1712, 871, 90, 84)
+margin = Rect2(30, 26, 62, 60)
+
+[sub_resource type="AtlasTexture" id="p293"]
+atlas = ExtResource("1")
+region = Rect2(1426, 958, 56, 79)
+margin = Rect2(47, 34, 96, 65)
+
+[sub_resource type="AtlasTexture" id="p294"]
+atlas = ExtResource("1")
+region = Rect2(648, 406, 56, 95)
+margin = Rect2(49, 12, 96, 49)
+
+[sub_resource type="AtlasTexture" id="p295"]
+atlas = ExtResource("1")
+region = Rect2(1238, 871, 89, 85)
+margin = Rect2(32, 24, 63, 59)
+
+[sub_resource type="AtlasTexture" id="p296"]
+atlas = ExtResource("1")
+region = Rect2(0, 782, 88, 88)
+margin = Rect2(30, 29, 64, 56)
+
+[sub_resource type="AtlasTexture" id="p297"]
+atlas = ExtResource("1")
+region = Rect2(1705, 958, 56, 77)
+margin = Rect2(47, 40, 96, 67)
+
+[sub_resource type="AtlasTexture" id="p298"]
+atlas = ExtResource("1")
+region = Rect2(1421, 108, 56, 99)
+margin = Rect2(49, 15, 96, 45)
+
+[sub_resource type="AtlasTexture" id="p299"]
+atlas = ExtResource("1")
+region = Rect2(771, 690, 87, 90)
+margin = Rect2(34, 27, 65, 54)
+
+[sub_resource type="AtlasTexture" id="p300"]
+atlas = ExtResource("1")
+region = Rect2(601, 211, 63, 97)
+margin = Rect2(28, 24, 89, 47)
+
+[sub_resource type="AtlasTexture" id="p301"]
+atlas = ExtResource("1")
+region = Rect2(1119, 596, 78, 92)
+margin = Rect2(39, 28, 74, 52)
+
+[sub_resource type="AtlasTexture" id="p302"]
+atlas = ExtResource("1")
+region = Rect2(1528, 0, 78, 103)
+margin = Rect2(35, 18, 74, 41)
+
+[sub_resource type="AtlasTexture" id="p303"]
+atlas = ExtResource("1")
+region = Rect2(423, 309, 66, 96)
+margin = Rect2(55, 26, 86, 48)
+
+[sub_resource type="AtlasTexture" id="p304"]
+atlas = ExtResource("1")
+region = Rect2(1832, 309, 63, 95)
+margin = Rect2(28, 26, 89, 49)
+
+[sub_resource type="AtlasTexture" id="p305"]
+atlas = ExtResource("1")
+region = Rect2(267, 690, 77, 90)
+margin = Rect2(40, 30, 75, 54)
+
+[sub_resource type="AtlasTexture" id="p306"]
+atlas = ExtResource("1")
+region = Rect2(143, 108, 77, 102)
+margin = Rect2(35, 19, 75, 42)
+
+[sub_resource type="AtlasTexture" id="p307"]
+atlas = ExtResource("1")
+region = Rect2(1286, 406, 66, 94)
+margin = Rect2(55, 28, 86, 50)
+
+[sub_resource type="AtlasTexture" id="p308"]
+atlas = ExtResource("1")
+region = Rect2(1130, 502, 61, 93)
+margin = Rect2(30, 28, 91, 51)
+
+[sub_resource type="AtlasTexture" id="p309"]
+atlas = ExtResource("1")
+region = Rect2(1064, 690, 74, 89)
+margin = Rect2(41, 31, 78, 55)
+
+[sub_resource type="AtlasTexture" id="p310"]
+atlas = ExtResource("1")
+region = Rect2(68, 108, 74, 102)
+margin = Rect2(37, 19, 78, 42)
+
+[sub_resource type="AtlasTexture" id="p311"]
+atlas = ExtResource("1")
+region = Rect2(1220, 406, 65, 94)
+margin = Rect2(55, 28, 87, 50)
+
+[sub_resource type="AtlasTexture" id="p312"]
+atlas = ExtResource("1")
+region = Rect2(1353, 406, 62, 94)
+margin = Rect2(30, 28, 90, 50)
+
+[sub_resource type="AtlasTexture" id="p313"]
+atlas = ExtResource("1")
+region = Rect2(345, 690, 75, 90)
+margin = Rect2(39, 31, 77, 54)
+
+[sub_resource type="AtlasTexture" id="p314"]
+atlas = ExtResource("1")
+region = Rect2(221, 108, 75, 102)
+margin = Rect2(38, 20, 77, 42)
+
+[sub_resource type="AtlasTexture" id="p315"]
+atlas = ExtResource("1")
+region = Rect2(1896, 309, 63, 95)
+margin = Rect2(57, 27, 89, 49)
+
+[sub_resource type="AtlasTexture" id="p316"]
+atlas = ExtResource("1")
+region = Rect2(1960, 309, 65, 95)
+margin = Rect2(29, 27, 87, 49)
+
+[sub_resource type="AtlasTexture" id="p317"]
+atlas = ExtResource("1")
+region = Rect2(421, 690, 78, 90)
+margin = Rect2(35, 32, 74, 54)
+
+[sub_resource type="AtlasTexture" id="p318"]
+atlas = ExtResource("1")
+region = Rect2(1607, 0, 78, 103)
+margin = Rect2(39, 20, 74, 41)
+
+[sub_resource type="AtlasTexture" id="p319"]
+atlas = ExtResource("1")
+region = Rect2(490, 309, 64, 96)
+margin = Rect2(59, 26, 88, 48)
+
+[sub_resource type="AtlasTexture" id="p320"]
+atlas = ExtResource("1")
+region = Rect2(623, 309, 63, 96)
+margin = Rect2(30, 26, 89, 48)
+
+[sub_resource type="AtlasTexture" id="p321"]
+atlas = ExtResource("1")
+region = Rect2(1139, 690, 79, 89)
+margin = Rect2(33, 34, 73, 55)
+
+[sub_resource type="AtlasTexture" id="p322"]
+atlas = ExtResource("1")
+region = Rect2(1686, 0, 79, 103)
+margin = Rect2(40, 21, 73, 41)
+
+[sub_resource type="AtlasTexture" id="p323"]
+atlas = ExtResource("1")
+region = Rect2(125, 406, 66, 95)
+margin = Rect2(58, 27, 86, 49)
+
+[sub_resource type="AtlasTexture" id="p324"]
+atlas = ExtResource("1")
+region = Rect2(0, 406, 61, 95)
+margin = Rect2(32, 27, 91, 49)
+
+[sub_resource type="AtlasTexture" id="p325"]
+atlas = ExtResource("1")
+region = Rect2(1780, 690, 76, 88)
+margin = Rect2(33, 35, 76, 56)
+
+[sub_resource type="AtlasTexture" id="p326"]
+atlas = ExtResource("1")
+region = Rect2(297, 108, 76, 102)
+margin = Rect2(43, 22, 76, 42)
+
+[sub_resource type="AtlasTexture" id="p327"]
+atlas = ExtResource("1")
+region = Rect2(555, 309, 67, 96)
+margin = Rect2(58, 26, 85, 48)
+
+[sub_resource type="AtlasTexture" id="p328"]
+atlas = ExtResource("1")
+region = Rect2(62, 406, 62, 95)
+margin = Rect2(30, 27, 90, 49)
+
+[sub_resource type="AtlasTexture" id="p329"]
+atlas = ExtResource("1")
+region = Rect2(1857, 690, 74, 88)
+margin = Rect2(32, 35, 78, 56)
+
+[sub_resource type="AtlasTexture" id="p330"]
+atlas = ExtResource("1")
+region = Rect2(772, 108, 74, 101)
+margin = Rect2(46, 23, 78, 43)
+
+[sub_resource type="AtlasTexture" id="p331"]
+atlas = ExtResource("1")
+region = Rect2(665, 211, 68, 97)
+margin = Rect2(58, 25, 84, 47)
 
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_algmn")
+"texture": SubResource("p0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("2_ihyqb")
+"texture": SubResource("p4")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_0c5q1")
+"texture": SubResource("p8")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_slnx3")
+"texture": SubResource("p12")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_oi2tx")
+"texture": SubResource("p16")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_r26tt")
+"texture": SubResource("p20")
 }, {
 "duration": 1.0,
-"texture": ExtResource("7_b6aci")
+"texture": SubResource("p24")
 }, {
 "duration": 1.0,
-"texture": ExtResource("8_of0fc")
-}, {
-"duration": 1.0,
-"texture": ExtResource("9_wq0si")
+"texture": SubResource("p28")
 }],
 "loop": 0,
 "name": &"attack_east",
@@ -221,31 +1695,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("10_bui58")
+"texture": SubResource("p1")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_bhh60")
+"texture": SubResource("p5")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_1d58m")
+"texture": SubResource("p9")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_d7ugo")
+"texture": SubResource("p13")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_quv8s")
+"texture": SubResource("p17")
 }, {
 "duration": 1.0,
-"texture": ExtResource("15_8qiby")
+"texture": SubResource("p21")
 }, {
 "duration": 1.0,
-"texture": ExtResource("16_iwwl7")
+"texture": SubResource("p25")
 }, {
 "duration": 1.0,
-"texture": ExtResource("17_jd7u7")
-}, {
-"duration": 1.0,
-"texture": ExtResource("18_tcioc")
+"texture": SubResource("p29")
 }],
 "loop": 0,
 "name": &"attack_north",
@@ -253,31 +1724,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("19_p000y")
+"texture": SubResource("p2")
 }, {
 "duration": 1.0,
-"texture": ExtResource("20_1neto")
+"texture": SubResource("p6")
 }, {
 "duration": 1.0,
-"texture": ExtResource("21_ja2sv")
+"texture": SubResource("p10")
 }, {
 "duration": 1.0,
-"texture": ExtResource("22_374g5")
+"texture": SubResource("p14")
 }, {
 "duration": 1.0,
-"texture": ExtResource("23_bdr1l")
+"texture": SubResource("p18")
 }, {
 "duration": 1.0,
-"texture": ExtResource("24_p4inp")
+"texture": SubResource("p22")
 }, {
 "duration": 1.0,
-"texture": ExtResource("25_hvvis")
+"texture": SubResource("p26")
 }, {
 "duration": 1.0,
-"texture": ExtResource("26_3flq8")
-}, {
-"duration": 1.0,
-"texture": ExtResource("27_ysc17")
+"texture": SubResource("p30")
 }],
 "loop": 0,
 "name": &"attack_south",
@@ -285,31 +1753,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("28_a608x")
+"texture": SubResource("p3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("29_ic8tg")
+"texture": SubResource("p7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("30_6d3uw")
+"texture": SubResource("p11")
 }, {
 "duration": 1.0,
-"texture": ExtResource("31_xaryv")
+"texture": SubResource("p15")
 }, {
 "duration": 1.0,
-"texture": ExtResource("32_pxmwt")
+"texture": SubResource("p19")
 }, {
 "duration": 1.0,
-"texture": ExtResource("33_ijebu")
+"texture": SubResource("p23")
 }, {
 "duration": 1.0,
-"texture": ExtResource("34_6sf7x")
+"texture": SubResource("p27")
 }, {
 "duration": 1.0,
-"texture": ExtResource("35_5iqa5")
-}, {
-"duration": 1.0,
-"texture": ExtResource("36_iwx1l")
+"texture": SubResource("p31")
 }],
 "loop": 0,
 "name": &"attack_west",
@@ -317,147 +1782,323 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("37_dw23x")
+"texture": SubResource("p32")
 }, {
 "duration": 1.0,
-"texture": ExtResource("38_cyunp")
+"texture": SubResource("p36")
 }, {
 "duration": 1.0,
-"texture": ExtResource("39_dbglv")
+"texture": SubResource("p40")
 }, {
 "duration": 1.0,
-"texture": ExtResource("40_1wefu")
+"texture": SubResource("p44")
 }, {
 "duration": 1.0,
-"texture": ExtResource("41_qna8j")
+"texture": SubResource("p48")
 }, {
 "duration": 1.0,
-"texture": ExtResource("42_oleju")
+"texture": SubResource("p52")
 }, {
 "duration": 1.0,
-"texture": ExtResource("43_wekf0")
+"texture": SubResource("p56")
 }, {
 "duration": 1.0,
-"texture": ExtResource("44_rykom")
+"texture": SubResource("p60")
 }, {
 "duration": 1.0,
-"texture": ExtResource("45_fqaop")
+"texture": SubResource("p64")
+}, {
+"duration": 1.0,
+"texture": SubResource("p68")
+}],
+"loop": 0,
+"name": &"crouch_east",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p33")
+}, {
+"duration": 1.0,
+"texture": SubResource("p37")
+}, {
+"duration": 1.0,
+"texture": SubResource("p41")
+}, {
+"duration": 1.0,
+"texture": SubResource("p45")
+}, {
+"duration": 1.0,
+"texture": SubResource("p49")
+}, {
+"duration": 1.0,
+"texture": SubResource("p53")
+}, {
+"duration": 1.0,
+"texture": SubResource("p57")
+}, {
+"duration": 1.0,
+"texture": SubResource("p61")
+}, {
+"duration": 1.0,
+"texture": SubResource("p65")
+}, {
+"duration": 1.0,
+"texture": SubResource("p69")
+}],
+"loop": 0,
+"name": &"crouch_north",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p34")
+}, {
+"duration": 1.0,
+"texture": SubResource("p38")
+}, {
+"duration": 1.0,
+"texture": SubResource("p42")
+}, {
+"duration": 1.0,
+"texture": SubResource("p46")
+}, {
+"duration": 1.0,
+"texture": SubResource("p50")
+}, {
+"duration": 1.0,
+"texture": SubResource("p54")
+}, {
+"duration": 1.0,
+"texture": SubResource("p58")
+}, {
+"duration": 1.0,
+"texture": SubResource("p62")
+}, {
+"duration": 1.0,
+"texture": SubResource("p66")
+}, {
+"duration": 1.0,
+"texture": SubResource("p70")
+}],
+"loop": 0,
+"name": &"crouch_south",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p35")
+}, {
+"duration": 1.0,
+"texture": SubResource("p39")
+}, {
+"duration": 1.0,
+"texture": SubResource("p43")
+}, {
+"duration": 1.0,
+"texture": SubResource("p47")
+}, {
+"duration": 1.0,
+"texture": SubResource("p51")
+}, {
+"duration": 1.0,
+"texture": SubResource("p55")
+}, {
+"duration": 1.0,
+"texture": SubResource("p59")
+}, {
+"duration": 1.0,
+"texture": SubResource("p63")
+}, {
+"duration": 1.0,
+"texture": SubResource("p67")
+}, {
+"duration": 1.0,
+"texture": SubResource("p71")
+}],
+"loop": 0,
+"name": &"crouch_west",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p72")
+}, {
+"duration": 1.0,
+"texture": SubResource("p76")
+}, {
+"duration": 1.0,
+"texture": SubResource("p80")
+}, {
+"duration": 1.0,
+"texture": SubResource("p84")
+}, {
+"duration": 1.0,
+"texture": SubResource("p88")
+}, {
+"duration": 1.0,
+"texture": SubResource("p92")
+}, {
+"duration": 1.0,
+"texture": SubResource("p96")
+}, {
+"duration": 1.0,
+"texture": SubResource("p100")
+}, {
+"duration": 1.0,
+"texture": SubResource("p104")
+}, {
+"duration": 1.0,
+"texture": SubResource("p108")
+}, {
+"duration": 1.0,
+"texture": SubResource("p112")
+}, {
+"duration": 1.0,
+"texture": SubResource("p116")
 }],
 "loop": 0,
 "name": &"death_east",
-"speed": 10.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("46_uq2oh")
+"texture": SubResource("p73")
 }, {
 "duration": 1.0,
-"texture": ExtResource("47_85sxb")
+"texture": SubResource("p77")
 }, {
 "duration": 1.0,
-"texture": ExtResource("48_x4j4k")
+"texture": SubResource("p81")
 }, {
 "duration": 1.0,
-"texture": ExtResource("49_oqory")
+"texture": SubResource("p85")
 }, {
 "duration": 1.0,
-"texture": ExtResource("50_cdodg")
+"texture": SubResource("p89")
 }, {
 "duration": 1.0,
-"texture": ExtResource("51_demd0")
+"texture": SubResource("p93")
 }, {
 "duration": 1.0,
-"texture": ExtResource("52_yrb5p")
+"texture": SubResource("p97")
 }, {
 "duration": 1.0,
-"texture": ExtResource("53_5t7op")
+"texture": SubResource("p101")
 }, {
 "duration": 1.0,
-"texture": ExtResource("54_m2tls")
+"texture": SubResource("p105")
+}, {
+"duration": 1.0,
+"texture": SubResource("p109")
+}, {
+"duration": 1.0,
+"texture": SubResource("p113")
+}, {
+"duration": 1.0,
+"texture": SubResource("p117")
 }],
 "loop": 0,
 "name": &"death_north",
-"speed": 10.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("55_tkwwp")
+"texture": SubResource("p74")
 }, {
 "duration": 1.0,
-"texture": ExtResource("56_77w0n")
+"texture": SubResource("p78")
 }, {
 "duration": 1.0,
-"texture": ExtResource("57_7rf74")
+"texture": SubResource("p82")
 }, {
 "duration": 1.0,
-"texture": ExtResource("58_o7gn7")
+"texture": SubResource("p86")
 }, {
 "duration": 1.0,
-"texture": ExtResource("59_0gsj5")
+"texture": SubResource("p90")
 }, {
 "duration": 1.0,
-"texture": ExtResource("60_ky4y5")
+"texture": SubResource("p94")
 }, {
 "duration": 1.0,
-"texture": ExtResource("61_pyqg4")
+"texture": SubResource("p98")
 }, {
 "duration": 1.0,
-"texture": ExtResource("62_07j71")
+"texture": SubResource("p102")
 }, {
 "duration": 1.0,
-"texture": ExtResource("63_tjbpg")
+"texture": SubResource("p106")
+}, {
+"duration": 1.0,
+"texture": SubResource("p110")
+}, {
+"duration": 1.0,
+"texture": SubResource("p114")
+}, {
+"duration": 1.0,
+"texture": SubResource("p118")
 }],
 "loop": 0,
 "name": &"death_south",
-"speed": 10.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("64_u3sjg")
+"texture": SubResource("p75")
 }, {
 "duration": 1.0,
-"texture": ExtResource("65_bkuh0")
+"texture": SubResource("p79")
 }, {
 "duration": 1.0,
-"texture": ExtResource("66_68my7")
+"texture": SubResource("p83")
 }, {
 "duration": 1.0,
-"texture": ExtResource("67_rilel")
+"texture": SubResource("p87")
 }, {
 "duration": 1.0,
-"texture": ExtResource("68_q1cak")
+"texture": SubResource("p91")
 }, {
 "duration": 1.0,
-"texture": ExtResource("69_fuf5b")
+"texture": SubResource("p95")
 }, {
 "duration": 1.0,
-"texture": ExtResource("70_gps3x")
+"texture": SubResource("p99")
 }, {
 "duration": 1.0,
-"texture": ExtResource("71_k7gsw")
+"texture": SubResource("p103")
 }, {
 "duration": 1.0,
-"texture": ExtResource("72_tn2u3")
+"texture": SubResource("p107")
+}, {
+"duration": 1.0,
+"texture": SubResource("p111")
+}, {
+"duration": 1.0,
+"texture": SubResource("p115")
+}, {
+"duration": 1.0,
+"texture": SubResource("p119")
 }],
 "loop": 0,
 "name": &"death_west",
-"speed": 10.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("73_n6hf2")
+"texture": SubResource("p120")
 }, {
 "duration": 1.0,
-"texture": ExtResource("74_bj5rq")
+"texture": SubResource("p124")
 }, {
 "duration": 1.0,
-"texture": ExtResource("75_01tq7")
+"texture": SubResource("p128")
 }, {
 "duration": 1.0,
-"texture": ExtResource("76_me0nc")
+"texture": SubResource("p132")
 }, {
 "duration": 1.0,
-"texture": ExtResource("77_b53vb")
+"texture": SubResource("p136")
 }],
 "loop": 0,
 "name": &"hit_east",
@@ -465,19 +2106,19 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("78_ii850")
+"texture": SubResource("p121")
 }, {
 "duration": 1.0,
-"texture": ExtResource("79_6q5f3")
+"texture": SubResource("p125")
 }, {
 "duration": 1.0,
-"texture": ExtResource("80_0hgdq")
+"texture": SubResource("p129")
 }, {
 "duration": 1.0,
-"texture": ExtResource("81_5dc5j")
+"texture": SubResource("p133")
 }, {
 "duration": 1.0,
-"texture": ExtResource("82_30515")
+"texture": SubResource("p137")
 }],
 "loop": 0,
 "name": &"hit_north",
@@ -485,19 +2126,19 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("83_xcv6y")
+"texture": SubResource("p122")
 }, {
 "duration": 1.0,
-"texture": ExtResource("84_3ma01")
+"texture": SubResource("p126")
 }, {
 "duration": 1.0,
-"texture": ExtResource("85_216vo")
+"texture": SubResource("p130")
 }, {
 "duration": 1.0,
-"texture": ExtResource("86_aa1uc")
+"texture": SubResource("p134")
 }, {
 "duration": 1.0,
-"texture": ExtResource("87_hqc5v")
+"texture": SubResource("p138")
 }],
 "loop": 0,
 "name": &"hit_south",
@@ -505,19 +2146,19 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("88_qnvno")
+"texture": SubResource("p123")
 }, {
 "duration": 1.0,
-"texture": ExtResource("89_o1fuf")
+"texture": SubResource("p127")
 }, {
 "duration": 1.0,
-"texture": ExtResource("90_gwb6c")
+"texture": SubResource("p131")
 }, {
 "duration": 1.0,
-"texture": ExtResource("91_cbpki")
+"texture": SubResource("p135")
 }, {
 "duration": 1.0,
-"texture": ExtResource("92_m76f3")
+"texture": SubResource("p139")
 }],
 "loop": 0,
 "name": &"hit_west",
@@ -525,337 +2166,678 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("93_c7tng")
+"texture": SubResource("p140")
 }, {
 "duration": 1.0,
-"texture": ExtResource("94_1dspa")
+"texture": SubResource("p144")
 }, {
 "duration": 1.0,
-"texture": ExtResource("95_nabsr")
+"texture": SubResource("p148")
 }, {
 "duration": 1.0,
-"texture": ExtResource("96_sr3my")
+"texture": SubResource("p152")
 }, {
 "duration": 1.0,
-"texture": ExtResource("97_cfpri")
+"texture": SubResource("p156")
 }, {
 "duration": 1.0,
-"texture": ExtResource("98_yyras")
+"texture": SubResource("p160")
 }, {
 "duration": 1.0,
-"texture": ExtResource("99_wo7bd")
+"texture": SubResource("p164")
 }, {
 "duration": 1.0,
-"texture": ExtResource("100_h0sjl")
+"texture": SubResource("p168")
 }, {
 "duration": 1.0,
-"texture": ExtResource("101_0q40c")
+"texture": SubResource("p172")
+}, {
+"duration": 1.0,
+"texture": SubResource("p176")
+}, {
+"duration": 1.0,
+"texture": SubResource("p180")
+}, {
+"duration": 1.0,
+"texture": SubResource("p184")
 }],
 "loop": 1,
 "name": &"idle_east",
-"speed": 6.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("102_g3mpm")
+"texture": SubResource("p141")
 }, {
 "duration": 1.0,
-"texture": ExtResource("103_qduy4")
+"texture": SubResource("p145")
 }, {
 "duration": 1.0,
-"texture": ExtResource("104_1cqd0")
+"texture": SubResource("p149")
 }, {
 "duration": 1.0,
-"texture": ExtResource("105_46tdo")
+"texture": SubResource("p153")
 }, {
 "duration": 1.0,
-"texture": ExtResource("106_jjfw4")
+"texture": SubResource("p157")
 }, {
 "duration": 1.0,
-"texture": ExtResource("107_bdywk")
+"texture": SubResource("p161")
 }, {
 "duration": 1.0,
-"texture": ExtResource("108_cn6af")
+"texture": SubResource("p165")
 }, {
 "duration": 1.0,
-"texture": ExtResource("109_tmu5o")
+"texture": SubResource("p169")
 }, {
 "duration": 1.0,
-"texture": ExtResource("110_kke41")
+"texture": SubResource("p173")
+}, {
+"duration": 1.0,
+"texture": SubResource("p177")
+}, {
+"duration": 1.0,
+"texture": SubResource("p181")
+}, {
+"duration": 1.0,
+"texture": SubResource("p185")
 }],
 "loop": 1,
 "name": &"idle_north",
-"speed": 6.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("111_s0p3f")
+"texture": SubResource("p142")
 }, {
 "duration": 1.0,
-"texture": ExtResource("112_8pwlg")
+"texture": SubResource("p146")
 }, {
 "duration": 1.0,
-"texture": ExtResource("113_pcv8g")
+"texture": SubResource("p150")
 }, {
 "duration": 1.0,
-"texture": ExtResource("114_efkfc")
+"texture": SubResource("p154")
 }, {
 "duration": 1.0,
-"texture": ExtResource("115_s2ffq")
+"texture": SubResource("p158")
 }, {
 "duration": 1.0,
-"texture": ExtResource("116_dbe4t")
+"texture": SubResource("p162")
 }, {
 "duration": 1.0,
-"texture": ExtResource("117_abwpx")
+"texture": SubResource("p166")
 }, {
 "duration": 1.0,
-"texture": ExtResource("118_s2ibu")
+"texture": SubResource("p170")
 }, {
 "duration": 1.0,
-"texture": ExtResource("119_sqr8j")
+"texture": SubResource("p174")
+}, {
+"duration": 1.0,
+"texture": SubResource("p178")
+}, {
+"duration": 1.0,
+"texture": SubResource("p182")
+}, {
+"duration": 1.0,
+"texture": SubResource("p186")
 }],
 "loop": 1,
 "name": &"idle_south",
-"speed": 6.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("120_41dg4")
+"texture": SubResource("p143")
 }, {
 "duration": 1.0,
-"texture": ExtResource("121_b7fwb")
+"texture": SubResource("p147")
 }, {
 "duration": 1.0,
-"texture": ExtResource("122_oacs0")
+"texture": SubResource("p151")
 }, {
 "duration": 1.0,
-"texture": ExtResource("123_rlwc8")
+"texture": SubResource("p155")
 }, {
 "duration": 1.0,
-"texture": ExtResource("124_ifetf")
+"texture": SubResource("p159")
 }, {
 "duration": 1.0,
-"texture": ExtResource("125_brcmd")
+"texture": SubResource("p163")
 }, {
 "duration": 1.0,
-"texture": ExtResource("126_843cm")
+"texture": SubResource("p167")
 }, {
 "duration": 1.0,
-"texture": ExtResource("127_whdgc")
+"texture": SubResource("p171")
 }, {
 "duration": 1.0,
-"texture": ExtResource("128_t7pat")
+"texture": SubResource("p175")
+}, {
+"duration": 1.0,
+"texture": SubResource("p179")
+}, {
+"duration": 1.0,
+"texture": SubResource("p183")
+}, {
+"duration": 1.0,
+"texture": SubResource("p187")
 }],
 "loop": 1,
 "name": &"idle_west",
-"speed": 6.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("129_okh0f")
+"texture": SubResource("p188")
 }, {
 "duration": 1.0,
-"texture": ExtResource("130_nalcn")
+"texture": SubResource("p192")
 }, {
 "duration": 1.0,
-"texture": ExtResource("131_1mg21")
+"texture": SubResource("p196")
 }, {
 "duration": 1.0,
-"texture": ExtResource("132_d8n5k")
+"texture": SubResource("p200")
 }, {
 "duration": 1.0,
-"texture": ExtResource("133_3vp6a")
+"texture": SubResource("p204")
 }, {
 "duration": 1.0,
-"texture": ExtResource("134_arhen")
+"texture": SubResource("p208")
 }, {
 "duration": 1.0,
-"texture": ExtResource("135_huyaj")
+"texture": SubResource("p212")
 }, {
 "duration": 1.0,
-"texture": ExtResource("136_ygfkk")
+"texture": SubResource("p216")
 }, {
 "duration": 1.0,
-"texture": ExtResource("137_cg1d0")
+"texture": SubResource("p220")
+}, {
+"duration": 1.0,
+"texture": SubResource("p224")
+}, {
+"duration": 1.0,
+"texture": SubResource("p228")
+}],
+"loop": 0,
+"name": &"land_east",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p189")
+}, {
+"duration": 1.0,
+"texture": SubResource("p193")
+}, {
+"duration": 1.0,
+"texture": SubResource("p197")
+}, {
+"duration": 1.0,
+"texture": SubResource("p201")
+}, {
+"duration": 1.0,
+"texture": SubResource("p205")
+}, {
+"duration": 1.0,
+"texture": SubResource("p209")
+}, {
+"duration": 1.0,
+"texture": SubResource("p213")
+}, {
+"duration": 1.0,
+"texture": SubResource("p217")
+}, {
+"duration": 1.0,
+"texture": SubResource("p221")
+}, {
+"duration": 1.0,
+"texture": SubResource("p225")
+}, {
+"duration": 1.0,
+"texture": SubResource("p229")
+}],
+"loop": 0,
+"name": &"land_north",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p190")
+}, {
+"duration": 1.0,
+"texture": SubResource("p194")
+}, {
+"duration": 1.0,
+"texture": SubResource("p198")
+}, {
+"duration": 1.0,
+"texture": SubResource("p202")
+}, {
+"duration": 1.0,
+"texture": SubResource("p206")
+}, {
+"duration": 1.0,
+"texture": SubResource("p210")
+}, {
+"duration": 1.0,
+"texture": SubResource("p214")
+}, {
+"duration": 1.0,
+"texture": SubResource("p218")
+}, {
+"duration": 1.0,
+"texture": SubResource("p222")
+}, {
+"duration": 1.0,
+"texture": SubResource("p226")
+}, {
+"duration": 1.0,
+"texture": SubResource("p230")
+}],
+"loop": 0,
+"name": &"land_south",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p191")
+}, {
+"duration": 1.0,
+"texture": SubResource("p195")
+}, {
+"duration": 1.0,
+"texture": SubResource("p199")
+}, {
+"duration": 1.0,
+"texture": SubResource("p203")
+}, {
+"duration": 1.0,
+"texture": SubResource("p207")
+}, {
+"duration": 1.0,
+"texture": SubResource("p211")
+}, {
+"duration": 1.0,
+"texture": SubResource("p215")
+}, {
+"duration": 1.0,
+"texture": SubResource("p219")
+}, {
+"duration": 1.0,
+"texture": SubResource("p223")
+}, {
+"duration": 1.0,
+"texture": SubResource("p227")
+}, {
+"duration": 1.0,
+"texture": SubResource("p231")
+}],
+"loop": 0,
+"name": &"land_west",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p232")
+}, {
+"duration": 1.0,
+"texture": SubResource("p236")
+}, {
+"duration": 1.0,
+"texture": SubResource("p240")
+}, {
+"duration": 1.0,
+"texture": SubResource("p244")
+}, {
+"duration": 1.0,
+"texture": SubResource("p248")
+}, {
+"duration": 1.0,
+"texture": SubResource("p252")
+}, {
+"duration": 1.0,
+"texture": SubResource("p256")
+}, {
+"duration": 1.0,
+"texture": SubResource("p260")
+}, {
+"duration": 1.0,
+"texture": SubResource("p264")
+}, {
+"duration": 1.0,
+"texture": SubResource("p268")
 }],
 "loop": 1,
 "name": &"move_east",
-"speed": 10.0
+"speed": 15.625
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("138_mfqr4")
+"texture": SubResource("p233")
 }, {
 "duration": 1.0,
-"texture": ExtResource("139_kcncu")
+"texture": SubResource("p237")
 }, {
 "duration": 1.0,
-"texture": ExtResource("140_xudy4")
+"texture": SubResource("p241")
 }, {
 "duration": 1.0,
-"texture": ExtResource("141_uw0sp")
+"texture": SubResource("p245")
 }, {
 "duration": 1.0,
-"texture": ExtResource("142_adkam")
+"texture": SubResource("p249")
 }, {
 "duration": 1.0,
-"texture": ExtResource("143_agsfm")
+"texture": SubResource("p253")
 }, {
 "duration": 1.0,
-"texture": ExtResource("144_23ken")
+"texture": SubResource("p257")
 }, {
 "duration": 1.0,
-"texture": ExtResource("145_2n778")
+"texture": SubResource("p261")
 }, {
 "duration": 1.0,
-"texture": ExtResource("146_w37ws")
+"texture": SubResource("p265")
+}, {
+"duration": 1.0,
+"texture": SubResource("p269")
 }],
 "loop": 1,
 "name": &"move_north",
-"speed": 10.0
+"speed": 15.625
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("147_ct1gm")
+"texture": SubResource("p234")
 }, {
 "duration": 1.0,
-"texture": ExtResource("148_0irbt")
+"texture": SubResource("p238")
 }, {
 "duration": 1.0,
-"texture": ExtResource("149_awy7t")
+"texture": SubResource("p242")
 }, {
 "duration": 1.0,
-"texture": ExtResource("150_dndi3")
+"texture": SubResource("p246")
 }, {
 "duration": 1.0,
-"texture": ExtResource("151_uw0po")
+"texture": SubResource("p250")
 }, {
 "duration": 1.0,
-"texture": ExtResource("152_ge1f7")
+"texture": SubResource("p254")
 }, {
 "duration": 1.0,
-"texture": ExtResource("153_8rqsy")
+"texture": SubResource("p258")
 }, {
 "duration": 1.0,
-"texture": ExtResource("154_rulxe")
+"texture": SubResource("p262")
 }, {
 "duration": 1.0,
-"texture": ExtResource("155_bu5b3")
+"texture": SubResource("p266")
+}, {
+"duration": 1.0,
+"texture": SubResource("p270")
 }],
 "loop": 1,
 "name": &"move_south",
-"speed": 10.0
+"speed": 15.625
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("156_rq2bv")
+"texture": SubResource("p235")
 }, {
 "duration": 1.0,
-"texture": ExtResource("157_rhsx8")
+"texture": SubResource("p239")
 }, {
 "duration": 1.0,
-"texture": ExtResource("158_1d5eb")
+"texture": SubResource("p243")
 }, {
 "duration": 1.0,
-"texture": ExtResource("159_b3yfi")
+"texture": SubResource("p247")
 }, {
 "duration": 1.0,
-"texture": ExtResource("160_3cs31")
+"texture": SubResource("p251")
 }, {
 "duration": 1.0,
-"texture": ExtResource("161_4urk1")
+"texture": SubResource("p255")
 }, {
 "duration": 1.0,
-"texture": ExtResource("162_3bfo4")
+"texture": SubResource("p259")
 }, {
 "duration": 1.0,
-"texture": ExtResource("163_vhe5q")
+"texture": SubResource("p263")
 }, {
 "duration": 1.0,
-"texture": ExtResource("164_k8vu0")
+"texture": SubResource("p267")
+}, {
+"duration": 1.0,
+"texture": SubResource("p271")
 }],
 "loop": 1,
 "name": &"move_west",
-"speed": 10.0
+"speed": 15.625
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("165_v6m7s")
+"texture": SubResource("p272")
 }, {
 "duration": 1.0,
-"texture": ExtResource("166_a6720")
+"texture": SubResource("p276")
 }, {
 "duration": 1.0,
-"texture": ExtResource("167_hkxk2")
+"texture": SubResource("p280")
 }, {
 "duration": 1.0,
-"texture": ExtResource("168_2ygjr")
+"texture": SubResource("p284")
 }, {
 "duration": 1.0,
-"texture": ExtResource("169_me4ox")
+"texture": SubResource("p288")
+}, {
+"duration": 1.0,
+"texture": SubResource("p292")
+}, {
+"duration": 1.0,
+"texture": SubResource("p296")
+}],
+"loop": 0,
+"name": &"pounce_east",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p273")
+}, {
+"duration": 1.0,
+"texture": SubResource("p277")
+}, {
+"duration": 1.0,
+"texture": SubResource("p281")
+}, {
+"duration": 1.0,
+"texture": SubResource("p285")
+}, {
+"duration": 1.0,
+"texture": SubResource("p289")
+}, {
+"duration": 1.0,
+"texture": SubResource("p293")
+}, {
+"duration": 1.0,
+"texture": SubResource("p297")
+}],
+"loop": 0,
+"name": &"pounce_north",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p274")
+}, {
+"duration": 1.0,
+"texture": SubResource("p278")
+}, {
+"duration": 1.0,
+"texture": SubResource("p282")
+}, {
+"duration": 1.0,
+"texture": SubResource("p286")
+}, {
+"duration": 1.0,
+"texture": SubResource("p290")
+}, {
+"duration": 1.0,
+"texture": SubResource("p294")
+}, {
+"duration": 1.0,
+"texture": SubResource("p298")
+}],
+"loop": 0,
+"name": &"pounce_south",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p275")
+}, {
+"duration": 1.0,
+"texture": SubResource("p279")
+}, {
+"duration": 1.0,
+"texture": SubResource("p283")
+}, {
+"duration": 1.0,
+"texture": SubResource("p287")
+}, {
+"duration": 1.0,
+"texture": SubResource("p291")
+}, {
+"duration": 1.0,
+"texture": SubResource("p295")
+}, {
+"duration": 1.0,
+"texture": SubResource("p299")
+}],
+"loop": 0,
+"name": &"pounce_west",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("p300")
+}, {
+"duration": 1.0,
+"texture": SubResource("p304")
+}, {
+"duration": 1.0,
+"texture": SubResource("p308")
+}, {
+"duration": 1.0,
+"texture": SubResource("p312")
+}, {
+"duration": 1.0,
+"texture": SubResource("p316")
+}, {
+"duration": 1.0,
+"texture": SubResource("p320")
+}, {
+"duration": 1.0,
+"texture": SubResource("p324")
+}, {
+"duration": 1.0,
+"texture": SubResource("p328")
 }],
 "loop": 0,
 "name": &"windup_east",
-"speed": 12.0
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("170_t6od4")
+"texture": SubResource("p301")
 }, {
 "duration": 1.0,
-"texture": ExtResource("171_p5pxj")
+"texture": SubResource("p305")
 }, {
 "duration": 1.0,
-"texture": ExtResource("172_ehk0f")
+"texture": SubResource("p309")
 }, {
 "duration": 1.0,
-"texture": ExtResource("173_2sjdj")
+"texture": SubResource("p313")
 }, {
 "duration": 1.0,
-"texture": ExtResource("174_qsj07")
+"texture": SubResource("p317")
+}, {
+"duration": 1.0,
+"texture": SubResource("p321")
+}, {
+"duration": 1.0,
+"texture": SubResource("p325")
+}, {
+"duration": 1.0,
+"texture": SubResource("p329")
 }],
 "loop": 0,
 "name": &"windup_north",
-"speed": 12.0
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("175_grd73")
+"texture": SubResource("p302")
 }, {
 "duration": 1.0,
-"texture": ExtResource("176_h1or8")
+"texture": SubResource("p306")
 }, {
 "duration": 1.0,
-"texture": ExtResource("177_5ixgr")
+"texture": SubResource("p310")
 }, {
 "duration": 1.0,
-"texture": ExtResource("178_s5c4y")
+"texture": SubResource("p314")
 }, {
 "duration": 1.0,
-"texture": ExtResource("179_6lrcu")
+"texture": SubResource("p318")
+}, {
+"duration": 1.0,
+"texture": SubResource("p322")
+}, {
+"duration": 1.0,
+"texture": SubResource("p326")
+}, {
+"duration": 1.0,
+"texture": SubResource("p330")
 }],
 "loop": 0,
 "name": &"windup_south",
-"speed": 12.0
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("180_5u1k1")
+"texture": SubResource("p303")
 }, {
 "duration": 1.0,
-"texture": ExtResource("181_spk1s")
+"texture": SubResource("p307")
 }, {
 "duration": 1.0,
-"texture": ExtResource("182_x7ioy")
+"texture": SubResource("p311")
 }, {
 "duration": 1.0,
-"texture": ExtResource("183_4ubxd")
+"texture": SubResource("p315")
 }, {
 "duration": 1.0,
-"texture": ExtResource("184_v8fve")
+"texture": SubResource("p319")
+}, {
+"duration": 1.0,
+"texture": SubResource("p323")
+}, {
+"duration": 1.0,
+"texture": SubResource("p327")
+}, {
+"duration": 1.0,
+"texture": SubResource("p331")
 }],
 "loop": 0,
 "name": &"windup_west",
-"speed": 12.0
+"speed": 18.0
 }]
+metadata/arena_foe = true

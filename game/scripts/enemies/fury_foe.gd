@@ -18,7 +18,15 @@ var _dying := false
 
 func _ready() -> void:
 	super()
+	if is_drawn_fine():
+		sprite.material = null
 	_play(&"idle")
+
+
+## Art from tools/vfx/elemental_mayhem/source/characters/foes has twice the game's pixels (the scene halves it),
+## so it needs no help from the shader that sharpens the older sprites.
+func is_drawn_fine() -> bool:
+	return sprite.sprite_frames != null and sprite.sprite_frames.has_meta(&"arena_foe")
 
 
 ## Plays "<action>_<dir4>", falling back to idle in the same direction.
@@ -37,10 +45,10 @@ func _play(action: StringName, restart := false) -> void:
 			sprite.frame = 0
 
 
-## Faces `dir`, holds the wind-up pose and starts the white or red pulse.
-func begin_windup(dir: Vector2, red: bool, time: float, sound: StringName = &"") -> void:
+## Faces `dir`, holds the wind-up pose (`clip`) and starts the white or red pulse.
+func begin_windup(dir: Vector2, red: bool, time: float, sound: StringName = &"", clip: StringName = &"windup") -> void:
 	face(dir)
-	_play(&"windup", true)
+	_play(clip, true)
 	windup(red, time, sound)
 
 
@@ -85,8 +93,9 @@ func _die() -> void:
 	var anim := StringName("death_" + _dir4())
 	if sprite.sprite_frames and sprite.sprite_frames.has_animation(anim) and get_parent():
 		var corpse := AnimatedSprite2D.new()
-		if GameMode.is_arena():
+		if GameMode.is_arena() and not is_drawn_fine():
 			corpse.material = arena_material()
+		corpse.scale = sprite.scale
 		corpse.sprite_frames = sprite.sprite_frames
 		corpse.position = position + sprite.position
 		corpse.flip_h = sprite.flip_h

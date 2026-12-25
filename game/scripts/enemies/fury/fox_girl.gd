@@ -5,9 +5,10 @@ extends FuryFoe
 ##   Pounce:  crouches and wiggles her tail (red, 0.55 s), then leaps through the
 ##            spot (1 heart) and lands open for 0.7 s. Roll through it.
 
-enum S { IDLE, PACE, FIRE_WINDUP, POUNCE_WINDUP, POUNCE, LANDED }
+enum S { IDLE, PACE, FIRE_WINDUP, FIRE, POUNCE_WINDUP, POUNCE, LANDED }
 
 const FOXFIRE := preload("res://assets/characters/enemies/fury/bolts/foxfire_frames.tres")
+const FOLLOW := 0.3   ## she stands for the end of her throw; the next attack comes no later for it
 
 @export var keep := 90.0
 @export var pounce_speed := 240.0
@@ -55,7 +56,7 @@ func _ai(delta: float) -> void:
 					_fires = 0
 					state = S.POUNCE_WINDUP
 					_t = 0.55
-					begin_windup(d, true, 0.55)
+					begin_windup(d, true, 0.55, &"", &"crouch")
 				else:
 					_fires += 1
 					state = S.FIRE_WINDUP
@@ -73,8 +74,13 @@ func _ai(delta: float) -> void:
 				get_parent().add_child(b)
 				Audio.sfx(&"fury_foxfire")
 				release_attack()
+				state = S.FIRE
+				_t = FOLLOW
+		S.FIRE:
+			velocity = Vector2.ZERO
+			if _t <= 0.0:
 				state = S.PACE
-				_t = randf_range(1.0, 1.6)
+				_t = randf_range(1.0, 1.6) - FOLLOW
 		S.POUNCE_WINDUP:
 			velocity = Vector2.ZERO
 			face(d)
@@ -82,7 +88,7 @@ func _ai(delta: float) -> void:
 				_dir = d.normalized()
 				state = S.POUNCE
 				_t = 0.35
-				_play(&"attack", true)
+				_play(&"pounce", true)
 				strike(true, contact_damage, 180.0)
 		S.POUNCE:
 			velocity = _dir * pounce_speed
@@ -91,9 +97,11 @@ func _ai(delta: float) -> void:
 				release_attack()
 				state = S.LANDED
 				_t = 0.7
+				_play(&"land", true)
 		S.LANDED:
 			velocity = velocity.move_toward(Vector2.ZERO, 900.0 * delta)
-			_play(&"idle")
+			if not sprite.is_playing():   # after "land", or after "hit" when she was interrupted
+				_play(&"idle")
 			if _t <= 0.0:
 				state = S.PACE
 				_t = randf_range(0.8, 1.4)
