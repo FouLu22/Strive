@@ -19,6 +19,8 @@ enum S { WANDER, WINDUP, RUSH, FLIPPED, RIGHTING }
 @export var sight: float = 120.0
 @export var flip_time: float = 3.0
 
+const TURN := 18.0   ## radians a second the Arena's scarab turns its body
+
 var state: S = S.WANDER
 var _t := 0.0
 var _dir := Vector2.DOWN
@@ -46,11 +48,14 @@ func _interrupted() -> void:
 		sprite.position.x = 0.0
 		state = S.WANDER
 		_t = 0.6
+		_play(&"walk")
 
 
 func _ai(delta: float) -> void:
 	_t -= delta
 	_clang_cd = maxf(_clang_cd - delta, 0.0)
+	if _own():
+		sprite.rotation = rotate_toward(sprite.rotation, _dir.angle() - PI * 0.5, TURN * delta)
 	match state:
 		S.WANDER:
 			velocity = _dir * walk_speed
@@ -59,11 +64,13 @@ func _ai(delta: float) -> void:
 			_look_for_kiana()
 		S.WINDUP:
 			velocity = Vector2.ZERO
-			sprite.position.x = (1.0 if int(_t * 30.0) % 2 == 0 else -1.0)
+			if not _own():
+				sprite.position.x = (1.0 if int(_t * 30.0) % 2 == 0 else -1.0)
 			if _t <= 0.0:
 				sprite.position.x = 0.0
 				state = S.RUSH
 				_t = 0.9
+				_play(&"walk")
 				sprite.speed_scale = 2.5
 				strike(true, contact_damage, 160.0)
 		S.RUSH:
@@ -109,6 +116,9 @@ func _look_for_kiana() -> void:
 		state = S.WINDUP
 		_t = 0.5
 		windup(false, 0.5, &"scarab_rattle")
+		if _own():
+			sprite.speed_scale = 1.0
+			_play(&"rattle")
 
 
 func _face(v: Vector2) -> void:
@@ -116,7 +126,13 @@ func _face(v: Vector2) -> void:
 		_dir = Vector2.RIGHT if v.x > 0.0 else Vector2.LEFT
 	else:
 		_dir = Vector2.DOWN if v.y > 0.0 else Vector2.UP
-	sprite.rotation = _dir.angle() - PI * 0.5
+	if not _own():
+		sprite.rotation = _dir.angle() - PI * 0.5
+
+
+## The Arena's scarab has drawings of its own for the rattle and the kicking legs, and turns on its feet.
+func _own() -> bool:
+	return sprite.sprite_frames != null and sprite.sprite_frames.has_animation(&"rattle_south")
 
 
 func _play(anim: StringName) -> void:
@@ -142,7 +158,7 @@ func flip_over(from: Vector2 = Vector2.ZERO) -> void:
 	end_windup()
 	sprite.speed_scale = 1.0
 	sprite.position.x = 0.0
-	_play(&"flipped")
+	_play(&"kick" if _own() else &"flipped")
 	Audio.sfx(&"scarab_flip")
 	_fx(&"hit-spark", global_position + Vector2(0, -8), 0.0)
 	# a little hop as it goes over

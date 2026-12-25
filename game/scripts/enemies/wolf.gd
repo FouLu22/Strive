@@ -119,7 +119,7 @@ func _ai(delta: float) -> void:
 				_t = 0.6
 		S.SKID:
 			velocity = velocity.move_toward(Vector2.ZERO, 700.0 * delta)
-			sprite.speed_scale = 0.0
+			sprite.speed_scale = 1.0 if sprite.sprite_frames.has_meta(&"arena_beast") else 0.0   # the arena art settles after the landing
 			if _t <= 0.0:
 				state = S.BACKOFF
 				_t = 0.5

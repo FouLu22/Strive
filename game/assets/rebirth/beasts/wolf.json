@@ -298,5 +298,113 @@
     1056,
     160,
     160
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_000.png": [
+    0,
+    1232,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_001.png": [
+    144,
+    1232,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_002.png": [
+    288,
+    1232,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_003.png": [
+    432,
+    1232,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_004.png": [
+    576,
+    1232,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_005.png": [
+    720,
+    1232,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/east/frame_006.png": [
+    0,
+    1376,
+    160,
+    160
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/east/frame_007.png": [
+    160,
+    1376,
+    160,
+    160
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/east/frame_008.png": [
+    320,
+    1376,
+    160,
+    160
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/west/frame_006.png": [
+    480,
+    1376,
+    160,
+    160
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/west/frame_007.png": [
+    640,
+    1376,
+    160,
+    160
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/west/frame_008.png": [
+    800,
+    1376,
+    160,
+    160
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/south/frame_006.png": [
+    960,
+    1376,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/south/frame_007.png": [
+    1104,
+    1376,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/south/frame_008.png": [
+    1248,
+    1376,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_006.png": [
+    0,
+    1536,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_007.png": [
+    144,
+    1536,
+    144,
+    144
+  ],
+  "res://assets/characters/enemies/wolf/animations/attack/north/frame_008.png": [
+    288,
+    1536,
+    144,
+    144
   ]
 }

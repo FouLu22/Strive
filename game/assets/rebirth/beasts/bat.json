@@ -1,0 +1,233 @@
+{
+  "res://assets/characters/enemies/bat/frame_000.png": [
+    0,
+    0,
+    104,
+    104,
+    0.8
+  ],
+  "res://assets/characters/enemies/bat/frame_001.png": [
+    104,
+    0,
+    104,
+    104,
+    0.5
+  ],
+  "res://assets/characters/enemies/bat/frame_002.png": [
+    208,
+    0,
+    104,
+    104,
+    0.4
+  ],
+  "res://assets/characters/enemies/bat/frame_003.png": [
+    312,
+    0,
+    104,
+    104,
+    0.4
+  ],
+  "res://assets/characters/enemies/bat/frame_004.png": [
+    416,
+    0,
+    104,
+    104,
+    0.6
+  ],
+  "res://assets/characters/enemies/bat/frame_005.png": [
+    520,
+    0,
+    104,
+    104,
+    0.6
+  ],
+  "res://assets/characters/enemies/bat/frame_006.png": [
+    624,
+    0,
+    104,
+    104,
+    0.6
+  ],
+  "res://assets/characters/enemies/bat/frame_007.png": [
+    728,
+    0,
+    104,
+    104,
+    0.7
+  ],
+  "res://assets/characters/enemies/bat/animations/attack/south/frame_000.png": [
+    0,
+    104,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/animations/attack/south/frame_001.png": [
+    104,
+    104,
+    104,
+    104,
+    1.2
+  ],
+  "res://assets/characters/enemies/bat/animations/attack/south/frame_002.png": [
+    208,
+    104,
+    104,
+    104,
+    5
+  ],
+  "res://assets/characters/enemies/bat/animations/attack/south/frame_003.png": [
+    312,
+    104,
+    104,
+    104,
+    1.2
+  ],
+  "res://assets/characters/enemies/bat/animations/attack/south/frame_004.png": [
+    416,
+    104,
+    104,
+    104,
+    1.4
+  ],
+  "res://assets/characters/enemies/bat/animations/attack/south/frame_005.png": [
+    520,
+    104,
+    104,
+    104,
+    2
+  ],
+  "res://assets/characters/enemies/bat/animations/death/south/frame_000.png": [
+    624,
+    104,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/animations/death/south/frame_001.png": [
+    728,
+    104,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/animations/death/south/frame_002.png": [
+    0,
+    208,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/animations/death/south/frame_003.png": [
+    104,
+    208,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/animations/death/south/frame_004.png": [
+    208,
+    208,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/animations/death/south/frame_005.png": [
+    312,
+    208,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/added/hover_south/frame_000.png": [
+    416,
+    208,
+    104,
+    104,
+    1.2
+  ],
+  "res://assets/characters/enemies/bat/added/hover_south/frame_001.png": [
+    520,
+    208,
+    104,
+    104,
+    1.4
+  ],
+  "res://assets/characters/enemies/bat/added/hover_south/frame_002.png": [
+    624,
+    208,
+    104,
+    104,
+    1.6
+  ],
+  "res://assets/characters/enemies/bat/added/hover_south/frame_003.png": [
+    728,
+    208,
+    104,
+    104,
+    1.2
+  ],
+  "res://assets/characters/enemies/bat/added/hover_south/frame_004.png": [
+    0,
+    312,
+    104,
+    104,
+    1.2
+  ],
+  "res://assets/characters/enemies/bat/added/hover_south/frame_005.png": [
+    104,
+    312,
+    104,
+    104,
+    1.2
+  ],
+  "res://assets/characters/enemies/bat/added/hover_south/frame_006.png": [
+    208,
+    312,
+    104,
+    104,
+    3.6
+  ],
+  "res://assets/characters/enemies/bat/added/dive_east/frame_000.png": [
+    312,
+    312,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/added/dive_east/frame_001.png": [
+    416,
+    312,
+    104,
+    104,
+    1.2
+  ],
+  "res://assets/characters/enemies/bat/added/dive_east/frame_002.png": [
+    520,
+    312,
+    104,
+    104,
+    5
+  ],
+  "res://assets/characters/enemies/bat/added/dive_east/frame_003.png": [
+    624,
+    312,
+    104,
+    104,
+    1.2
+  ],
+  "res://assets/characters/enemies/bat/added/dive_east/frame_004.png": [
+    728,
+    312,
+    104,
+    104,
+    1.4
+  ],
+  "res://assets/characters/enemies/bat/added/dive_east/frame_005.png": [
+    0,
+    416,
+    104,
+    104,
+    2
+  ]
+}

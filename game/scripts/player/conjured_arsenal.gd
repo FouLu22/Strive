@@ -42,6 +42,7 @@ const ASSIST := [0.75, 0.75, 1.05]   ## how far (radians) each strike may turn t
 const OPEN := 0.4            ## seconds the combo stays open
 const STOP := [0.035, 0.045, 0.080]   ## hit-stop per strike, at a tenth of normal speed
 const SUMMON := 0.18
+const TURN := 0.1             ## seconds the drawn turn lasts
 var weapon := ""
 var previous := ""
 var phase := "idle"
@@ -59,11 +60,14 @@ var _timing := 0.0
 var _perfect_lock := 0.0
 var _combo_left := 0.0
 var _last_heading := Vector2.ZERO
+var _turned_from := Vector2.ZERO
 var _travel := 0.0
 var _charge_travel := 0.0
 var _transition := ""
+var _settle := 0.0             ## how long her last strike pose stays before she stands
 var _transition_left := 0.0
 var _motion := 0.0
+var _ran := false              ## she was running, so she has more to brake
 var _bonus := 0
 var _move: Array
 var _held := false
@@ -178,40 +182,75 @@ func locomotion(delta: float, dir: Vector2) -> void:
 	var moving := dir.length() > 0.1
 	var clip: StringName = hero._stand_action()
 	if moving:
-		if _travel == 0:
-			_transition = "start"
+		var moved: bool = _travel > 0 or (_transition_left > 0 and _transition.ends_with("stop"))   # still braking counts: a stick flicked across lets go for a moment
+		if moved and absf(_last_heading.angle_to(hero.facing)) > PI * 0.42:
+			_transition = "run_turn" if hero.running else "turn"
+			_transition_left = TURN
+			_turned_from = _last_heading
+			_motion = 0.0  # the stride picks up where the drawn turn or start leaves it
+		elif _travel == 0:
+			_transition = "run_start" if hero.running else "start"
 			_transition_left = 0.085
-		elif absf(_last_heading.angle_to(hero.facing)) > PI * 0.42:
-			_transition = "turn"
-			_transition_left = 0.05
+			_motion = 0.0
 		_last_heading = hero.facing
 		_travel += delta
 		_motion += hero.get_position_delta().length()
 		clip = &"run" if hero.running else &"walk"
+		_ran = hero.running
 		if hero.running and _travel > 0.28 and hero._has_action(&"sprint"):
 			clip = &"sprint"
 	elif _travel > 0:
-		_transition = "stop"
+		_transition = "run_stop" if _ran else "stop"
 		_transition_left = 0.12
 		_travel = 0.0
 	_transition_left = maxf(0, _transition_left - delta)
 	if phase == "summon" and not moving:
 		hero._play(pose(&"summon"))
-		_frame(progress)
+		_frame(progress * 0.6)   # up to the call; her hand comes down after the switch, while she stands
 		return
 	if _transition_left > 0 and hero._has_action(_transition) and (moving or clip == &"idle"):
 		clip = _transition
 	# Standing still after a dodge she rides out the slide and rises before she idles.
 	var shown: String = hero.sprite.animation
-	if clip in [&"idle", &"stop"] and shown.begins_with("dash_") and (not shown.begins_with("dash_end_") or hero.sprite.is_playing()):
+	if clip in [&"idle", &"stop", &"run_stop"] and shown.begins_with("dash_") and (not shown.begins_with("dash_end_") or hero.sprite.is_playing()):
 		clip = &"dash_end"
 		_transition_left = 0.0
 	hero.sprite.speed_scale = 1.0
+	_settle = maxf(0, _settle - delta)
+	if clip == &"idle" and _settle > 0 and shown.contains("_strike") and aim == hero.facing:
+		return   # the next hit may start any moment: no flicker of standing still in between
+	if clip == &"idle" and weapon != "" and shown.contains("_summon_") and aim == hero.facing and hero.sprite.frame < hero.sprite.sprite_frames.get_frame_count(shown) - 1:
+		hero.sprite.play()
+		return
+	if clip in [&"turn", &"run_turn"]:
+		_turn_through(clip)
+		return
 	hero._play(clip)
 	if clip in [&"walk",&"run",&"sprint"]:
 		var length := 48.0 if hero.running else 36.0  # ground covered by one cycle of the drawn stride
 		_frame(fposmod(_motion / length, 1.0))
 	aim = hero.facing
+
+
+## She comes round through the directions in between, a few ticks each, instead of flipping over.
+## A full about-turn passes her face, not her back,
+## and from up to down the side where her scarf stays put. Only the drawing turns late: she already moves and aims the new way.
+func _turn_through(clip: StringName) -> void:
+	var t := 1.0 - _transition_left / TURN
+	var facing: Vector2 = hero.facing
+	var swing := _turned_from.angle_to(facing)
+	if absf(swing) > PI * 0.8:
+		var halfway := _turned_from.rotated(swing * 0.5)
+		if halfway.y < -0.1 or (absf(halfway.y) < 0.1 and halfway.x < 0.0):
+			swing -= signf(swing) * TAU
+	if t < 0.4:
+		var early := t < 0.2 or absf(swing) < PI * 0.6
+		var wide := absf(swing) > PI * 0.8
+		hero.facing = _turned_from.rotated(swing * ((0.5 if wide else 0.4) if early else 0.72))
+	hero._play(clip)
+	hero.facing = facing
+	_frame(t)
+	aim = facing
 
 
 func _frame(t: float) -> void:
@@ -236,7 +275,9 @@ func conjure(key: String) -> bool:
 		_pending = key
 		_pending_release = true
 		return true
+	var walked := _travel if hero.state == hero.State.MOVE and phase in ["idle", "summon", "dismiss"] else 0.0
 	_finish()
+	_travel = walked   # her stride goes on; she doesn't set off anew
 	if key == "":
 		blade.let_go()
 	hero.state = hero.State.MOVE
@@ -270,6 +311,7 @@ func conjure(key: String) -> bool:
 
 func _finish() -> void:
 	phase = "idle"
+	_settle = 0.05
 	progress = 0
 	_held = false
 	_pending_release = false

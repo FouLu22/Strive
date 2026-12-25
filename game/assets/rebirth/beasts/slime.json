@@ -118,5 +118,320 @@
     128,
     64,
     64
+  ],
+  "res://assets/characters/enemies/slime/jelly/idle/frame_000.png": [
+    0,
+    192,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/idle/frame_001.png": [
+    96,
+    192,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/idle/frame_002.png": [
+    192,
+    192,
+    96,
+    96,
+    1.4
+  ],
+  "res://assets/characters/enemies/slime/jelly/idle/frame_003.png": [
+    288,
+    192,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/idle/frame_004.png": [
+    384,
+    192,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/idle/frame_005.png": [
+    0,
+    288,
+    96,
+    96,
+    1.4
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_000.png": [
+    96,
+    288,
+    96,
+    96,
+    1.2
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_001.png": [
+    192,
+    288,
+    96,
+    96,
+    1.4
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_002.png": [
+    288,
+    288,
+    96,
+    96,
+    1.2
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_003.png": [
+    384,
+    288,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_004.png": [
+    0,
+    384,
+    96,
+    96,
+    1.4
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_005.png": [
+    96,
+    384,
+    96,
+    96,
+    1.4
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_006.png": [
+    192,
+    384,
+    96,
+    96,
+    1.4
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_007.png": [
+    288,
+    384,
+    96,
+    96,
+    1.8
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_008.png": [
+    384,
+    384,
+    96,
+    96,
+    2
+  ],
+  "res://assets/characters/enemies/slime/jelly/hop/frame_009.png": [
+    0,
+    480,
+    96,
+    96,
+    2
+  ],
+  "res://assets/characters/enemies/slime/jelly/windup/frame_000.png": [
+    96,
+    480,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/windup/frame_001.png": [
+    192,
+    480,
+    96,
+    96,
+    1.3
+  ],
+  "res://assets/characters/enemies/slime/jelly/windup/frame_002.png": [
+    288,
+    480,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/windup/frame_003.png": [
+    384,
+    480,
+    96,
+    96,
+    1.4
+  ],
+  "res://assets/characters/enemies/slime/jelly/windup/frame_004.png": [
+    0,
+    576,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/windup/frame_005.png": [
+    96,
+    576,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/windup/frame_006.png": [
+    192,
+    576,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/windup/frame_007.png": [
+    288,
+    576,
+    96,
+    96,
+    3
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_east/frame_000.png": [
+    384,
+    576,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_east/frame_001.png": [
+    0,
+    672,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_east/frame_002.png": [
+    96,
+    672,
+    96,
+    96,
+    1.8
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_east/frame_003.png": [
+    192,
+    672,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_west/frame_000.png": [
+    288,
+    672,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_west/frame_001.png": [
+    384,
+    672,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_west/frame_002.png": [
+    0,
+    768,
+    96,
+    96,
+    1.8
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_west/frame_003.png": [
+    96,
+    768,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_south/frame_000.png": [
+    192,
+    768,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_south/frame_001.png": [
+    288,
+    768,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_south/frame_002.png": [
+    384,
+    768,
+    96,
+    96,
+    1.8
+  ],
+  "res://assets/characters/enemies/slime/jelly/pounce_south/frame_003.png": [
+    0,
+    864,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_000.png": [
+    96,
+    864,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_001.png": [
+    192,
+    864,
+    96,
+    96,
+    1.4
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_002.png": [
+    288,
+    864,
+    96,
+    96,
+    1.3
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_003.png": [
+    384,
+    864,
+    96,
+    96,
+    1.5
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_004.png": [
+    0,
+    960,
+    96,
+    96,
+    1.2
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_005.png": [
+    96,
+    960,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_006.png": [
+    192,
+    960,
+    96,
+    96,
+    1.3
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_007.png": [
+    288,
+    960,
+    96,
+    96,
+    1.6
+  ],
+  "res://assets/characters/enemies/slime/jelly/stuck/frame_008.png": [
+    384,
+    960,
+    96,
+    96,
+    2
   ]
 }
