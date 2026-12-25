@@ -31,7 +31,7 @@ const WARY := 120.0          ## she keeps her guard up while an enemy is this ne
 const CALM := 1.6            ## and for so many seconds after a blow
 const OPEN := 0.4            ## seconds the combo stays open
 const TURN := 0.1            ## seconds the drawn turn lasts
-const WALK_LENGTH := 43.9    ## ground covered by one cycle of the drawn stride
+const WALK_LENGTH := 52.0    ## ground covered by one cycle of the drawn stride
 const RUN_LENGTH := 75.0
 const WALK_PACE := 0.85      ## a calm walk between blows; the run keeps its speed
 const HANDS := "res://assets/rebirth/fighter/joints.json"
@@ -478,6 +478,8 @@ func _land(foe: Enemy, move: Dictionary) -> void:
 		var last := fell and _alone(foe)
 		VFX.hitstop(move.stop_time + (0.12 if last else 0.04 if fell else 0.0), 0.02)
 		VFX.shake(move.shake * (1.4 if last else 1.0), 0.1 + 0.05 * stage)
+		if _power > move.damage:   # the kick that ends the punches takes the light out of the room for a moment
+			flame.darken()
 	if not fell:
 		VFX.jolt(foe.sprite, 2.6 if heavy else 1.7, 0.2, true)   # it trembles through the freeze
 

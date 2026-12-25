@@ -11,7 +11,7 @@ import clips
 import numpy as np
 from PIL import Image, ImageDraw
 from body import Cloth, build
-from ink import KEEP, faced, picture, steady
+from ink import KEEP, faced, picture, settled, steady
 from solid import Cam, rot
 import phase
 
@@ -41,23 +41,38 @@ def outward(p, e, into):
 
 
 def film(job):
-    """Every picture of one clip from one side."""
+    """Every picture of one clip from one side: first the bones and the cloth, then the hands for the whole clip at once, then the pictures."""
     name, row = job; c = clips.CLIPS[name]; yaw = YAWS[row]; n, step, loop, way = c['n'], c.get('step', 1), c.get('loop', False), c.get('way', 0.)
     into = clips.aside(name, yaw); eye = yaw + into; cam = Cam(eye, 8., cx=0, ground=0, slant=SLANT); length = round(n * step) if loop else 0
     want = {round(f * step): f for f in range(n)}; last = length * (3 if length < 40 else 2) if loop else max(want); first = last - length if loop else 0; warm = 0 if loop else 30
-    cloth = Loop(length); joints = {k: [] for k in JOINTS}; at = head = None; go = 0.; out = [None] * n
-    for i in range(-warm, last + (0 if loop else 1)):
-        p, base, turn = c['f'](i % length if loop else max(i, 0), yaw); p = dict(p); p['yaw'] = eye + turn
+    swing, look, shut = c.get('swing', .5), c.get('look', lambda i, yaw: 0.), c.get('closed', lambda i: False); steps = range(-warm, last + (0 if loop else 1))
+
+    def posed(i):
+        """Her pose in picture i, as this side needs it."""
+        k = i % length if loop else max(i, 0); p, base, turn = c['f'](k, yaw); p = dict(p); ahead = [c['f'](q % length if loop else max(q, 0), yaw)[2] for q in range(k - 6, k + 7)] if name in clips.TURNS else [turn]
+        p.update(yaw=eye + turn, look=look(k, yaw), swing=swing, front=float(np.mean([min(1., max(0., (math.cos(math.radians(eye + a)) - .72) / .10)) for a in ahead])))
         if name not in ('walk', 'run', 'sprint', 'start', 'run_start'): 'reach' in p and outward(p, eye + turn, into)
+        return p, base, turn, k
+
+    poses = [posed(i) for i in steps]; ways = [None] * len(poses)
+    if swing > 0:                                                                         # no hand shows a drawing for a single picture
+        H = []
+        for p, base, turn, k in poses: q = Cam(eye + turn, 8., slant=SLANT); H.append([(d @ q.x, d @ q.y, g) for _, d, g in build({**p, 'only': True}).drawn])
+        ways = list(zip(*(settled([h[k] for h in H]) for k in (0, 1))))
+    cloth = Loop(length); joints = {k: [] for k in JOINTS}; at = head = None; go = 0.; out = [None] * n
+    for i, (p, base, turn, k), hands in zip(steps, poses, ways):
         speed = way if i >= 0 or loop else c.get('came', 0.); speed *= max(0., 1 - max(0, i - c['slow']) / 5) if 'slow' in c else 1; go += speed
-        cloth.place(base + np.array([0, 0, go]), turn); S, hc = build(p, cloth); b = cam(base); w = cam(base + rot('y', turn) @ hc)
-        e = eye + turn; v = faced(e)
+        cloth.place(base + np.array([0, 0, go]), turn); cloth.gust = np.zeros(3)
+        for t, power in c.get('gusts', ()):                                               # a blow that lands answers as a gust: hair and cloth fly back while her body stands still
+            if 0 <= i - t < 8: cloth.gust = cloth.gust + rot('y', turn) @ np.array([0, .25, -1.]) * power * (1 - (i - t) / 8)
+        S, hc = build(p, cloth); S.ways = hands; S.closed = shut(k); b = cam(base); w = cam(base + rot('y', turn) @ hc)
+        e = eye + turn + look(k, yaw); v = faced(e)
         if head and v != head and (faced(e + 5) == head or faced(e - 5) == head): v = head
         w = w[:2] + (BIG // 2, BIG // 2 + DROP) - np.array(KEEP[v][1])
         if at is None or v != head: at = [round(q) for q in w]
         at = [a if abs(q - a) < .8 else round(q) for a, q in zip(at, w)]; head = v; f = want.get(i - first)
         if f is None or i < first: continue
-        for k in JOINTS: q = cam(base + rot('y', turn) @ S.joints[k]); joints[k].append([round(float(q[0]), 1), round(float(q[1]), 1), int(q[2] > cam(base + rot('y', turn) @ S.joints['hip'])[2])])
+        for j in JOINTS: q = cam(base + rot('y', turn) @ S.joints[j]); joints[j].append([round(float(q[0]), 1), round(float(q[1]), 1), int(q[2] > cam(base + rot('y', turn) @ S.joints['hip'])[2])])
         light = name == 'dash' and phase.STEPS.get(f, ' ')[0] == 'ribbon'
         out[f] = np.zeros((BIG, BIG, 4), np.uint8) if light else picture(S, hc, v, yaw=eye + turn, W=BIG, H=BIG, cx=BIG / 2, ground=BIG // 2 + DROP, slant=SLANT, off=(b[0], b[1]), spot=tuple(at))
         if name == 'dash': out[f] = phase.frame(out[f], row, f)

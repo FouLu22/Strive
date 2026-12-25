@@ -50,6 +50,7 @@ LOOSE = [(-6.6, 4.5, 1, (-1, .10, -.2), (-.5, -.9, -.1), 9, 1.9, .06), (-6.8, .5
          (-4, -5, -5, (-.25, -1, -.5), (-.5, -.4, -.8), 10, 2., -.02), (0, -5, -6, (0, -1, -.6), (.2, -.8, -.7), 11, 2.2, -.05), (4, -5, -5, (.25, -1, -.5), (.6, -.4, -.8), 10, 2., -.02), (1.5, 8, -3, (.5, 1, -.5), (.7, -.5, -1), 8, 1.5, .10), (-2.5, 8, -3, (-.7, .8, -.6), (-.8, -.5, -.8), 8, 1.5, .10)]
 
 
+HAIRSPIN = 1; TWIST = 80; GUST = .5; LEGS = .85; FLARE = .6
 def sheet(Q, L):
     for i in range(1, len(Q)): e = Q[i] - Q[i - 1]; Q[i] = Q[i - 1] + e / (np.linalg.norm(e, axis=-1, keepdims=True) + 1e-9) * L[i - 1]
     return Q
@@ -82,28 +83,45 @@ class Cloth:
     """Everything loose. It is held to its resting shape firmly at the root and hardly at the end, keeps its length and lives in the world, not on her: when she moves, turns or stops, it comes after."""
     def __init__(s): s.P, s.V, s.at = {}, {}, (np.zeros(3), np.eye(3))
 
-    def place(s, pos, turn): s.at = (np.asarray(pos, float), rot('y', turn))
+    def place(s, pos, turn):
+        s.whirl = max(abs(turn - getattr(s, 'turn', turn)), .82 * getattr(s, 'whirl', 0.)); s.whirl = 0. if s.whirl > 90 else s.whirl; s.turn = turn; s.at = (np.asarray(pos, float), rot('y', turn))
 
     def flow(s, name, goal, late=7., pull=.34, most=2.3, sway=.42, calm=.55, wave=.10, beat=.15, ofs=0., mate=None):
         """Hair and scarf: every bit points where the root was going a moment ago, the end later than the start. So it streams, swings round in a turn and settles, and cannot fold up or tangle."""
         o, R = s.at; root = o + R @ goal[0]; h = s.P.setdefault(name, dict(p=[root], R=[R], v=[np.zeros(3)], a=np.zeros(3), T=None))
         v = np.clip(root - h['p'][-1], -9, 9); a = h['a'] * .72 + (v - h['v'][-1]) * .16; h['a'] = a; h['p'].append(root); h['v'].append(h['v'][-1] + a + (v - h['v'][-1]) * .12); h['R'].append(R)      # the pull follows her speed like a soft spring: it comes late and swings a little past
-        d = np.diff(goal, axis=0); L = np.linalg.norm(d, axis=1, keepdims=True); d = d / (L + 1e-9); n = len(d); u = (np.arange(n) + .5) / n; m = len(h['v']) - 1; k = np.maximum(0, m - late * u); i = np.floor(k).astype(int); f = (k - i)[:, None]; j = np.minimum(i + 1, m); vs, Rs = np.array(h['v'][-40:]), np.array(h['R'][-40:]); c = m + 1 - len(vs)
+        d = np.diff(goal, axis=0); L = np.linalg.norm(d, axis=1, keepdims=True); d = d / (L + 1e-9); n = len(d); u = (np.arange(n) + .5) / n; m = len(h['v']) - 1; w0, w1 = h['R'][-2] if len(h['R']) > 1 else R, R; spin = math.degrees(math.acos(min(1., max(-1., (np.trace(w0.T @ w1) - 1) / 2)))); whirl = h['whirl'] = max(spin, .8 * h.get('whirl', 0.))
+        k = np.maximum(0, m - late * u * min(1., TWIST / (whirl * late + 1e-6))); i = np.floor(k).astype(int); f = (k - i)[:, None]; j = np.minimum(i + 1, m); vs, Rs = np.array(h['v'][-40:]), np.array(h['R'][-40:]); c = m + 1 - len(vs)
         i, j = np.maximum(i - c, 0), np.maximum(j - c, 0); w = vs[i] * (1 - f) + vs[j] * f; rest = np.einsum('nij,nj->ni', Rs[i], d) * (1 - f) + np.einsum('nij,nj->ni', Rs[j], d) * f
+        w = w - getattr(s, 'gust', np.zeros(3)) * (.35 + .65 * u[:, None])
         g = -w * pull * u[:, None] ** sway; q = np.linalg.norm(g, axis=1, keepdims=True); g = g * np.minimum(1, most / (q + 1e-9)); back = -np.array([R[0, 2], 0, R[2, 2]]) * .35 * np.minimum(1, q)
         m = len(h['p']); up = np.cross(rest, np.array([R[0, 0], 0, R[2, 0]])); g = g + (up * np.sin(beat * m - 5.5 * u + ofs)[:, None] + .7 * np.array([R[0, 0], 0, R[2, 0]]) * np.sin(beat * m - 5.5 * u + ofs + 1.3)[:, None]) * (wave * u[:, None] ** .7)      # a slow wave runs to the tip
+        if spin > 5 and h['T'] is not None: far = h['T'] * (1, 0, 1); g = g + far / (np.linalg.norm(far, axis=1, keepdims=True) + .2) * min(1.2, ((spin - 5) / 9) ** 1.3)      # a quick turn throws it outward
         T = unit(rest + g + back); T = T if h['T'] is None else unit(h['T'] * (1 - calm) + T * calm)
+        if h['T'] is not None:                                                            # a lock swings over, it never jumps: at most so far in one picture
+            O = h['T']; co = np.clip((O * T).sum(1, keepdims=True), -1, 1); w_ = unit(T - O * co); most_ = math.radians(17. + HAIRSPIN * max(0., spin - 4)); T = np.where(co < math.cos(most_), O * math.cos(most_) + w_ * math.sin(most_), T)
+        wz = float(smooth((whirl - 6) / 8))
+        if wz > 0:                                                                        # in a spin the head drags the hair round: the tail trails a quarter turn behind, out to the side, so that her back stays free, and it never swings across her face
+            way_ = R @ (goal[-1] - goal[0]); az = np.arctan2(T[:, 0], T[:, 2]) - math.atan2(way_[0], way_[2]); az = (az + np.pi) % (2 * np.pi) - np.pi; most_ = np.radians(70 + 50 * u); fix = (np.clip(az, -most_, most_) - az) * wz
+            T[:, 0], T[:, 2] = T[:, 0] * np.cos(fix) + T[:, 2] * np.sin(fix), T[:, 2] * np.cos(fix) - T[:, 0] * np.sin(fix)
+            if h['T'] is not None: O = h['T']; co = np.clip((O * T).sum(1, keepdims=True), -1, 1); w_ = unit(T - O * co); far_ = math.radians(26 + spin); T = np.where(co < math.cos(far_), O * math.cos(far_) + w_ * math.sin(far_), T)
         T[1:-1] = unit(T[:-2] + 5 * T[1:-1] + T[2:])
-        if mate and mate in s.P: c = (.12 * u ** .8)[:, None]; T = unit(T * (1 - c) + s.P[mate]['T'] * c)      # the ends stay together: one tail, no spikes
+        if mate and mate in s.P: c = ((.12 + .5 * wz) * u ** (.8 - .4 * wz))[:, None]; T = unit(T * (1 - c) + s.P[mate]['T'] * c)      # the ends stay together: one tail, no spikes
         h['T'] = T; P = np.concatenate([root[None], root + np.cumsum(T * L, 0)]); P = (P - o) @ R; s.log[name] = P.astype(np.float32); return P
 
-    def __call__(s, name, goal, hold=.40, end=.022, shape=.20, damp=.82, steps=3, air=0., bend=None, flow=None):
+    def __call__(s, name, goal, hold=.40, end=.022, shape=.20, damp=.82, steps=3, air=0., bend=None, flow=None, carry=None):
         if flow is not None: s.log = getattr(s, 'log', {}); return s.flow(name, goal, **flow)
-        o, R = s.at; G = o + goal @ R.T
+        o, R = s.at
+        if name == 'skirt' and s.whirl > 4:                                               # a spin opens the trousers like a bell
+            f_ = FLARE * float(smooth((s.whirl - 4) / 20)); mid = goal[0].mean(0); t_ = np.linspace(0, 1, len(goal))[:, None, None] ** 1.3; d_ = goal - mid; goal = mid + d_ * (1 + f_ * t_ * np.array([1, 0, 1.])) + t_ * f_ * np.array([0, 9., 0])
+        G = o + goal @ R.T
         if name not in s.P: s.P[name], s.V[name] = G.copy(), np.zeros_like(G); return goal
         P, V_ = s.P[name], s.V[name]; n = len(G); u = np.linspace(0, 1, n).reshape((n,) + (1,) * (G.ndim - 1)); k = hold * (end / hold) ** (u ** .55); L = np.linalg.norm(np.diff(G, axis=0), axis=-1, keepdims=True); d = np.diff(G, axis=0); old = P.copy(); root = P[0].copy()
+        if carry:                                                                         # when she shoots forward the cloth trails so far and no farther, or the rear leg cuts through it and a loose flap stays behind her hip
+            w_ = G[0].mean(0) - root.mean(0); fast = np.linalg.norm(w_); P = P + w_ * max(0., 1 - carry / (fast + 1e-6)); root = P[0].copy()
         for m in range(steps):
             r = root + (G[0] - root) * (m + 1) / steps; V_ = V_ * damp + (G - P) * k * 1.5 / steps; F = (P[:-1] + d - P[1:]) * shape * 1.5 / steps; V_[1:] += F; Q = P + V_ / steps; Q[0] = r
+            if name == 'skirt' and np.any(getattr(s, 'gust', 0)): Q = Q + s.gust * GUST * u / steps
             Q = chain(Q, L[:, 0], limits(d, bend), d[0]) if bend and G.ndim == 2 else sheet(Q, L)
             V_ += ((Q - P) * steps - V_) * .3; P = Q                                      # a part of the pull stays as swing: enough to come after, too little to whip over her head
         s.log = getattr(s, 'log', {}); s.log[name] = ((P - o) @ R).astype(np.float32)
@@ -123,8 +141,15 @@ def blossom(S, P, n, size, petal, heart):
     S.ball(P + n * .5, (.75 * size, .75 * size, .4), M, 'blos', heart, n=6)
 
 
+class Blank:
+    """A figure without skin: only its bones are asked for."""
+    def __getattr__(s, n):
+        if n in ('drawn', 'parts') or n.startswith('__'): raise AttributeError(n)
+        return lambda *a, **k: None
+
+
 def build(p, sim=None):
-    S = Scene(); go_ = sim or (lambda name, P, **k: P); ph = p['phase'] * 2 * math.pi; wind = p['wind']; gust = p['gust']
+    S = Blank() if p.get('only') else Scene(); go_ = sim or (lambda name, P, **k: P); ph = p['phase'] * 2 * math.pi; wind = p['wind']; gust = p['gust']
     fr = lambda q: rot('y', q[1]) @ rot('x', q[0]) @ rot('z', q[2]); Mp, Mc = fr(p['pel']), fr(p['chest']); hip = V(*p['hip'])
     # ---- spine: from the hips up, bending from the pelvis' tilt into the chest's
     hs = np.linspace(0, 24, 25); C = [hip - Mp @ V(0, 3, 0)]; F = []
@@ -212,10 +237,12 @@ def build(p, sim=None):
     if kind != 'coat': L = np.interp(near, *dict(panels=([0, 30, 38, 62, 100, 126, 136, 180], [23, 22, 19, 6, 6, 20, 24, 25]), short=([0, 12, 60, 82, 98, 120, 180], [7.5, 9.5, 10, 7, 7, 10.5, 11]), hakama=([0, 180], [29, 30]), flaps=([0, 26, 36, 50, 62, 112, 126, 138, 150, 180], [19, 17, 7, 7, 16, 16, 7, 7, 18, 20]), robe=([14, 30, 70, 120, 180], [16, 25, 28, 30, 32]))[kind])
     n = np.stack([s_, 0 * c, c], -1) @ B.T; flare = np.radians(np.interp(near, [14, 50, 90, 140, 180], [12, 25, 29, 17, 11])) * dict(coat=1., robe=.92, hakama=.86, panels=.55, short=.9, flaps=.8)[kind]; P = base + np.stack([s_ * 6.6, 0 * c, c * 5.3], -1) @ B.T; G[0] = P; e = lambda v: v[:, None]
     rest = unit(V(0, -1, 0) * e(np.cos(flare)) + n * e(np.sin(flare)) + (B @ V(0, -1, 0) - V(0, -1, 0)) * .25)
+    if kind == 'hakama' and p.get('swing', 1.) > 0:                                       # in a wide step the trousers belong to the legs: each side hangs along its own leg, front and back stretch between them like a tent. Standing and kicking they just hang
+        run = [unit(solids[q + 1][1] - solids[q][0]) for q in (0, 2)]; w_ = e(np.clip(.5 + .62 * s_, 0, 1)); a1, a2 = V(*p['ank'][1][:3]), V(*p['ank'][-1][:3]); step_ = LEGS * float(smooth((math.hypot(a1[0] - a2[0], a1[2] - a2[2]) - 28) / 14)) * float(1 - smooth((max(a1[1], a2[1]) - 14) / 8)); step_ *= min(1., p.get('swing', 1.) / .55) * (.4 + .6 * float(smooth((hip[1] - 20) / 9))); rest = unit(rest + step_ * ((w_ * run[0] + (1 - w_) * run[1]) - V(0, -1, 0)))
     for i in range(1, rows):
         t = i / (rows - 1); k = e(np.minimum(.93, wind * (.35 + .75 * t) * (.8 + .3 * behind + .1 * side))); wv = (.10 + .30 * wind) * t * gust
         P = P + unit(rest * (1 - k) + unit(w3 + n * .32 + V(0, -.28, 0)) * k + n * wv * e(np.sin(ph - 4.2 * t + th * .045)) + V(0, 1, 0) * wv * .7 * e(np.sin(ph - 4.2 * t + 1.3 + th * .02))) * e(L) / (rows - 1); G[i] = P
-    G = go_('skirt', G, hold=.55, end=.13 if kind == 'hakama' else .035, shape=.12, damp=.80 if kind == 'hakama' else .86)      # wide trousers hold on to the legs, they never fly up like a skirt
+    G = go_('skirt', G, carry=4.5 if p.get('swing', 1.) > 0 else None, hold=.55, end=.13 - .07 * p.get('swing', 1.) if kind == 'hakama' else .035, shape=.12, damp=.80 + .05 * p.get('swing', 1.) if kind == 'hakama' else .86)      # wide trousers hold on to the legs, they never fly up like a skirt
     # the legs push it out; the cloth itself goes on where the wind leads it, so it never winds round a leg
     out = th / 180 * math.pi; nn = np.stack([np.sin(out), 0 * out, np.cos(out)], -1) @ B.T
     for _ in range(3):
@@ -249,6 +276,8 @@ def build(p, sim=None):
     hands, palms = {}, {}
     for s in (1, -1):
         sh = at(20.6, 7.9 * s, 0)
+        if 'reach' in p and p.get('swing', 1.) > 0:                                            # the shoulder goes with the arm: forward in a blow, up when the hand rises, so the arm grows out of the back and is no stick on a doll
+            r_ = V(*p['reach'][s]); q_ = unit(r_); sh = sh + q_ * V(1.2, 1.5, 2.6) * float(smooth((np.linalg.norm(r_) - 13) / 8)) * min(1., max(0., 1.5 + 1.6 * q_[1]))      # not when it just hangs
         if 'reach' in p: K, H_ = limb(sh, sh + V(*p['reach'][s]), UP, FORE, unit(V(*p['pole'][s]))); d1, d2 = unit(K - sh), unit(H_ - K)
         else: d1, d2 = (unit(V(*q)) for q in p['arm'][s])
         E = sh + d1 * UP; W = E + d2 * FORE; n = f'arm{s}'; sid = unit(np.cross(d1, V(0, 0, 1)) + V(.3 * s, 0, 0)); u = np.linspace(0, 1, 9)
@@ -257,9 +286,9 @@ def build(p, sim=None):
         elif O['sleeve'] in ('cap', 'none'):
             e_ = 3.6 if O['sleeve'] == 'cap' else 1.6; S.tube([lerp(sh - d1 * 1.8, sh + d1 * e_, t) for t in u], np.interp(u, [0, .3, 1], [2., 3.4, 3.7]), np.interp(u, [0, .3, 1], [2., 3.4, 3.6]), sid, 'sleeve%d' % s, lambda r, c: 'trim' if r >= 6 else 'coat', n=14)
         else:
-            wide = O['sleeve'] == 'wide'; Q = spline([sh - d1 * 1.8, sh + d1 * 5, E + unit(sh + W - 2 * E) * .3, E + d2 * 4, W - d2 * ((.2 + 4.2 * float(smooth(d2[1] * 1.15))) if wide else 3.6)], 24); u = np.linspace(0, 1, 24); half = np.interp(u, [0, .15, .5, 1], [2., 3.7, 4.0 if wide else 3.7, 4.1 if wide else 4.3]); drop = np.interp(u, [0, .15, .42, .7, 1], [2., 3.7, 4.3, 6.6, 9.2]) if wide else half
-            t_ = unit(np.gradient(Q, axis=0)); hang = np.array([E + d2 * 5 + V(0, -1.2 * q, 0) for q in range(9)]); hang = go_('hang%d' % s, hang, flow=dict(late=4.5, pull=.26, most=1.5, wave=.16, beat=.13, ofs=1.7 * s)) if sim else hang; fall_ = unit(hang[-1] - hang[0]) if sim else V(0, -1, 0) * (1 - .45 * wind) + unit(V(*p['aim'])) * (.32 + .5 * wind) + V(.10 * s, 0, 0); h_ = fall_ - t_ * (t_ @ fall_)[:, None]; k_h = np.clip(np.linalg.norm(h_, axis=1) / .85, 0, 1) ** 1.3; drop = half + (drop - half) * k_h * (1 - .30 * (1 - float(d1 @ d2))) * (1 - .45 * float(smooth(-(Mc.T @ d1)[2] * 1.4))); h_ = unit(h_ + 1e-6); Q = Q + h_ * ((drop - half) * .74)[:, None]; sd = np.cross(t_, h_)
-            S.tube(Q, half, drop, sd, 'sleeve%d' % s, (lambda r, c: 'trim' if r >= 21 or r == 5 else 'gold' if r == 19 else 'coat') if O.get('rich') else lambda r, c: 'trim' if r >= 21 and wide else 'coat', n=20, inside='vio', tone=lambda u, b: .13 * np.sin(2 * b + 9 * u) + .08 * np.sin(17 * u + b))
+            wide = O['sleeve'] == 'wide'; Q = spline([sh - d1 * 1.8, sh + d1 * 5, E + unit(sh + W - 2 * E) * .3, E + d2 * 4, W - d2 * ((.2 + 1.9 * p.get('swing', 1.) * float(smooth(((d1 @ d2) - .80) / .18)) + 4.2 * float(smooth(d2[1] * 1.15))) if wide else 3.6)], 24); u = np.linspace(0, 1, 24); half = np.interp(u, [0, .15, .5, 1], [2., 3.7, 4.0 if wide else 3.7, 4.1 if wide else 4.3]); drop = np.interp(u, [0, .15, .42, .7, 1], [2., 3.7, 4.3, 6.6, 9.2]) if wide else half
+            t_ = unit(np.gradient(Q, axis=0)); hang = np.array([E + d2 * 5 + V(0, -1.2 * q, 0) for q in range(9)]); hang = go_('hang%d' % s, hang, flow=dict(late=4.5, pull=.42 if p.get('swing', 1.) > 0 else .26, most=2.3 if p.get('swing', 1.) > 0 else 1.5, wave=.18 if p.get('swing', 1.) > 0 else .16, beat=.13, ofs=1.7 * s)) if sim else hang; fall_ = unit(hang[-1] - hang[0]) if sim else V(0, -1, 0) * (1 - .45 * wind) + unit(V(*p['aim'])) * (.32 + .5 * wind) + V(.10 * s, 0, 0); h_ = fall_ - t_ * (t_ @ fall_)[:, None]; k_h = np.clip(np.linalg.norm(h_, axis=1) / .85, 0, 1) ** 1.3; drop = half + (drop - half) * k_h * (1 - .30 * (1 - float(d1 @ d2))) * (1 - .45 * float(smooth(-(Mc.T @ d1)[2] * 1.4))); h_ = unit(h_ + 1e-6); Q = Q + h_ * ((drop - half) * .74)[:, None]; sd = np.cross(t_, h_)
+            S.tube(Q, half, drop, sd, 'sleeve%d' % s, (lambda r, c: 'trim' if r >= 21 or r == 5 else 'gold' if r == 19 else 'coat') if O.get('rich') else lambda r, c: 'trim' if r >= 21 and wide else 'coat', n=20, inside='vio', tone=lambda u, b, far=.19 * float(smooth((s * math.sin(math.radians(p.get('yaw', 90))) - .2) / .5)) * ('reach' in p and p.get('swing', 1.) > 0): .13 * np.sin(2 * b + 9 * u) + .08 * np.sin(17 * u + b) - far)      # the far sleeve lies in shade, so the two arms do not melt into one white shape
             if O.get('rich'):
                 for r_, z_, k_ in ((16, 1.05, .30), (12, .7, -.1)):
                     for w_ in (1, -1): blossom(S, Q[r_] + unit(sd[r_]) * w_ * half[r_] * .96 + h_[r_] * drop[r_] * k_, unit(sd[r_]) * w_, z_, 'rose', 'gold')
@@ -268,25 +297,31 @@ def build(p, sim=None):
             u = np.linspace(0, 1, 12); S.tube([lerp(E + d2 * 1.6, W + d2 * .6, t) for t in u], np.interp(u, [0, .12, .3, 1], [2.95, 2.75, 2.75, 2.25]), np.interp(u, [0, .12, .3, 1], [2.95, 2.75, 2.75, 2.25]), sid, 'guard%d' % s, 'guard', n=14, tone=lambda u, b: .17 * np.sin(u * 21 + 1.2 * np.sin(b)) - .06)
         elif O['guard']:
             a_, tone_ = (E - d1 * 3.4, .05) if O['guard'] == 'long' else (E + d2 * 2.4, .0); Q = spline([a_, E + unit(sh + W - 2 * E) * .3 + d2 * .1, E + d2 * 5, W + d2 * .8], 16) if O['guard'] == 'long' else [lerp(a_, W + d2 * 1.2, t) for t in np.linspace(0, 1, 16)]; S.tube(Q, np.linspace(2.9, 2.2, 16), np.linspace(2.9, 2.2, 16), sid, 'guard%d' % s, lambda r, c: 'trim' if r == 0 and O['guard'] == 'long' else 'guard', n=14, tone=lambda u, b: .20 * np.sin(u * 30 + 1.4 * np.sin(b)) - .02)
+        if p.get('only'): S.drawn = getattr(S, 'drawn', []) + [(W, d2, p['grip'][s] if 'grip' in p else p.get('open', 0.))]; continue
         M = np.stack([unit(np.cross(d2, V(0, 0, 1)) + 1e-6), -d2, np.zeros(3)], 1); M[:, 2] = np.cross(M[:, 0], M[:, 1]); hands[s] = W; palms[s] = W + d2 * 4.
-        S.ball(W + d2 * 2.7, (2.2, 2.7, 2.5), M, 'hand%d' % s, 'skin'); rel = p.get('open', 0.) if 'grip' not in p else p['grip'][s]
-        if .5 < rel < 1.5:
+        rel = p.get('open', 0.) if 'grip' not in p else p['grip'][s]; drawn = 'reach' in p and p.get('swing', 1.) > 0                      # drawn pixel by pixel in ink.py
+        if not drawn: S.ball(W + d2 * 2.7, (2.2, 2.7, 2.5), M, 'hand%d' % s, 'skin')
+        if drawn: S.drawn = getattr(S, 'drawn', []) + [(W + d2 * .8, d2, rel)]
+        elif .5 < rel < 1.5:
             curl = -.35; f = lambda x, l, r, y=0.: S.tube([W + d2 * 3.6 + M[:, 2] * x, W + d2 * (3.6 + l * .55) + M[:, 2] * x * 1.1 + M[:, 0] * y, W + d2 * (3.6 + l) + M[:, 2] * x * 1.15 + M[:, 0] * (y + curl * s)], [r, r, r * .7], [r, r, r * .7], M[:, 0], 'hand%d' % s, 'skin', n=8)
             f(-1.5, 4.2, 1.); f(-.3, 5.2, 1.05); f(1.4, 5.4, .95); S.tube([W + d2 * 1.8 + M[:, 2] * 1.6, W + d2 * 3.4 + M[:, 2] * 3., W + d2 * 5. + M[:, 2] * 3.4], [1., .95, .7], [1., .95, .7], M[:, 0], 'thumb%d' % s, 'skin', n=8)
-        elif rel <= .5: S.ball(W + d2 * (4.4 + 1.2 * rel) + M[:, 2] * -.3, (1.9 - .3 * rel, 2. + .9 * rel, 2.2), M, 'hand%d' % s, 'skin'); S.ball(W + d2 * 3. + M[:, 2] * 2.2, (1.1, 1.9, 1.1), M, 'thumb%d' % s, 'skin', n=8)
+        elif rel <= .5:                                                                    # a fist: broader than the wrist, four knuckles in front, the thumb laid across
+            S.ball(W + d2 * (4.5 + 1.1 * rel) + M[:, 2] * -.3, (2.6 - .5 * rel, 2.4 + .7 * rel, 3.0 - .3 * rel), M, 'hand%d' % s, 'skin', tone=lambda e, a: .10 - .34 * (np.cos(e) < -.45) * (np.abs(np.sin(e) * np.sin(a)) < .30))
+            S.tube([W + d2 * 2.4 + M[:, 2] * 2.5, W + d2 * 4.2 + M[:, 2] * 2.9, W + d2 * 5.6 + M[:, 2] * 1.6], [1.0, 1.1, .8], [1.0, 1.1, .8], M[:, 0], 'thumb%d' % s, 'skin', n=8, tone=lambda u, b: .12 + 0 * u * b)
         else:                                                                             # two fingers up, the rest folded: the sign
             S.ball(W + d2 * 4.1, (2., 1.9, 2.3), M, 'hand%d' % s, 'skin'); S.tube([W + d2 * 4., W + d2 * 7., W + d2 * 10.2], [1.05, 1.05, .8], [1.05, 1.05, .8], M[:, 0], 'fing%d' % s, 'skin', n=8)
+    if p.get('only'): return S
     # ---- head: a dark skull behind the drawn face, the tail of hair, two reddish braids, the scarf ends
-    hc = neck + V(0, 13.6 - LOW, 0) + V(*p['head']) + unit(Mc @ V(0, 1, 0)) * 0; S.ball(hc + V(0, .3, -1.2), (7.6, 8.6, 8.2), np.eye(3), 'skull', 'hair', n=18, tone=lambda e, a: .20 * np.cos(9 * a + 2.2 * e) - .04)
+    hc = neck + V(0, 13.6 - LOW, 0) + V(*p['head']) + unit(Mc @ V(0, 1, 0)) * 0; S.ball(hc + rot('y', p.get('look', 0.)) @ V(0, .3, -1.2), (7.6, 8.6, 8.2), rot('y', p.get('look', 0.)), 'skull', 'hair', n=18, tone=lambda e, a: .20 * np.cos(9 * a + 2.2 * e) - .04)
     solid_body = [(C[4], C[20], 6.2), (hc + V(0, 1, -1), hc + V(0, 1.1, -1), 8.)]
-    front = min(1., max(0., (math.cos(math.radians(p.get('yaw', 90))) - .72) / .10)) if 'reach' in p or p.get('fan') else 0.; behind = max(0., -math.cos(math.radians(p.get('yaw', 90)))); away = p.get('away', 0.)
+    front = min(1., max(0., (math.cos(math.radians(p.get('yaw', 90))) - .72) / .10)) if 'reach' in p or p.get('fan') else 0.; front = p.get('front', front); behind = max(0., -math.cos(math.radians(p.get('yaw', 90)))); away = p.get('away', 0.)
 
     def swung(P, way, spread=0.):
         """From the front everything that streams back would stand on her head like a crown, so there it falls to one side, the hair to her left, the scarf to her right. From behind the hair makes room for the hand that strikes."""
         z = P[0, 2] - P[:, 2]; Q = P.copy(); lie = z * front; sn_ = max(0., way * math.sin(math.radians(p.get('yaw', 90)))); Q[:, 0] += way * (.62 + spread + 1.1 * sn_) / math.sqrt(1 - min(.6, sn_) ** 2) * np.maximum(0, lie); Q[:, 2] += lie * .72; Q[:, 1] -= (.10 + 1.1 * spread) * np.maximum(0, lie)
         if way > 0: Q[:, 0] -= away * behind * .38 * np.maximum(0, P[0, 1] - P[:, 1])
         return Q
-    aim = unit(V(*p['aim'])); fall = unit(V(-.02, -1, -.35)); go = unit(fall * (1 - wind) + aim * wind); tie = hc + V(0, 10.6, -5.6); veil = unit(V(*p.get('scarf', p['aim'])))
+    aim = unit(V(*p['aim'])); fall = unit(V(-.02, -1, -.35)); go = unit(fall * (1 - wind) + aim * wind); Lk = rot('y', p.get('look', 0.)); looks = lambda P: hc + (np.asarray(P) - hc) @ Lk.T; tie = hc + V(0, 10.6, -5.6); veil = unit(V(*p.get('scarf', p['aim'])))
     middle = None; up_ = V(0, 1, 0)
     for i, (a0, c0, steep, across, l, w0, tn, bow, hook) in enumerate(HAIR):
         n = 28; e_ = math.radians(steep); g = unit(V(across, -math.sin(e_), -math.cos(e_))); P = [tie + V(a0 * 2.6, -.5, c0 * 1.2)]; d0 = unit(V(a0 * .7, .95, c0 * .8)); out = unit(np.cross(g, V(1, 0, 0))); out = -out if out[2] > 0 else out
@@ -294,14 +329,14 @@ def build(p, sim=None):
         for m in range(n):
             s = (m + .5) / n; t = float(smooth(s / .34)); e = float(smooth((s - .64) / .40)) * abs(hook); S_ = bow * math.sin(7.2 * s + .9 * i) * t * (1 - .5 * e)
             P.append(P[-1] + unit(unit(d0 * (1 - t) + g * t) * (1 - .92 * e) + end * e + (out + V(.4 * math.copysign(1, across), 0, 0)) * S_ + up_ * .10 * math.sin(ph - 5.6 * s + i * .9)) * l * 1.06 / n)
-        P = np.array(P)
+        P = looks(P)
         if sim:
             P = go_(f'lock{i}', P, flow=dict(late=6.5 + 1.1 * math.sin(i * 1.9), mate='lock0' if i else None, pull=.23 + .03 * math.sin(i * 2.7), most=1.15, ofs=i * .55, wave=.13))
-        P = swung(clear(P, solid_body), 1, .16 * math.sin(i * 2.4 + 1.)); u = np.linspace(0, 1, n + 1); w0 *= 1 - .24 * max(0., -math.cos(math.radians(p.get('yaw', 90)))); P[:, 0] = P[0, 0] + (P[:, 0] - P[0, 0]) * (1 - .22 * max(0., -math.cos(math.radians(p.get('yaw', 90))))); P = P + (V(math.cos(math.radians(p.get('yaw', 90))), 0, math.sin(math.radians(p.get('yaw', 90))))[None] * ((1.5 + 1.5 * behind) * u ** .8 * np.sin(6.8 * u + 1.5 * (i % 3) + .06 * i - 2 * ph))[:, None]) + up_[None] * (1.5 * (1 - behind) * u ** .8 * np.sin(7.4 * u + 1.5 * (i % 3) + .06 * i - 2 * ph))[:, None]; middle = P if i == 0 else middle; w = w0 * np.interp(u, [0, .1, .3, .58, .82, 1], [.45, .8, 1.16, .98, .44, .05]); S.tube(P, w, w * .8, V(1, .1, .35) + .9 * V(math.sin(i * 2.1), math.cos(i * 1.7), 0), f'lock{i}', (lambda r, c, i=i: 'streak' if (c + 3 * i) % 16 in (2, 3) or i % 4 == 0 and (c + 3 * i) % 16 in (10, 11, 12) else 'hair') if O.get('hair') and O.get('tailstreak', True) else 'hair', n=16, tone=lambda u, b, i=i, tn=tn: 1.5 * tn + .03 + .24 * np.cos(2 * b + i + 2. * u) + .12 * np.cos(5 * b + 2 * i) - .14 * u ** 2)
+        P = swung(clear(P, solid_body), 1, .16 * math.sin(i * 2.4 + 1.)); u = np.linspace(0, 1, n + 1); w0 *= 1 - .24 * max(0., -math.cos(math.radians(p.get('yaw', 90)))); P[:, 0] = P[0, 0] + (P[:, 0] - P[0, 0]) * (1 - .22 * max(0., -math.cos(math.radians(p.get('yaw', 90))))); P = P + (V(math.cos(math.radians(p.get('yaw', 90))), 0, math.sin(math.radians(p.get('yaw', 90))))[None] * ((1.5 + 1.5 * behind) * u ** .8 * np.sin(6.8 * u + 1.5 * (i % 3) + .06 * i - 2 * ph))[:, None]) + up_[None] * (1.5 * (1 - behind) * u ** .8 * np.sin(7.4 * u + 1.5 * (i % 3) + .06 * i - 2 * ph))[:, None]; middle = P if i == 0 else middle; w = w0 * np.interp(u, [0, .1, .3, .58, .82, 1], [.45, .8, 1.16, .98, .44, .05]); S.tube(P, w, w * .8, V(1, .1, .35) + .9 * V(math.sin(i * 2.1), math.cos(i * 1.7), 0), f'lock{i}', (lambda r, c, i=i: 'streak' if (c + 3 * i) % 16 in (2, 3) or i % 4 == 0 and (c + 3 * i) % 16 in (10, 11, 12) else 'hair') if O.get('hair') and O.get('tailstreak', True) else 'hair', n=16, tone=lambda u, b, i=i, tn=tn, rear=max(0., -math.cos(math.radians(p.get('yaw', 90)))) * (p.get('swing', 1.) > 0): 1.5 * tn + .03 + .24 * np.cos(2 * b + i + 2. * u) + .12 * np.cos(5 * b + 2 * i) - .14 * u ** 2 - rear * (.10 + .30 * smooth((u - .12) / .5) + .16 * (i % 3 - 1)))      # from behind the light falls straight on the tail: every third lock and the lower half lie in shadow, or it is one white sheet
     for j, (x, y, z_, d1, d2, l, w0, tn) in enumerate(LOOSE):
         n = 12; P = [hc + V(x, y, z_)]; d1, d2 = unit(V(*d1)), unit(V(*d2))
         for m in range(n): t = float(smooth((m + .5) / n * 1.1 - .1)); P.append(P[-1] + unit(d1 * (1 - t) + d2 * t) * l / n)
-        P = np.array(P); P = go_(f'loose{j}', P, flow=dict(late=3.4, pull=.17, most=1.3, wave=.20, beat=.13, ofs=.9 * j)) if sim else P; u = np.linspace(0, 1, n + 1); w = w0 * np.interp(u, [0, .2, .5, .8, 1], [.9, 1.1, .95, .5, .1]); S.tube(P, w, w * .8, V(.5, .3, .7), f'lock{60 + j}', 'hair', n=8, tone=lambda u, b, tn=tn: tn + .14 * np.cos(2 * b) - .10 * u)
+        P = looks(P); P = go_(f'loose{j}', P, flow=dict(late=3.4, pull=.17, most=1.3, wave=.20, beat=.13, ofs=.9 * j)) if sim else P; u = np.linspace(0, 1, n + 1); w = w0 * np.interp(u, [0, .2, .5, .8, 1], [.9, 1.1, .95, .5, .1]); S.tube(P, w, w * .8, V(.5, .3, .7), f'lock{60 + j}', 'hair', n=8, tone=lambda u, b, tn=tn: tn + .14 * np.cos(2 * b) - .10 * u)
     P = np.array([hc + V(0, 2 - .8 * m, 2) for m in range(13)]); S.sway = (go_('fringe', P, flow=dict(late=3., pull=.15, most=1., wave=.17, beat=.12)) - P)[-1] if sim else np.zeros(3)
     if O.get('ribbon'):                                                                     # a ribbon round the hair tie: two loops, two long ends that fly with the hair
         kn = tie + V(0, 2.2, .6)

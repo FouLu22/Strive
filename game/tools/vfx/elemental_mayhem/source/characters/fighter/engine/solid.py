@@ -53,7 +53,7 @@ class Scene:
     def done(s): return np.concatenate(s.V), np.concatenate(s.T), np.concatenate(s.A)
 
 
-NAMES = 'none skin coat gold red leather plum vio hair orange boot sole braid rust belt lace guard trim sash under wrap skirt petal rose streak bow'.split(); MAT = {n: i for i, n in enumerate(NAMES)}
+NAMES = 'none skin coat gold red leather plum vio hair orange boot sole braid rust belt lace guard trim sash under wrap skirt petal rose streak bow wood rope straw'.split(); MAT = {n: i for i, n in enumerate(NAMES)}
 
 
 class Cam:

@@ -12,6 +12,8 @@ const FLASH := 9.0           ## ticks a flash lives
 const LICKS := 6             ## round spots in one flame
 const APART := 2.4           ## the farthest two spots may drift: any more and a fast fist leaves beads across her face
 const GRID := Vector2(0.5, 0.5)
+const DARK := 13.0           ## ticks the floor stays dark under the greatest blow; the freeze of the hit comes on top
+const NIGHT := Color("22123a")
 var arts: Node
 var hero: Node2D
 var _path: Array = []        ## [age, place]
@@ -24,6 +26,8 @@ var _clock := 0.0
 var _front := Node2D.new()
 var _back := Node2D.new()
 var _ribbon := Node2D.new()
+var _floor := Node2D.new()   ## the dark: above the ground, below everything that stands on it
+var _dark := DARK
 var _dice := RandomNumberGenerator.new()   ## never the game's own randomness
 
 
@@ -37,6 +41,10 @@ func _ready() -> void:
 	_ribbon.material = mat
 	for part: Node2D in [_back, _ribbon, _front]:
 		add_child(part)
+	_floor.z_as_relative = false
+	_floor.z_index = -8
+	add_child(_floor)
+	_floor.draw.connect(_draw_dark)
 	_back.draw.connect(_draw_sparks.bind(_back, false))
 	_front.draw.connect(_draw_front)
 	_ribbon.draw.connect(_draw_ribbon)
@@ -56,6 +64,20 @@ func burst(at: Vector2, size: float) -> void:
 		_spark(at + way * 2.0, (way + arts.aim * 0.9) * _dice.randf_range(35.0, 120.0), _dice.randf_range(0.12, 0.3), true)
 
 
+## The greatest blow: the ground goes dark, so that she, the enemy and the flash stand alone. Not for a player who has turned the shaking off.
+func darken() -> void:
+	var arena := get_tree().get_first_node_in_group(&"combat_trials")
+	if not arena or arena.shake_scale > 0.0:
+		_dark = 0.0
+		_floor.queue_redraw()
+
+
+func _draw_dark() -> void:
+	if _dark < DARK:
+		var view := get_canvas_transform().affine_inverse() * get_viewport_rect()
+		_floor.draw_rect(view.grow(16.0), Color(NIGHT, 0.7 * (1.0 - (_dark / DARK) ** 2)))
+
+
 func _spark(at: Vector2, speed: Vector2, life: float, front: bool) -> void:
 	if _sparks.size() < 60:
 		_sparks.append([at, speed, life, life, front])
@@ -67,6 +89,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_clock += delta
 	var ticks := delta * 60.0
+	if _dark < DARK:
+		_dark += ticks
+		_floor.queue_redraw()
 	for p in _path:
 		p[0] += ticks
 	while not _path.is_empty() and _path[0][0] > LIFE:

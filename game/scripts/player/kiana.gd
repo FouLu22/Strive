@@ -79,9 +79,9 @@ func _physics_process(delta: float) -> void:
 		State.CAST: _state_cast(delta)
 		_: velocity = Vector2.ZERO
 	_show_light()
-	# i-frame flicker, but not while she is light, nor for the last of a dodge that became a blow
-	var gliding: bool = state in [State.DASH, State.ATTACK]
-	sprite.visible = not (hurtbox.is_invulnerable() and not gliding and fmod(_anim_time, 0.1) < 0.05)
+	# i-frame flicker, but not while she is light, nor for the last of a dodge that became a blow, nor while she is thrown back: that pose tells of the hit
+	var shown: bool = state in [State.DASH, State.ATTACK, State.HURT]
+	sprite.visible = not (hurtbox.is_invulnerable() and not shown and fmod(_anim_time, 0.1) < 0.05)
 
 
 func _input_dir() -> Vector2:
@@ -270,7 +270,9 @@ func _on_hurt(hb: Hitbox) -> void:
 	Audio.sfx(&"kiana_hurt")
 	Audio.sfx(&"hit_heavy" if hb.damage >= 3 else &"hit", 0.9)
 	_fx(&"hit-spark", global_position + Vector2(0, -14), (global_position - hb.global_position).angle())   # the way the sparks fly
-	VFX.flash(sprite, Color(1.0, 0.35, 0.3), 0.18)
+	VFX.flash_through_stops = true   # the freeze shows her, not a red shape
+	VFX.flash(sprite, Color(1.0, 0.35, 0.3), 0.1)
+	VFX.flash_through_stops = false
 	VFX.hitstop(0.08)
 	VFX.shake(3.0, 0.2)
 

@@ -2,9 +2,9 @@ extends RefCounted
 ## What Kiana looks like: one sheet per action, drawn by characters/fighter/draw.py in the Elemental Mayhem builder.
 ## Heading rows start at east and advance clockwise. Physics stays in 480 × 270 world units.
 const SHEETS := "res://assets/rebirth/fighter/"
-## Pictures a second. Walk, run and sprint rates are for the previews; in play the frames follow the ground covered,
+## Pictures a second. Run and sprint rates are for the previews and the walk's is for strafing with a spray; else their frames follow the ground covered,
 ## and the blows and the dash follow their own clocks (martial_arts.gd, kiana.gd).
-const RATES := {"idle": 12, "ready": 24, "walk": 30, "run": 40, "sprint": 40, "dash": 60, "dash_end": 48,
+const RATES := {"idle": 12, "ready": 24, "walk": 19, "run": 40, "sprint": 40, "dash": 60, "dash_end": 48,
 	"start": 42, "run_start": 42, "turn": 50, "run_turn": 50, "stop": 42, "run_stop": 42,
 	"jab": 60, "cross": 60, "spin_kick": 60,
 	"cast_area": 30, "cast_forward": 36, "cast_raise": 30, "cast_queue": 36, "cast_charge": 16, "cast_hold": 12,
