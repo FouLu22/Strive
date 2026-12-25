@@ -40,8 +40,20 @@ func reset_enemy() -> void:
 	_pick_wander()
 
 
+## The Arena's boar has its own drawings for pawing, tossing and reeling. They run on their own clock,
+## as long as the timers here. Without them the old shudder, dip and wobble stay.
+func _own(clip: StringName) -> bool:
+	if not sprite.sprite_frames.has_animation(StringName("%s_%s" % [clip, _dir4()])):
+		return false
+	sprite.speed_scale = 1.0
+	_play(clip)
+	return true
+
+
 func _interrupted() -> void:
-	sprite.position.x = 0.0
+	sprite.position = Vector2(0, _sprite_y)
+	if state != S.DAZED:
+		_play(&"idle")
 	if state != S.DAZED:
 		state = S.REST
 		_t = 0.5
@@ -68,9 +80,10 @@ func _ai(delta: float) -> void:
 			_look_for_kiana()
 		S.WINDUP:
 			velocity = Vector2.ZERO
-			sprite.speed_scale = 1.6
-			_play(&"run")
-			sprite.position.x = sin(_t * 70.0) * 1.0   # pawing shudder
+			if not _own(&"paw"):
+				sprite.speed_scale = 1.6
+				_play(&"run")
+				sprite.position.x = sin(_t * 70.0) * 1.0   # pawing shudder
 			if _t <= 0.0:
 				sprite.position.x = 0.0
 				state = S.CHARGE
@@ -87,25 +100,30 @@ func _ai(delta: float) -> void:
 				_end_attack(0.6)
 		S.DAZED:
 			velocity = Vector2.ZERO
-			sprite.speed_scale = 0.0
-			sprite.rotation = sin(_t * 18.0) * 0.08
+			if not _own(&"daze"):
+				sprite.speed_scale = 0.0
+				sprite.rotation = sin(_t * 18.0) * 0.08
 			if _t <= 0.0:
 				sprite.rotation = 0.0
 				state = S.REST
 				_t = 0.5
 		S.REST:
 			velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
-			sprite.speed_scale = 0.6
-			_play(&"idle")
+			if not (sprite.animation.begins_with("toss_") and sprite.is_playing()):   # the head comes down first
+				sprite.speed_scale = 0.6
+				_play(&"idle")
 			if _t <= 0.0:
 				state = S.WANDER
 				_pick_wander()
 		S.TOSS_WINDUP:
 			velocity = Vector2.ZERO
-			sprite.speed_scale = 0.0
-			sprite.position.y = _sprite_y + 1.0     # head lowered
+			var own := _own(&"toss")
+			if not own:
+				sprite.speed_scale = 0.0
+				sprite.position.y = _sprite_y + 1.0     # head lowered
 			if _t <= 0.0:
-				sprite.position.y = _sprite_y - 2.0
+				if not own:
+					sprite.position.y = _sprite_y - 2.0
 				state = S.TOSS
 				_t = 0.15
 				velocity = _dir * 90.0

@@ -1,0 +1,184 @@
+{
+  "res://assets/characters/enemies/scarab/animations/walk/south/frame_000.png": [
+    0,
+    0,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/animations/walk/south/frame_001.png": [
+    128,
+    0,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/animations/walk/south/frame_002.png": [
+    256,
+    0,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/animations/walk/south/frame_003.png": [
+    384,
+    0,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/animations/walk/south/frame_004.png": [
+    512,
+    0,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/animations/walk/south/frame_005.png": [
+    640,
+    0,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/animations/flipped/south/frame_000.png": [
+    768,
+    0,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/animations/flipped/south/frame_001.png": [
+    896,
+    0,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_000.png": [
+    0,
+    128,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_001.png": [
+    128,
+    128,
+    128,
+    128,
+    1.4
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_002.png": [
+    256,
+    128,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_003.png": [
+    384,
+    128,
+    128,
+    128,
+    0.7
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_004.png": [
+    512,
+    128,
+    128,
+    128,
+    0.7
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_005.png": [
+    640,
+    128,
+    128,
+    128,
+    0.7
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_006.png": [
+    768,
+    128,
+    128,
+    128,
+    0.7
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_007.png": [
+    896,
+    128,
+    128,
+    128,
+    0.7
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_008.png": [
+    0,
+    256,
+    128,
+    128,
+    0.7
+  ],
+  "res://assets/characters/enemies/scarab/added/rattle_south/frame_009.png": [
+    128,
+    256,
+    128,
+    128,
+    2.6
+  ],
+  "res://assets/characters/enemies/scarab/added/kick_south/frame_000.png": [
+    256,
+    256,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/kick_south/frame_001.png": [
+    384,
+    256,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/kick_south/frame_002.png": [
+    512,
+    256,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/kick_south/frame_003.png": [
+    640,
+    256,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/kick_south/frame_004.png": [
+    768,
+    256,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/kick_south/frame_005.png": [
+    896,
+    256,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/kick_south/frame_006.png": [
+    0,
+    384,
+    128,
+    128,
+    1
+  ],
+  "res://assets/characters/enemies/scarab/added/kick_south/frame_007.png": [
+    128,
+    384,
+    128,
+    128,
+    1
+  ]
+}

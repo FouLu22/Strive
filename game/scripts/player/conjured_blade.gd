@@ -86,6 +86,7 @@ const LIVE := {
 	"E": {"strike1": [9,14,7], "strike2": [11,15,8], "strike3": [17,19,14], "dash_strike": [8,11,5], "release": [20,20,16]},
 	"W": {"strike1": [7,7,5], "strike2": [7,7,5], "strike3": [9,9,7], "dash_strike": [5,5,3], "release": [14,14,11]},
 }
+const CHEST := 16.0            ## height above her feet
 ## The bow string: it starts to give, is fully drawn, and lets go.
 const PULL := {"strike1": [1,6,7], "strike2": [1,6,7], "strike3": [2,8,9], "dash_strike": [0,4,5], "release": [-2,-1,14]}
 
@@ -111,6 +112,7 @@ var _clock := 0.0
 var _dice := RandomNumberGenerator.new()   ## never the game's own randomness
 var _steel: Array[Node2D] = [Node2D.new(), Node2D.new()]   ## a node each, because each dissolves along its own length
 var _flame := Node2D.new()
+var _wake := Node2D.new()      ## the part of the trail that passes behind her
 var _sparks := Node2D.new()
 
 
@@ -139,7 +141,7 @@ static func paths(id: String, clip: String) -> Array:
 func _ready() -> void:
 	top_level = true
 	_dice.seed = 7
-	for part: Node2D in [_flame, _steel[0], _steel[1], _sparks]:
+	for part: Node2D in [_wake, _flame, _steel[0], _steel[1], _sparks]:
 		part.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(part)
 	for i in 2:
@@ -150,7 +152,10 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = TRAIL
 	_flame.material = mat
-	_flame.draw.connect(_draw_flame)
+	_flame.draw.connect(_draw_flame.bind(_flame))
+	_wake.material = mat
+	_wake.draw.connect(_draw_flame.bind(_wake))
+	_wake.z_index = -2
 	_sparks.draw.connect(_draw_sparks)
 	z_index = 1
 	hide()
@@ -320,6 +325,7 @@ func _physics_process(delta: float) -> void:
 		e[3] -= delta
 	_embers = _embers.filter(func(e): return e[3] > 0.0)
 	_flame.queue_redraw()
+	_wake.queue_redraw()
 	_steel[0].queue_redraw()
 	_steel[1].queue_redraw()
 	_sparks.queue_redraw()
@@ -489,13 +495,14 @@ static func sketch(c: CanvasItem, id: String, clip: String, row: int, f: int, fr
 			_string(c, feet + spot[0], spot[1], pull(clip, now))
 
 
-func _draw_flame() -> void:
+func _draw_flame(layer: Node2D) -> void:
 	(_flame.material as ShaderMaterial).set_shader_parameter(&"beat", _clock*9.0)
 	for b in _bodies:
-		_draw_trail(b.ribbon)
+		_draw_trail(b.ribbon, layer)
 
 
-func _draw_trail(ribbon: Array) -> void:
+## A swing goes round her: what is higher than her chest is on her far side, so it never covers her head.
+func _draw_trail(ribbon: Array, layer: Node2D) -> void:
 	var white := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
 	for i in range(1, ribbon.size()):
 		var a: Array = ribbon[i-1]
@@ -504,14 +511,17 @@ func _draw_trail(ribbon: Array) -> void:
 		var v := clampf(b[0]/TAIL, 0, 1)
 		if a.size() != b.size() or (a[1] as Vector2).distance_squared_to(b[1]) > 1600.0:
 			continue
+		var middle: Vector2 = (a[1] + b[1]) * 0.5 if a.size() > 3 else (a[1] + b[1] + a[2] + b[2]) * 0.25
+		if (middle.y < _anchor.y - CHEST) != (layer == _wake):
+			continue
 		if a.size() > 3:   # a thrust parts the air: a wake opens on both sides of the blade
 			for side in [-1.0, 1.0]:
 				var wide: Vector2 = a[3] * side * (3.0 + WAKE[key]*sqrt(u))
 				var tight: Vector2 = b[3] * side * (3.0 + WAKE[key]*sqrt(v))
-				_flame.draw_primitive(PackedVector2Array([a[1] + wide, b[1] + tight, b[1] + tight*0.35, a[1] + wide*0.35]), white,
+				layer.draw_primitive(PackedVector2Array([a[1] + wide, b[1] + tight, b[1] + tight*0.35, a[1] + wide*0.35]), white,
 					PackedVector2Array([Vector2(u,0), Vector2(v,0), Vector2(v,1), Vector2(u,1)]))
 			continue
-		_flame.draw_primitive(PackedVector2Array([a[1], b[1], b[2], a[2]]), white,
+		layer.draw_primitive(PackedVector2Array([a[1], b[1], b[2], a[2]]), white,
 			PackedVector2Array([Vector2(u,0), Vector2(v,0), Vector2(v,1), Vector2(u,1)]))
 
 

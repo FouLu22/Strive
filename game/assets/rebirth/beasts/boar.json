@@ -190,5 +190,985 @@
     528,
     152,
     152
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_000.png": [
+    0,
+    704,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_000.png": [
+    152,
+    704,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_000.png": [
+    304,
+    704,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_000.png": [
+    456,
+    704,
+    152,
+    152,
+    1
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_001.png": [
+    608,
+    704,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_001.png": [
+    760,
+    704,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_001.png": [
+    912,
+    704,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_001.png": [
+    1064,
+    704,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_002.png": [
+    1216,
+    704,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_002.png": [
+    0,
+    856,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_002.png": [
+    152,
+    856,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_002.png": [
+    304,
+    856,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_003.png": [
+    456,
+    856,
+    152,
+    152,
+    0.8
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_003.png": [
+    608,
+    856,
+    152,
+    152,
+    0.8
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_003.png": [
+    760,
+    856,
+    152,
+    152,
+    0.8
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_003.png": [
+    912,
+    856,
+    152,
+    152,
+    0.8
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_004.png": [
+    1064,
+    856,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_004.png": [
+    1216,
+    856,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_004.png": [
+    0,
+    1008,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_004.png": [
+    152,
+    1008,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_005.png": [
+    304,
+    1008,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_005.png": [
+    456,
+    1008,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_005.png": [
+    608,
+    1008,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_005.png": [
+    760,
+    1008,
+    152,
+    152,
+    1.2
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_006.png": [
+    912,
+    1008,
+    152,
+    152,
+    0.8
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_006.png": [
+    1064,
+    1008,
+    152,
+    152,
+    0.8
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_006.png": [
+    1216,
+    1008,
+    152,
+    152,
+    0.8
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_006.png": [
+    0,
+    1160,
+    152,
+    152,
+    0.8
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_007.png": [
+    152,
+    1160,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_007.png": [
+    304,
+    1160,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_007.png": [
+    456,
+    1160,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_007.png": [
+    608,
+    1160,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/paw_east/frame_008.png": [
+    760,
+    1160,
+    152,
+    152,
+    3
+  ],
+  "res://assets/characters/enemies/boar/added/paw_west/frame_008.png": [
+    912,
+    1160,
+    152,
+    152,
+    3
+  ],
+  "res://assets/characters/enemies/boar/added/paw_south/frame_008.png": [
+    1064,
+    1160,
+    152,
+    152,
+    3
+  ],
+  "res://assets/characters/enemies/boar/added/paw_north/frame_008.png": [
+    1216,
+    1160,
+    152,
+    152,
+    3
+  ],
+  "res://assets/characters/enemies/boar/added/toss_east/frame_000.png": [
+    0,
+    1312,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/toss_west/frame_000.png": [
+    152,
+    1312,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/toss_south/frame_000.png": [
+    304,
+    1312,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/toss_north/frame_000.png": [
+    456,
+    1312,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/toss_east/frame_001.png": [
+    608,
+    1312,
+    152,
+    152,
+    1.6
+  ],
+  "res://assets/characters/enemies/boar/added/toss_west/frame_001.png": [
+    760,
+    1312,
+    152,
+    152,
+    1.6
+  ],
+  "res://assets/characters/enemies/boar/added/toss_south/frame_001.png": [
+    912,
+    1312,
+    152,
+    152,
+    1.6
+  ],
+  "res://assets/characters/enemies/boar/added/toss_north/frame_001.png": [
+    1064,
+    1312,
+    152,
+    152,
+    1.6
+  ],
+  "res://assets/characters/enemies/boar/added/toss_east/frame_002.png": [
+    1216,
+    1312,
+    152,
+    152,
+    5
+  ],
+  "res://assets/characters/enemies/boar/added/toss_west/frame_002.png": [
+    0,
+    1464,
+    152,
+    152,
+    5
+  ],
+  "res://assets/characters/enemies/boar/added/toss_south/frame_002.png": [
+    152,
+    1464,
+    152,
+    152,
+    5
+  ],
+  "res://assets/characters/enemies/boar/added/toss_north/frame_002.png": [
+    304,
+    1464,
+    152,
+    152,
+    5
+  ],
+  "res://assets/characters/enemies/boar/added/toss_east/frame_003.png": [
+    456,
+    1464,
+    152,
+    152,
+    1.1
+  ],
+  "res://assets/characters/enemies/boar/added/toss_west/frame_003.png": [
+    608,
+    1464,
+    152,
+    152,
+    1.1
+  ],
+  "res://assets/characters/enemies/boar/added/toss_south/frame_003.png": [
+    760,
+    1464,
+    152,
+    152,
+    1.1
+  ],
+  "res://assets/characters/enemies/boar/added/toss_north/frame_003.png": [
+    912,
+    1464,
+    152,
+    152,
+    1.1
+  ],
+  "res://assets/characters/enemies/boar/added/toss_east/frame_004.png": [
+    1064,
+    1464,
+    152,
+    152,
+    2.4
+  ],
+  "res://assets/characters/enemies/boar/added/toss_west/frame_004.png": [
+    1216,
+    1464,
+    152,
+    152,
+    2.4
+  ],
+  "res://assets/characters/enemies/boar/added/toss_south/frame_004.png": [
+    0,
+    1616,
+    152,
+    152,
+    2.4
+  ],
+  "res://assets/characters/enemies/boar/added/toss_north/frame_004.png": [
+    152,
+    1616,
+    152,
+    152,
+    2.4
+  ],
+  "res://assets/characters/enemies/boar/added/toss_east/frame_005.png": [
+    304,
+    1616,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/toss_west/frame_005.png": [
+    456,
+    1616,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/toss_south/frame_005.png": [
+    608,
+    1616,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/toss_north/frame_005.png": [
+    760,
+    1616,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/toss_east/frame_006.png": [
+    912,
+    1616,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/toss_west/frame_006.png": [
+    1064,
+    1616,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/toss_south/frame_006.png": [
+    1216,
+    1616,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/toss_north/frame_006.png": [
+    0,
+    1768,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_000.png": [
+    152,
+    1768,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_000.png": [
+    304,
+    1768,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_000.png": [
+    456,
+    1768,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_000.png": [
+    608,
+    1768,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_001.png": [
+    760,
+    1768,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_001.png": [
+    912,
+    1768,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_001.png": [
+    1064,
+    1768,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_001.png": [
+    1216,
+    1768,
+    152,
+    152,
+    2
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_002.png": [
+    0,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_002.png": [
+    152,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_002.png": [
+    304,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_002.png": [
+    456,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_003.png": [
+    608,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_003.png": [
+    760,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_003.png": [
+    912,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_003.png": [
+    1064,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_004.png": [
+    1216,
+    1920,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_004.png": [
+    0,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_004.png": [
+    152,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_004.png": [
+    304,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_005.png": [
+    456,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_005.png": [
+    608,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_005.png": [
+    760,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_005.png": [
+    912,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_006.png": [
+    1064,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_006.png": [
+    1216,
+    2072,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_006.png": [
+    0,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_006.png": [
+    152,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_007.png": [
+    304,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_007.png": [
+    456,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_007.png": [
+    608,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_007.png": [
+    760,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_008.png": [
+    912,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_008.png": [
+    1064,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_008.png": [
+    1216,
+    2224,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_008.png": [
+    0,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_009.png": [
+    152,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_009.png": [
+    304,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_009.png": [
+    456,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_009.png": [
+    608,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_010.png": [
+    760,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_010.png": [
+    912,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_010.png": [
+    1064,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_010.png": [
+    1216,
+    2376,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_011.png": [
+    0,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_011.png": [
+    152,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_011.png": [
+    304,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_011.png": [
+    456,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_012.png": [
+    608,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_012.png": [
+    760,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_012.png": [
+    912,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_012.png": [
+    1064,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_013.png": [
+    1216,
+    2528,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_013.png": [
+    0,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_013.png": [
+    152,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_013.png": [
+    304,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_014.png": [
+    456,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_014.png": [
+    608,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_014.png": [
+    760,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_014.png": [
+    912,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_015.png": [
+    1064,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_015.png": [
+    1216,
+    2680,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_015.png": [
+    0,
+    2832,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_015.png": [
+    152,
+    2832,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_016.png": [
+    304,
+    2832,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_016.png": [
+    456,
+    2832,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_016.png": [
+    608,
+    2832,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_016.png": [
+    760,
+    2832,
+    152,
+    152,
+    1.5
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_017.png": [
+    912,
+    2832,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_017.png": [
+    1064,
+    2832,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_017.png": [
+    1216,
+    2832,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_017.png": [
+    0,
+    2984,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_east/frame_018.png": [
+    152,
+    2984,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_west/frame_018.png": [
+    304,
+    2984,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_south/frame_018.png": [
+    456,
+    2984,
+    152,
+    152,
+    1.4
+  ],
+  "res://assets/characters/enemies/boar/added/daze_north/frame_018.png": [
+    608,
+    2984,
+    152,
+    152,
+    1.4
   ]
 }

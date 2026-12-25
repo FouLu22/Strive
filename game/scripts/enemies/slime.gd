@@ -33,6 +33,7 @@ func _ready() -> void:
 func reset_enemy() -> void:
 	super()
 	_reset_pose()
+	_jelly(&"idle")
 	state = S.REST
 	_timer = randf_range(0.3, rest_time)
 
@@ -44,8 +45,19 @@ func _reset_pose() -> void:
 	sprite.position.y = _base_y
 
 
+## The arena draws its jelly (characters/slime_motion.py). Without those frames the sprite itself is squashed.
+func _jelly(clip: StringName) -> bool:
+	var name := StringName("jelly_" + clip)
+	if not sprite.sprite_frames.has_animation(name):
+		return false
+	sprite.stop()
+	sprite.play(name)
+	return true
+
+
 func _interrupted() -> void:
 	_reset_pose()
+	_jelly(&"stuck")
 	state = S.REST
 	_timer = rest_time
 	velocity = Vector2.ZERO
@@ -63,6 +75,8 @@ func _ai(delta: float) -> void:
 				velocity = Vector2.ZERO
 		S.REST:
 			velocity = Vector2.ZERO
+			if sprite.animation == &"idle" or not sprite.is_playing():
+				_jelly(&"idle")
 			if _timer > 0.0:
 				return
 			if p and to_p.length() < pounce_range and request_attack():
@@ -80,6 +94,7 @@ func _ai(delta: float) -> void:
 				strike(true, contact_damage, 150.0)
 				Audio.sfx(&"slime_hop", 0.8)
 				_reset_pose()
+				_jelly(&"pounce_east" if _pounce_dir.x > 0.4 else &"pounce_west" if _pounce_dir.x < -0.4 else &"pounce_south")
 				_hop_tw = create_tween()
 				_hop_tw.tween_property(sprite, "position:y", _base_y - 9.0, pounce_time * 0.5).set_trans(Tween.TRANS_SINE)
 				_hop_tw.tween_property(sprite, "position:y", _base_y, pounce_time * 0.5).set_trans(Tween.TRANS_SINE)
@@ -93,9 +108,10 @@ func _ai(delta: float) -> void:
 				_timer = stuck_time
 				velocity = Vector2.ZERO
 				Audio.sfx(&"slime_squish")
-				sprite.scale = _base_scale * Vector2(1.25, 0.8)
-				_hop_tw = create_tween()
-				_hop_tw.tween_property(sprite, "scale", _base_scale, stuck_time)
+				if not _jelly(&"stuck"):
+					sprite.scale = _base_scale * Vector2(1.25, 0.8)
+					_hop_tw = create_tween()
+					_hop_tw.tween_property(sprite, "scale", _base_scale, stuck_time)
 		S.STUCK:
 			velocity = Vector2.ZERO
 			if _timer <= 0.0:
@@ -109,8 +125,9 @@ func _start_windup(at: Vector2) -> void:
 	_target = at
 	velocity = Vector2.ZERO
 	_reset_pose()
-	_hop_tw = create_tween()
-	_hop_tw.tween_property(sprite, "scale", _base_scale * Vector2(1.3, 0.7), windup_time * 0.8).set_trans(Tween.TRANS_SINE)
+	if not _jelly(&"windup"):
+		_hop_tw = create_tween()
+		_hop_tw.tween_property(sprite, "scale", _base_scale * Vector2(1.3, 0.7), windup_time * 0.8).set_trans(Tween.TRANS_SINE)
 	windup(false, windup_time, &"slime_gurgle")
 
 
@@ -127,6 +144,7 @@ func _hop(to_p: Vector2) -> void:
 	_timer = hop_time
 	Audio.sfx(&"slime_hop")
 	_reset_pose()
+	_jelly(&"hop")
 	_hop_tw = create_tween()
 	_hop_tw.tween_property(sprite, "position:y", _base_y - 5.0, hop_time * 0.5).set_trans(Tween.TRANS_SINE)
 	_hop_tw.tween_property(sprite, "position:y", _base_y, hop_time * 0.5).set_trans(Tween.TRANS_SINE)
