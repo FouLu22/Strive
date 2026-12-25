@@ -195,14 +195,14 @@ def build(p, sim=None):
         gather = K + (A - K) * .42; P = spline([H + (H - K) * .08, H + (K - H) * .5, K + unit(K - (H + A) / 2) * -.9, gather], 22); u = np.linspace(0, 1, 22)
         if O['leg'] == 'baggy' and O['shoe'] == 'boot':
             w = np.interp(u, [0, .2, .45, .68, .86, .95, 1], [5.3, 5.7, 5.8, 5.6, 4.9, 4., 3.]); sid = Mp[:, 0]; fold = lambda u, b, s=s: .20 * np.sin(13 * u + 2 * b + s) + .12 * np.sin(3 * b + 5 * u) - .05 - .2 * (u > .88)
-            S.tube(P, w, w * .98, sid, n, 'plum', n=18, tone=fold); solids.append((H, K, 6.3)); solids.append((K, gather, 5.4))
+            S.tube(P, w, w * .98, sid, n, p.get('legs', 'plum'), n=18, tone=fold); solids.append((H, K, 6.3)); solids.append((K, gather, 5.4))
             d = unit(A - K); foot = rot('y', out + p['pel'][1] * .3) @ rot('x', up); sh = [K + (A - K) * t for t in np.linspace(.38, 1.06, 13)]
             S.tube(sh, np.interp(range(13), [0, 8, 12], [3.3, 2.8, 3.]), np.interp(range(13), [0, 8, 12], [3.4, 2.9, 3.1]), foot[:, 0], L, lambda r, c: 'orange' if r in (1, 2, 6, 7) else 'leather', n=14)
             t = np.linspace(0, 1, 15); fw = np.interp(t, [0, .1, .3, .7, .9, 1], [1.3, 2.8, 3., 3.3, 2.7, 1.1]); fh = np.interp(t, [0, .1, .3, .5, .8, .95, 1], [1.5, 2.9, 3.1, 2.7, 2.2, 1.6, .8])
             path = np.array([A + foot @ V(0, h - 5.6, -3.8 + 11.2 * q) for q, h in zip(t, fh)]); S.tube(path, fw, fh, foot[:, 0], L, 'boot', n=16, square=.75)
         else:
             sid = Mp[:, 0]; fold = lambda u, b, s=s: .17 * np.sin(11 * u + 2 * b + s) + .10 * np.sin(3 * b + 5 * u) - .04; end = dict(slim=.62, straight=.80, baggy=.5)[O['leg']]; low_e = K + (A - K) * end; P = spline([H + (H - K) * .08, H + (K - H) * .5, K + unit(K - (H + A) / 2) * -.7, low_e], 22)
-            w = np.interp(u, [0, .2, .45, .68, .86, 1], dict(slim=[5.2, 5.2, 4.8, 4., 3.6, 3.], straight=[5.3, 5.7, 5.7, 5.4, 5.3, 5.4], baggy=[5.3, 5.6, 5.6, 5.4, 4.6, 3.2])[O['leg']]); S.tube(P, w, w * .98, sid, n, 'plum', n=18, tone=fold); solids.append((H, K, 6.0)); solids.append((K, low_e, 5.2))
+            w = np.interp(u, [0, .2, .45, .68, .86, 1], dict(slim=[5.2, 5.2, 4.8, 4., 3.6, 3.], straight=[5.3, 5.7, 5.7, 5.4, 5.3, 5.4], baggy=[5.3, 5.6, 5.6, 5.4, 4.6, 3.2])[O['leg']]); S.tube(P, w, w * .98, sid, n, p.get('legs', 'plum'), n=18, tone=fold); solids.append((H, K, 6.0)); solids.append((K, low_e, 5.2))
             d = unit(A - K); foot = rot('y', out + p['pel'][1] * .3) @ rot('x', up); kind = O['shoe']; a_ = .22 if kind in ('shin', 'high') else .5; sh = [K + (A - K) * t for t in np.linspace(a_, 1.06, 13)]; wide_ = [3.7, 3., 3.1] if kind in ('shin', 'high') else [2.6, 2.3, 2.5]
             S.tube(sh, np.interp(range(13), [0, 8, 12], wide_), np.interp(range(13), [0, 8, 12], wide_), foot[:, 0], L, lambda r, c: {'bare': 'wrap' if r in (7, 8, 10, 11) or r > 11 else 'skin', 'shin': 'trim' if r in (0, 5, 10) else 'leather', 'high': 'trim' if r == 0 else 'leather', 'tabi': 'trim' if r in (6, 9) and O.get('rich') else 'leather'}.get(kind, 'leather'), n=14, tone=lambda u, b: .12 * np.sin(24 * u))
             t = np.linspace(0, 1, 15); g_ = .86 if kind in ('bare', 'slipper', 'tabi') else .95; fw = g_ * np.interp(t, [0, .1, .3, .7, .9, 1], [1.3, 2.8, 3., 3.3, 2.7, 1.1]); fh = g_ * np.interp(t, [0, .1, .3, .5, .8, .95, 1], [1.5, 2.9, 3.1, 2.6, 2.0, 1.5, .8])
@@ -212,6 +212,7 @@ def build(p, sim=None):
     kind = O['skirt']; open_ = 14 if kind in ('coat', 'robe') else -3 if kind == 'panels' else 1; cols, rows = 61, 17; th = np.linspace(open_, 360 - open_, cols); base = C[6]; G = np.zeros((rows, cols, 3)); B = F[6]; w3 = unit(V(*p['aim'])) * V(.35, 1, 1)
     r = np.radians(th); c, s_ = np.cos(r), np.sin(r); side, behind = np.abs(s_), np.maximum(0, -c); near = np.minimum(th, 360 - th); L = np.interp(near, [14, 30, 60, 90, 120, 160, 171, 180], [5, 10.5, 18, 22, 22.5, 24, 19, 11])
     if kind != 'coat': L = np.interp(near, *dict(panels=([0, 30, 38, 62, 100, 126, 136, 180], [23, 22, 19, 6, 6, 20, 24, 25]), short=([0, 12, 60, 82, 98, 120, 180], [7.5, 9.5, 10, 7, 7, 10.5, 11]), hakama=([0, 180], [29, 30]), flaps=([0, 26, 36, 50, 62, 112, 126, 138, 150, 180], [19, 17, 7, 7, 16, 16, 7, 7, 18, 20]), robe=([14, 30, 70, 120, 180], [16, 25, 28, 30, 32]))[kind])
+    if O.get('gather'): L = L * min(1., (hip[1] + 1.5) / 33.)                               # sinking down she gathers her robe, so its hem stays off the floor
     n = np.stack([s_, 0 * c, c], -1) @ B.T; flare = np.radians(np.interp(near, [14, 50, 90, 140, 180], [12, 25, 29, 17, 11])) * dict(coat=1., robe=.92, hakama=.86, panels=.55, short=.9, flaps=.8)[kind]; P = base + np.stack([s_ * 6.6, 0 * c, c * 5.3], -1) @ B.T; G[0] = P; e = lambda v: v[:, None]
     rest = unit(V(0, -1, 0) * e(np.cos(flare)) + n * e(np.sin(flare)) + (B @ V(0, -1, 0) - V(0, -1, 0)) * .25)
     for i in range(1, rows):
@@ -222,10 +223,10 @@ def build(p, sim=None):
     out = th / 180 * math.pi; nn = np.stack([np.sin(out), 0 * out, np.cos(out)], -1) @ B.T
     for _ in range(3):
         for q0, q1, rad in solids:
-            e = q1 - q0; u = np.clip((G - q0) @ e / (e @ e), 0, 1)[..., None]; m = G - (q0 + e * u); D = np.linalg.norm(m, axis=-1, keepdims=True); R = rad + 1.1; o = unit(m + nn[None] * 1.5 + V(0, 0, -.8) * wind); G[1:] = np.where(D < R, G + o * (R - D), G)[1:]
+            e = q1 - q0; u = np.clip((G - q0) @ e / (e @ e), 0, 1)[..., None]; m = G - (q0 + e * u); D = np.linalg.norm(m, axis=-1, keepdims=True); R = rad + O.get('ease', 1.1); o = unit(m + nn[None] * 1.5 + V(0, 0, -.8) * wind); G[1:] = np.where(D < R, G + o * (R - D), G)[1:]
         K2 = np.pad(G, ((0, 0), (1, 1), (0, 0)), 'edge'); G2 = (K2[:, :-2] + 2 * K2[:, 1:-1] + K2[:, 2:]) / 4; G2[1:-1] = (G2[:-2] + 2 * G2[1:-1] + G2[2:]) / 4; G[2:] = G2[2:]
     low_ = np.maximum(0, .8 - G[..., 1:2]); G = G + low_ * (V(0, 1, 0) + nn[None] * .5)      # on the floor it spreads instead of sinking in
-    fold = np.array([[O.get('folds', .24) * max(-1., 1.5 * math.sin(a * O.get('pleats', .19) + .9 * i / rows + .5 * math.sin(ph))) * min(1, .35 + i / rows) - .04 for a in th] for i in range(rows)])
+    fold = np.array([[O.get('folds', .24) * max(-1., 1.5 * math.sin(a * O.get('pleats', .19) + O.get('uneven', 0.) * math.sin(a * .061 + 1) + .9 * i / rows + .5 * math.sin(ph))) * min(1, .35 + i / rows) - .04 for a in th] for i in range(rows)])
     mark = lambda r, c: 3 <= r <= 5 and abs(c - (cols - 6) + (r - 3) * 2.2) < 1.35      # the small golden stroke on her hip
     edge = lambda r, c: 'gold' if r >= rows - 2 or c in (0, 1, cols - 3, cols - 2) and r > 1 or mark(r, c) else 'coat'
     if kind != 'coat':

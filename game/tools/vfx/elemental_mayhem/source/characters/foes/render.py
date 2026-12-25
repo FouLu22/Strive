@@ -1,10 +1,11 @@
-"""Draws the enemies for the arena: python draw.py [foe ...] [--jobs 4]
+"""Draws the enemies for the arena: python render.py [foe ...] [--jobs 4]
 
-Every foe is a file here with MATERIALS, CLIPS {name: (motion, pictures, pictures a second)}, actor(clip, direction) and
-build(actor, second, camera, yaw). This writes game/assets/rebirth/foes/<foe>.png, one page with every picture cut to
-its edges, and the SpriteFrames of the enemy that point into it. The art has twice the game's pixels, like the mage."""
+Every foe is a file here with OUTFIT, LOCKS and CLIPS on Kiana's figure (figure.py). This writes
+game/assets/rebirth/foes/<foe>.png, one page with every picture cut to its edges, and the SpriteFrames of the enemy
+that point into it. The art has twice the game's pixels, like Kiana."""
 import argparse
 import importlib
+import subprocess
 import sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -13,36 +14,17 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from clay import Cam, picture  # noqa: E402
+import figure  # noqa: E402
 
 GAME = Path(__file__).resolve().parents[6]
 PAGES = GAME / "assets/rebirth/foes"
-FOES = {n: f"fury/{n}" for n in ("fox_girl", "cat_girl", "bunny_girl")}   # file here -> folder in assets/characters/enemies
-DIRS = {"south": 0, "east": 76, "north": 180, "west": 284}      # the sides are seen a little from the front
-SLANT = .40                                                       # how steeply the arena's floor is seen
+FOES = {"fox_girl": "fury/fox_girl"}         # file here -> folder in assets/characters/enemies
 WIDE = 2048
 
 
-def cell(foe):
-    """Width, height, and how far the feet stand above the lower edge."""
-    return getattr(foe, "CELL", (152, 144, 26))
-
-
-def camera(foe, direction):
-    w, h, feet = cell(foe)
-    return Cam(DIRS[direction], 8., W=w, H=h, cx=w / 2, ground=h - feet, slant=SLANT)
-
-
-def shot(foe, clip, t, direction):
-    cam = camera(foe, direction)
-    clay, stamps = foe.build(foe.actor(clip, direction), t, cam, DIRS[direction])
-    return picture(clay, cam, stamps)
-
-
 def one(job):
-    name, clip, i, direction = job
-    foe = importlib.import_module(name)
-    return job, shot(foe, clip, i / foe.CLIPS[clip][2], direction)
+    name, clip, direction = job
+    return clip, direction, figure.film(importlib.import_module(name), clip, direction)
 
 
 def pack(pictures):
@@ -69,17 +51,17 @@ def pack(pictures):
 
 def library(foe, name, slots, cuts):
     """The SpriteFrames as Godot writes them."""
-    w, h, _ = cell(foe)
+    w, h, _ = figure.CELL
     subs, lines, ids = [], [], {}
     for n, key in enumerate(sorted(slots)):
         x, y, a, b = slots[key]
         ids[key] = f"p{n}"
         subs.append(f'[sub_resource type="AtlasTexture" id="p{n}"]\natlas = ExtResource("1")\nregion = Rect2({x}, {y}, {a}, {b})\n'
                     f"margin = Rect2({cuts[key][0]}, {cuts[key][1]}, {w - a}, {h - b})\n")
-    for clip, (motion, count, speed) in sorted(foe.CLIPS.items()):
-        for d in sorted(DIRS):
-            frames = ", ".join(f'{{\n"duration": 1.0,\n"texture": SubResource("{ids[clip, i, d]}")\n}}' for i in range(count))
-            lines.append(f'{{\n"frames": [{frames}],\n"loop": {int(motion.loop)},\n"name": &"{clip}_{d}",\n"speed": {float(speed)}\n}}')
+    for clip, c in sorted(foe.CLIPS.items()):
+        for d in sorted(figure.DIRS):
+            frames = ", ".join(f'{{\n"duration": 1.0,\n"texture": SubResource("{ids[clip, i, d]}")\n}}' for i in range(c["n"]))
+            lines.append(f'{{\n"frames": [{frames}],\n"loop": {int(c.get("loop", False))},\n"name": &"{clip}_{d}",\n"speed": {round(c["n"] / c["long"], 3)}\n}}')
     return (f'[gd_resource type="SpriteFrames" format=3]\n\n[ext_resource type="Texture2D" path="res://assets/rebirth/foes/{name}.png" id="1"]\n\n'
             + "\n".join(subs) + "\n[resource]\nanimations = [" + ", ".join(lines) + "]\nmetadata/arena_foe = true\n")
 
@@ -90,16 +72,21 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     args = ap.parse_args()
     PAGES.mkdir(parents=True, exist_ok=True)
-    with Pool(args.jobs) as pool:
+    if len(args.foes) > 1:                    # a foe dresses the figure for good, so each gets a run of its own
         for name in args.foes:
-            foe = importlib.import_module(name)
-            jobs = [(name, clip, i, d) for clip, (_, n, _) in foe.CLIPS.items() for i in range(n) for d in DIRS]
-            pictures = {job[1:]: im for job, im in pool.imap_unordered(one, jobs, 4)}
-            page, slots, cuts = pack(pictures)
-            Image.fromarray(page).save(PAGES / f"{name}.png", optimize=True)
-            folder = GAME / "assets/characters/enemies" / FOES[name]
-            (folder / f"{folder.name}_frames.tres").write_text(library(foe, name, slots, cuts))
-            print(name, len(jobs), "pictures,", page.shape[1], "x", page.shape[0], len(np.unique(page[page[..., 3] > 0][:, :3], axis=0)), "colours")
+            subprocess.run([sys.executable, __file__, name, "--jobs", str(args.jobs)], check=True)
+        return
+    name = args.foes[0]
+    foe = importlib.import_module(name)
+    with Pool(args.jobs) as pool:
+        films = pool.map(one, [(name, clip, d) for clip in foe.CLIPS for d in figure.DIRS], 1)
+    pictures = {(clip, i, d): im for clip, d, film in films for i, im in enumerate(film)}
+    page, slots, cuts = pack(pictures)
+    Image.fromarray(page).save(PAGES / f"{name}.png", optimize=True)
+    folder = GAME / "assets/characters/enemies" / FOES[name]
+    (folder / f"{folder.name}_frames.tres").write_text(library(foe, name, slots, cuts))
+    colours = len(np.unique(page[page[..., 3] > 0][:, :3], axis=0))
+    print(name, len(pictures), "pictures,", page.shape[1], "x", page.shape[0], colours, "colours")
 
 
 if __name__ == "__main__":

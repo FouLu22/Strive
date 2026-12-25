@@ -10,7 +10,7 @@ HAIR = "591824 7a2328 98302a b2422b c8552d da6b34 ea8845 f6aa60"
 INNER = "7c3440 a45a5c cc8878 e8b8a0 f6dcc4"
 DARK = "2c1220 421a26 5a242a 74302e"
 KEY = dict(n="a45c42", d="cc7a56", s="e6a06c", f="f8b484", F="fdc494", L="2a1020", l="74323a", w="f4eef6", v="c4b8d4",
-           P="17357c", i="2f86d6", I="58b8f0", b="b8684a", m="d8826a", c="f4a07e")
+           P="17357c", i="2f86d6", I="58b8f0", b="a85840", m="d8826a", c="f4a07e")
 
 
 def ear(h, tip, left, right, open_=.5, dim=0.):
@@ -39,19 +39,19 @@ def crown(h, points, dim=0.):
     h.shape(points, HAIR, LINE, lambda x, y: .44 - dim + .5 * h.ball(), rim=False)
 
 
-def south():
+def south(face=None):
     h = Head((48., 25.))
     R = lambda p, w, tone=0., **k: h.ribbon(p, w, HAIR, LINE, tone, **k)
     # behind the face, in shadow: one long lock on each side and nothing else
-    R([(45, 15), (38, 22), (37, 31), (35.6, 39), (30, 45)], [6, 9, 9, 6.4, .5], -.26, shine=0)
-    R([(52, 15), (59, 22), (60, 31), (61.4, 38), (66.4, 43)], [6, 9, 9, 6.4, .5], -.24, shine=0)
+    R([(45, 15), (38, 22), (37, 31), (35.6, 39), (30, 45)], [6, 9, 9, 6.4, .5], -.18, shine=0)
+    R([(52, 15), (59, 22), (60, 31), (61.4, 38), (66.4, 43)], [6, 9, 9, 6.4, .5], -.10, shine=0)
     ear(h, (35.0, 2.2), (38.0, 16), (46, 13))
     ear(h, (61.4, 3.2), (50.4, 13), (58.2, 16.6), dim=.05)
     crown(h, [(48, 11.4), (54.4, 13), (58, 18.5), (58, 25), (48, 28), (38, 25), (38, 18.5), (41.6, 13)], dim=.10)
-    h.dots(42, 21, FACE, KEY)
+    h.dots(42, 21, face or FACE, KEY)
     # beside the face: a broad curtain that bows out and flicks, longer on her right
     R([(43, 14), (37.4, 20.6), (37.4, 28.4), (35, 35), (27.6, 37.6)], [5, 8.4, 8, 5.4, .5], .00, shine=.40, split=.5)
-    R([(55, 14), (60, 20.4), (59.6, 28), (61.4, 34.6), (66.4, 38.6)], [4, 7.4, 7, 4.8, .5], .02, shine=.42, split=.55)
+    R([(55, 14), (60, 20.4), (59.6, 28), (61.4, 34.6), (66.4, 38.6)], [4, 7.4, 7, 4.8, .5], .08, shine=.42, split=.55)
     # the fringe, parted right of the middle: two broad sweeps to the left, one to the right, one short lock on the brow
     R([(52.6, 12), (57.6, 14.6), (61.4, 19.4), (66.6, 18.6)], [5, 7, 5, .5], .04, shine=.45)
     R([(50, 11.6), (43, 12), (37, 15.4), (31, 15.4), (26.4, 11)], [5, 7, 6, 3.6, .5], .02, shine=.36)
@@ -71,7 +71,7 @@ FACE = [
     "sLLLFFFFLLLd",
     "LvPPFFFFPPvL",
     "svPiFFFFPivd",
-    "sfiIFFFFiIfd",
+    "sfIIFFFFIIfd",
     "scFFFFFFFFcn",
     ".sFFFFFFFFd.",
     ".nfFFmmFFsn.",
@@ -81,29 +81,33 @@ FACE_EAST = [
     "nsssssssss.",
     "sfffffffffs",
     "sfFFFFFFFFf",
-    "sFbbbFFFFbb",
+    "sFbbbFFFFFb",
     "sFFFFFFFFFf",
-    "sLLLLFFFLLs",
-    "nsvPPFFFPvn",
-    "nfvPiFFFPin",
-    "nffiIFFFiIn",
-    "nsfFFFFFFFs",
-    ".nsFFFFFFFs",
-    ".nsfFFmmFn.",
-    "...ndfffsn.",
+    "sLLLLFFFFLL",
+    "nsvPPFFFFPv",
+    "nfvPiFFFFPv",
+    "nffiIFFFFis",
+    "nsfFFFFFFFn",
+    ".nsFFFFFFs.",
+    "..nsfFFmmn.",
+    "....ndffn..",
 ]
 
+# the same faces with their eyes shut, for a blow and for when she is beaten
+SHUT = FACE[:5] + ["sFFFFFFFFFFd", "sLFFFFFFFFLd", "sFLLFFFFLLFd", "sfFFFFFFFFfd"] + FACE[9:]
+SHUT_EAST = FACE_EAST[:5] + ["sFFFFFFFFFF", "nsLFFFFFFFF", "nfFLLFFFFLL", "nffFFFFFFFs"] + FACE_EAST[9:]
 
-def south_east():
+
+def south_east(face=None):
     h = Head((49.5, 23.5))
     R = lambda p, w, tone=0., **k: h.ribbon(p, w, HAIR, LINE, tone, **k)
     # behind: one long dark lock down her back, one that flicks out
-    R([(46, 13), (39, 20), (36.6, 29), (33, 38), (26, 42.6)], [6, 9.4, 9, 6, .5], -.20, shine=0)
-    R([(47, 14), (43, 23), (41.6, 32), (39.6, 41), (35, 48)], [6, 8.4, 8, 5.4, .5], -.26, shine=0)
+    R([(46, 13), (39, 20), (36.6, 29), (33, 38), (26, 42.6)], [6, 9.4, 9, 6, .5], -.14, shine=0)
+    R([(47, 14), (43, 23), (41.6, 32), (39.6, 41), (35, 48)], [6, 8.4, 8, 5.4, .5], -.20, shine=0)
     R([(53, 13), (57.6, 18), (58, 24), (62, 28)], [4, 5.4, 4, .5], -.10, shine=0)
     ear(h, (57.6, 2.2), (50.6, 13), (56.8, 14.6), dim=.05, open_=.36)
     crown(h, [(49, 10.6), (55, 12.4), (58.2, 18), (57, 24), (48, 28), (40, 26), (38.6, 18.5), (42.4, 12.6)], dim=.10)
-    h.dots(46, 20, FACE_EAST, KEY)
+    h.dots(46, 20, face or FACE_EAST, KEY)
     ear(h, (38.0, 1.4), (39.6, 15.8), (48, 13))
     R([(45, 12.6), (39, 17.6), (36.6, 24.6), (31.6, 29.6), (24.6, 29.4)], [5, 8, 7, 4.4, .5], -.03, shine=.40, split=.55)
     R([(47.4, 13), (42.4, 19), (42.4, 26.4), (40, 33.4), (33.4, 37.6)], [5, 8.4, 7.8, 5.2, .5], .02, shine=.42, split=.5)
@@ -139,7 +143,7 @@ def north():
     h = Head((48., 24.))
     R = lambda p, w, tone=0., **k: h.ribbon(p, w, HAIR, LINE, tone, **k)
     R([(45, 13), (37.6, 18), (35.4, 26), (30, 32)], [6, 9, 7, .5], -.20, shine=0)
-    R([(51, 13), (58.6, 18), (60.6, 26), (66, 31)], [6, 9, 7, .5], -.22, shine=0)
+    R([(51, 13), (58.6, 18), (60.6, 26), (66, 31)], [6, 9, 7, .5], -.14, shine=0)
     ear(h, (36.0, 1.6), (39.0, 15), (46.4, 12.8), open_=0, dim=.02)
     ear(h, (60.4, 2.4), (50.0, 12.8), (57.2, 15.4), open_=0, dim=.06)
     crown(h, [(48, 10), (54, 11.8), (58.6, 17), (59, 24), (54, 30), (42, 30), (37, 24), (37.4, 17), (42, 11.8)], dim=.10)
@@ -153,6 +157,8 @@ def north():
 
 
 VIEWS = {"south": south, "south-east": south_east, "north": north, "south-west": south_west}
+EYES_SHUT = {"south": lambda: south(SHUT), "south-east": lambda: south_east(SHUT_EAST), "north": north,
+             "south-west": lambda: mirrored(lambda: south_east(SHUT_EAST))}
 KEEP = {"south": (48, 25.5), "south-east": (50.5, 24), "south-west": (45.5, 24), "north": (48, 25.5)}
 
 if __name__ == "__main__":
