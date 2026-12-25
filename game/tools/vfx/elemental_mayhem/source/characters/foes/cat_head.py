@@ -212,6 +212,11 @@ def north():
 # her eyes shut, for a blow and for when she is beaten
 SHUT = FACE[:4] + ["sFFFFFFFFFFFd", "sFFFFFFFFFFFd", "sLFFFFFFFFFLd", "sfLLLFFFLLLfd", "sFFFFFFFFFFFd"] + FACE[9:]
 SHUT_EAST = FACE_EAST[:4] + ["sFFFFFFFFFF", "sFFFFFFFFFF", "nsLFFFFFFFF", "nffLLLFFLLL", "nffFFFFFFFn"] + FACE_EAST[9:]
+# a blow lands: both eyes squeezed, the mouth open
+HURT = FACE[:4] + ["sFFFFFFFFFFFd", "sLLFFFFFFFLLd", "sFFLLFFFLLFFd", "sLLFFFFFFFLLd", "sFFFFFFFFFFFd", ".sFFFmmmFFFd.", ".sfFFMMMFFsd."] + FACE[11:]
+HURT_EAST = FACE_EAST[:4] + ["sFFFFFFFFFF", "nLLFFFFFFLL", "nfFLLFFLLFn", "nLLFFFFFFLL", "nffFFFFFFFn", "nsfFFFmmFFn", ".nsFFFMMFs."] + FACE_EAST[11:]
+
+
 def turned(view):
     """The same view to the other side, drawn anew, so that the light still comes from the upper left."""
     FLIP.append(1)
@@ -224,4 +229,6 @@ def turned(view):
 VIEWS = {"south": south, "south-east": south_east, "north": north, "south-west": lambda: turned(south_east)}
 EYES_SHUT = {"south": lambda: south(SHUT), "south-east": lambda: south_east(SHUT_EAST), "north": north,
              "south-west": lambda: turned(lambda: south_east(SHUT_EAST))}
+IN_PAIN = {"south": lambda: south(HURT), "south-east": lambda: south_east(HURT_EAST), "north": north,
+           "south-west": lambda: turned(lambda: south_east(HURT_EAST))}
 KEEP = {"south": (48, 25), "south-east": (50.5, 25), "south-west": (45.5, 25), "north": (48, 25)}

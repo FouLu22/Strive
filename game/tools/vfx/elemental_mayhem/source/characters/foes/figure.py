@@ -14,11 +14,11 @@ import outfits  # noqa: E402
 
 NEW = "fur tip dark".split()                                                 # materials Kiana does not have
 
-FACES = []                                                               # her drawn heads: eyes open, eyes shut
+FACES = []                                                               # her drawn heads: eyes open, eyes shut, in pain
 
 
-def dress(outfit, locks, flick, loose, tie, heads, keep, still, shut=None):
-    """Puts the foe's clothes, hair and drawn heads into the engine. shut: the heads again with their eyes closed."""
+def dress(outfit, locks, flick, loose, tie, heads, keep, still, shut=None, hurt=None):
+    """Puts the foe's clothes, hair and drawn heads into the engine. shut: the heads again with their eyes closed, hurt: with a face in pain."""
     import solid
     for name in NEW:
         solid.MAT.setdefault(name, len(solid.MAT))
@@ -34,10 +34,11 @@ def dress(outfit, locks, flick, loose, tie, heads, keep, still, shut=None):
         ink.HEADS[view] = ink.HEADS[view, "dyed"] = draw()
         ink.KEEP[view] = (None, keep[view])
         ink.STILL[view] = still[view]
-    FACES[:] = [(ink.HEADS, ink.SWING)] * 2
-    if shut:
-        closed = {view: draw() for view, draw in shut.items()}
-        FACES[1] = {**closed, **{(view, "dyed"): a for view, a in closed.items()}}, {}
+    FACES[:] = [(ink.HEADS, ink.SWING)] * 3
+    for k, other in ((1, shut), (2, hurt)):
+        if other:
+            drawn = {view: draw() for view, draw in other.items()}
+            FACES[k] = {**drawn, **{(view, "dyed"): a for view, a in drawn.items()}}, {}
     ink.OVER, ink.FRONT = 99, 24                                                    # from behind, too, the drawn head lies over the long hair
     return body, ink
 
@@ -91,7 +92,7 @@ def film(foe, clip, direction, only=None):
         seen, k = view, want.get(i)
         if k is None or i < 0 or only is not None and k not in only:
             continue
-        ink.HEADS, ink.SWING = FACES[bool(p.get("shut"))]
+        ink.HEADS, ink.SWING = FACES[int(p.get("shut", 0))]
         b = cam(base)
         out[k] = ink.picture(scene, hc, view, yaw=yaw + turn, W=w, H=h, cx=w / 2, ground=h - feet, slant=SLANT,
                              off=(b[0] - w / 2, b[1] - (h - feet)), spot=tuple(spot))

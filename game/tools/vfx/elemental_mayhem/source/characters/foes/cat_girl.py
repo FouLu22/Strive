@@ -61,7 +61,7 @@ OUTFIT = dict(flat=dict(plum=.42, coat=.70, guard=.6), leg_n=40, leg_tone=leg_to
 STILL = {"south": [(38, 8), (58, 8), (58, 40), (38, 40)], "south-east": [(38, 0), (62, 0), (62, 40), (42, 40)],
          "south-west": [(58, 0), (34, 0), (34, 40), (54, 40)], "north": [(34, 0), (62, 0), (60, 24), (36, 24)]}
 
-figure.dress(OUTFIT, [], [], [], (0, -2.5, -4.6), cat_head.VIEWS, cat_head.KEEP, STILL, cat_head.EYES_SHUT)
+figure.dress(OUTFIT, [], [], [], (0, -2.5, -4.6), cat_head.VIEWS, cat_head.KEEP, STILL, cat_head.EYES_SHUT, cat_head.IN_PAIN)
 from clips import K, O, TAU, WALK, blend, knees, pose, quick, var  # noqa: E402
 from solid import rot, unit  # noqa: E402
 
@@ -164,32 +164,44 @@ SHINE = [(0xb4, 0x71, 0x4a), (0xec, 0xce, 0x98), (0xff, 0xfa, 0xe6)]
 
 
 def trail(s, p, wrist, way, see):
-    """Remembers where three claws were in the last ticks, as long as this paw is slashing."""
+    """Remembers where the paw was in the last ticks, as long as this paw is slashing."""
     if p.get("slash") != s:
         MARKS[s].clear()
         return
-    side = np.cross(unit(way), see)
-    MARKS[s].append([wrist + unit(way) * 13. + side * x + see * 5. for x in (-6., 0., 6.)])
+    MARKS[s].append(wrist + unit(way) * 12. + see * 5.)
     del MARKS[s][:-6]
 
 
 def light(picture, scene, p, see, t):
-    """Pale claw marks: thick and bright at the claws, thin and darker where they were a moment ago."""
+    """Three pale bands side by side along the way of the paw, pointed at both ends. From behind they pass on her far side."""
     import body
     for s, past in MARKS.items():
         if len(past) < 3:
             continue
-        P = np.array([[see(q)[:2] for q in row] for row in past], float)
+        P = np.array([see(q)[:2] for q in past], float)
+        if np.linalg.norm(P[-1] - P[0]) < 14:
+            continue
+        u = np.linspace(0, 1, 70)
+        away = math.cos(math.radians(p["yaw"])) < -.7
+        behind = (picture[..., 3] > 0) & away
+        if away:                                                         # an arc around the far side of her, from the raised paw to the other hip
+            a = np.radians(15 - 200 * (t / .135 - .55 * (1 - u)))
+            line = np.c_[picture.shape[1] / 2 - s * 42 * np.cos(a), picture.shape[0] * .47 + 25 * np.sin(a) + 9 * (t / .135 - .55 * (1 - u))]
+        else:
+            line = body.spline(P + np.arange(len(P))[:, None] * 1e-3, 70)
+        go = np.gradient(line, axis=0)
+        across = np.c_[-go[:, 1], go[:, 0]] / np.maximum(np.linalg.norm(go, axis=1), 1e-6)[:, None]
+        out = np.sign(across[35] @ (line[35] - np.array([picture.shape[1] / 2, picture.shape[0] * .55]))) or 1.
+        line = line + across * out * (0. if away else 3.) * np.sin(math.pi * u)[:, None]
         Y, X = np.mgrid[:picture.shape[0], :picture.shape[1]].astype(float)
         for k in range(3):
-            if np.linalg.norm(np.diff(P[:, k], axis=0), axis=1).sum() < 9:
-                continue
-            line = body.spline(P[:, k] + np.arange(len(P))[:, None] * 1e-3, 60)
-            u = np.linspace(0, 1, 60)
-            gap = np.hypot(X[..., None] - line[:, 0], Y[..., None] - line[:, 1]) / (2.7 * np.clip((u - .08) / .92, 0, 1) ** .8 * np.clip((1.04 - u) / .16, 0, 1) + 1e-3)
+            band = line + across * ((k - 1) * 6. * (.45 + .55 * np.sin(math.pi * (.15 + .75 * u))))[:, None]
+            half = .9 + 1.7 * np.sin(math.pi * u ** 1.4) ** .8
+            gap = np.hypot(X[..., None] - band[:, 0], Y[..., None] - band[:, 1]) / half
             best = gap.min(-1)
             for level, c in zip((1., .74, .42), SHINE):
-                picture[best < level, :3], picture[best < level, 3] = c, 255
+                on = (best < level) & ~behind
+                picture[on, :3], picture[on, 3] = c, 255
 
 
 def parts(scene, hc, p, cloth, body):
@@ -218,14 +230,14 @@ CUT2 = K((13, 28.5), 26, (22, O, 7, 0, 6), (-8, O + 2, 8, 34, 22), (-8, -12, 10)
 END2 = var(CUT2, hip=(15, 27, 0), chest=(32, -48, 0), aL=(11, -15, -7))
 # seen from the front or from behind the blows go from one side to the other
 WIND_WIDE = var(WIND, aR=(-3, 14, -17), aL=(11, -10, 9))
-CUT_WIDE = var(CUT, aR=(16, 1, -10), aL=(-5, -11, 15))
-END_WIDE = var(END, aR=(9, -14, 11), aL=(-5, -11, 15))
+CUT_WIDE = var(CUT, hip=(8, 31.5, 0), R=(-12, O, -9, 0, -30), aR=(16, 1, -10), aL=(-5, -11, 15))
+END_WIDE = var(END, hip=(9, 30.5, 0), R=(-12, O, -9, 0, -30), aR=(9, -14, 11), aL=(-5, -11, 15))
 WIND2_WIDE = var(WIND2, aL=(-3, 14, 17), aR=(9, -13, 2))
-CUT2_WIDE = var(CUT2, aL=(16, 1, 10), aR=(-5, -11, -15))
-END2_WIDE = var(END2, aL=(9, -14, -11), aR=(-5, -11, -15))
+CUT2_WIDE = var(CUT2, hip=(12, 31.5, 0), L=(-8, O, 9, 0, 30), aL=(16, 1, 10), aR=(-5, -11, -15))
+END2_WIDE = var(END2, hip=(13, 30.5, 0), L=(-8, O, 9, 0, 30), aL=(9, -14, -11), aR=(-5, -11, -15))
 POISE = K((6, 28), 24, (-10, O, 9, 20, 28), (13, O, 9, 0, 14), (4, -4, 17), (15, -9, 7), twist=-22, eR=(-1, .3, -.4), eL=(1, 0, -.2), head=(2, -1, 0))
 SPRING = K((-4, 42), 14, (8, 19, 7, -10, 12), (13, 24, 7, -14, 10), (15, -4, 10), (15, -4, 10), eR=(-1, -.2, 0), eL=(1, -.2, 0), head=(1, 0, 0))
-HIT = K((-7, 34), -22, (-13, O, 7, 0, 24), (6, O, 7, 0, 8), (9, -9, 15), (10, -8, 15), twist=14, eR=(-1, -.4, -.5), eL=(1, -.4, -.5), head=(-3, 1, 0))
+HIT = K((-7, 34), -22, (-13, O, 7, 0, 24), (6, O, 7, 0, 8), (9, -9, 15), (10, -8, 15), twist=14, eR=(-1, -.4, -.5), eL=(1, -.4, -.5), head=(-2, -1.5, 0))
 LIE = K((-8, 11.5), 80, (-26, O, 8, 84, 6), (-22, O, 9, 84, 8), (13, -7, 13), (10, -7, 16), roll=7, head=(3, -7, 0))
 
 
@@ -238,7 +250,12 @@ def spread(p, yaw):
     """Seen from the front or from behind a foot far back hides behind her trousers: there she stands wider, and less deep."""
     if abs(math.cos(math.radians(yaw))) > .7:
         middle = p["hip"][2] * .5
-        p["ank"] = {s: (a[0] * 1.25 + s * 1., a[1], middle + (a[2] - middle) * .5, *a[3:]) for s, a in p["ank"].items()}
+        p["ank"] = {s: (a[0] * 1.3 + s * 2.5, a[1], middle + (a[2] - middle) * .25, a[3] * .5, *a[4:]) for s, a in p["ank"].items()}
+    else:
+        far = 1 if math.sin(math.radians(yaw)) > 0 else -1                 # a paw raised on her far side has to come out from behind her head
+        x, y, z = p["reach"][far]
+        k = min(1., max(0., (y - 4) / 8)) * min(1., max(0., (4 - z) / 8))
+        p["reach"] = {**p["reach"], far: (x * (1 - .6 * k), y - 2. * k, z - 9. * k)}
     return p
 
 
@@ -249,7 +266,7 @@ def clip(long, n, *keys, lag=.6, extra=lambda t: {}, **k):
     def f(t, yaw):
         p, base, turn = baked.pose(min(baked.n - 1, int(round(t * figure.TICK))))
         p.update(extra(t))
-        return spread(p, yaw), base, turn
+        return spread(p, yaw), base, turn * (.4 if yaw == 180 else 1.)     # from behind she has one drawn head: she turns only as far as it holds
     return dict(f=f, long=long, n=n, **k)
 
 
@@ -265,9 +282,15 @@ def stalk(t, yaw):
     for e, o in ((-1, 0.), (1, .5)):
         x, y, tip = WALK(f + o)
         feet[e] = (e * 5.4, y, x - 2, tip, 12 * e)
-    reach = {e: (e * (9.5 - 1.5 * e * late), -13. + 2.6 * e * late, 7. + 8. * e * late) for e in (1, -1)}
-    return (spread(pose(hip=(-1.4 * math.cos(TAU * (f - .18)), 30.4 - 1.2 * b, 0), pel=(12, 9 * s, 3 * s), chest=(25 + b, -11 * late, -2 * s), ank=feet, knee={1: 8, -1: -8}, reach=reach,
+    lift = 5.5 if abs(math.cos(math.radians(yaw))) > .7 else 2.6
+    reach = {e: (e * (9.5 - 1.5 * e * late), -13. + lift * (.35 + e * late), 7. + 8. * e * late) for e in (1, -1)}
+    return (spread(pose(hip=(-1.4 * math.cos(TAU * (f - .18)), 30.4 - 1.7 * b, 0), pel=(12, 9 * s, 3 * s), chest=(25 + b, -11 * late, -2 * s), ank=feet, knee={1: 8, -1: -8}, reach=reach,
                  pole={e: (e, .1, -.5) for e in (1, -1)}, grip={1: 0., -1: 0.}, head=(0, -1.6 - .3 * b, 3.), phase=f, gust=.6, wind=.1), yaw), np.zeros(3), 0.)
+
+
+def fallen(wide):
+    """Falling towards us she turns to her side, or there would be only a head with two paws."""
+    return var(LIE, turn=(52,), head=(3, -10, 0)) if wide else var(LIE, head=(3, -9, 0))
 
 
 def windup(wide):
@@ -278,18 +301,18 @@ def windup(wide):
 def attack(wide):
     start = 0. if wide else .03                                          # from the side the marks begin once the paw has passed her face
     a, c, e = (WIND_WIDE, CUT_WIDE, END_WIDE) if wide else (WIND, CUT, END)
-    return clip(.2, 6, (0, blend(a, c, .25)), (.05, c), (.10, e), (.20, var(e, hip=(10.6, 26.6, 0))), lag=.2, way=340., extra=lambda t: dict(slash=-1 if start <= t < .14 else 0))
+    return clip(.2, 6, (0, blend(a, c, .08)), (.05, c), (.10, e), (.20, var(e, hip=(e["hip"][0] + .6, e["hip"][1] - .5, 0))), lag=.2, way=340., extra=lambda t: dict(slash=-1 if start <= t < .14 else 0))
 
 
 def windup2(wide):
     e, q = (END_WIDE, WIND2_WIDE) if wide else (END, WIND2)
-    return clip(.22, 5, (0, var(e, hip=(6, 27.5, 0))), (.13, q), (.22, var(q, hip=(2, 29.4, 0), chest=(4, 46, 0))), lag=.4)
+    return clip(.22, 5, (0, var(e, hip=(6, e["hip"][1] + .5, 0))), (.13, q), (.22, var(q, hip=(2, 29.4, 0), chest=(4, 46, 0))), lag=.4)
 
 
 def attack2(wide):
     start = 0. if wide else .03
     a, c, e = (WIND2_WIDE, CUT2_WIDE, END2_WIDE) if wide else (WIND2, CUT2, END2)
-    return clip(.2, 6, (0, blend(a, c, .25)), (.05, c), (.10, e), (.20, var(e, hip=(15.4, 26.6, 0))), lag=.2, way=340., extra=lambda t: dict(slash=1 if start <= t < .14 else 0))
+    return clip(.2, 6, (0, blend(a, c, .08)), (.05, c), (.10, e), (.20, var(e, hip=(e["hip"][0] + .4, e["hip"][1] - .5, 0))), lag=.2, way=340., extra=lambda t: dict(slash=1 if start <= t < .14 else 0))
 
 
 CLIPS = {
@@ -300,10 +323,10 @@ CLIPS = {
     "attack": facing(attack),
     "windup2": facing(windup2),
     "attack2": facing(attack2),
-    "hop": clip(.3, 6, (0, var(PROWL, hip=(4, 22, 0))), (.05, var(SPRING, hip=(-2, 36, 0))), (.14, SPRING), (.23, var(SPRING, hip=(-4, 36, 0), R=(-4, 13, -8, 0, -12), L=(8, 14, 8, -8, 10))), (.30, var(PROWL, hip=(-2, 25, 0))),
+    "hop": clip(.3, 6, (0, var(PROWL, hip=(4, 26, 0))), (.05, var(PROWL, hip=(1, 34, 0), R=(-9, O + 3, -11, 34, -24), aL=(15, -7, 8), aR=(12, -9, -11))), (.13, SPRING), (.20, var(SPRING, hip=(-4, 37, 0), R=(-7, 12, -9, 6, -16), L=(8, 12, 9, -8, 14))), (.25, blend(SPRING, PROWL, .5, hip=(-3, 31, 0), R=(-9, O, -11, 14, -24), L=(9, O, 11, 0, 20))), (.30, var(PROWL, hip=(-2, 27, 0))),
                 lag=.3, way=-50.),
-    "rest": clip(.6, 9, (0, var(PROWL, hip=(-2, 23, 0))), (.07, var(PROWL, hip=(-4, 20.4, 0))), (.24, var(PROWL, hip=(-3, 22, 0))), (.44, blend(PROWL, STAND, .65)), (.60, STAND), came=-50.),
-    "hit": clip(5 / 16, 5, (0, HIT), (.05, var(HIT, chest=(-27, 14, 0))), (.16, blend(HIT, STAND, .55)), (.3, STAND), lag=.3, extra=lambda t: dict(shut=t < .15)),
-    "death": clip(1., 12, (0, HIT), (.08, var(HIT, chest=(-27, 14, 0))), (.24, blend(HIT, knees, .7)), (.36, knees), (.58, blend(knees, LIE, .6)), (.72, LIE), (.92, var(LIE, hip=(-8, 11, 0))),
-                  extra=lambda t: dict(shut=t < .12 or t > .4)),
+    "rest": clip(.6, 9, (0, var(PROWL, hip=(-2, 26, 0))), (.10, var(PROWL, hip=(-4, 20.4, 0))), (.24, var(PROWL, hip=(-3, 21.6, 0))), (.44, blend(PROWL, STAND, .65)), (.60, STAND), came=-50.),
+    "hit": clip(5 / 16, 5, (0, HIT), (.05, var(HIT, chest=(-27, 14, 0))), (.16, blend(HIT, STAND, .55)), (.3, STAND), lag=.3, extra=lambda t: dict(shut=2 * (t < .15))),
+    "death": facing(lambda wide: clip(1., 12, (0, HIT), (.08, var(HIT, chest=(-27, 14, 0))), (.24, blend(HIT, knees, .7)), (.36, knees), (.58, blend(knees, fallen(wide), .6)), (.72, fallen(wide)), (.92, var(fallen(wide), hip=(-8, 11, 0))),
+                  extra=lambda t: dict(shut=2 if t < .36 else 1))),
 }
