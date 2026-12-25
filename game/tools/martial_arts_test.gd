@@ -157,10 +157,12 @@ func _style(name: String) -> void:
 
 
 func _switch() -> void:
-	_check(not hero.is_martial(), "weapons are what the game starts with")
+	_check(hero.is_martial(), "martial arts are what the game starts with, whatever was picked before that")
+	await _style("Conjured weapons")
+	_check(not hero.is_martial(), "the menu switches to the weapons")
 	await _style("Martial arts")
 	_check(hero.is_martial(), "the menu switches to martial arts")
-	_check(root.get_node("SaveManager").settings.get("arena_style") == "martial" and load("res://scripts/systems/arena_mode.gd").martial(), "and the choice is kept")
+	_check(root.get_node("SaveManager").settings.get("fighting_style") == "martial" and load("res://scripts/systems/arena_mode.gd").martial(), "and the choice is kept")
 	load("res://scripts/systems/arena_mode.gd").open_menu(self, "controls")
 	await _frames(4)
 	_check(_menu()._pages["controls"].size.y <= 266, "the controls page fits (%s)" % _menu()._pages["controls"].size)
@@ -261,6 +263,15 @@ func _tidy() -> void:
 	await _until(func() -> bool: return hero.state == hero.State.MOVE)
 	await _frames(20)
 	_check(hero.arsenal.stage == 0 and hero.state == hero.State.MOVE, "a menu forgets the next blow")
+	await _frames(60)
+	await _tap(&"attack")
+	await _tap(&"kick")
+	paused = true
+	await _frames(5)
+	paused = false
+	await _until(func() -> bool: return hero.state == hero.State.MOVE)
+	await _frames(20)
+	_check(hero.arsenal.stage == 0 and hero.state == hero.State.MOVE, "however early it was pressed")
 
 
 ## A whole combo pressed at once lands on one enemy that tries to live: it is caught from the first hit to the last.

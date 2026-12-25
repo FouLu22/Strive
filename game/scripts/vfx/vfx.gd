@@ -190,6 +190,7 @@ func duration(effect: StringName) -> float:
 
 ## While true, a flash fades in real time: a hit that freezes the game then shows the struck pose instead of a white shape.
 var flash_through_stops := false
+var _dice := RandomNumberGenerator.new()   ## what is only seen never uses the randomness of the fight
 
 ## White (or any colour) flash on a sprite, e.g. when something takes damage.
 func flash(target: CanvasItem, color := Color.WHITE, time := 0.12) -> void:
@@ -238,7 +239,7 @@ func shake(strength := 3.0, time := 0.2) -> void:
 	var steps := maxi(2, int(time / 0.03))
 	for i in steps:
 		var falloff := 1.0 - float(i) / steps
-		var off := Vector2(randf_range(-1, 1), randf_range(-1, 1)).round() * strength * falloff
+		var off := Vector2(_dice.randf_range(-1, 1), _dice.randf_range(-1, 1)).round() * strength * falloff
 		_shake_tween.tween_property(cam, "offset", off.round(), time / steps)
 	_shake_tween.tween_property(cam, "offset", Vector2.ZERO, 0.03)
 

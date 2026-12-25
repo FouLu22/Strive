@@ -143,17 +143,18 @@ static func look() -> String:
 
 ## How she fights: with her own hands and feet, or with conjured weapons. The Arena menu's choice is kept on this
 ## device. KIANA_STYLE=martial|weapons wins for one run, and kiana/arena_style is the start.
+## (The older setting "arena_style" is ignored: since 2026-12-25 everybody starts with martial arts.)
 static func martial() -> bool:
 	var wanted := OS.get_environment("KIANA_STYLE")
 	if wanted == "":
-		wanted = str(SaveManager.settings.get("arena_style", ProjectSettings.get_setting("kiana/arena_style", "weapons")))
+		wanted = str(SaveManager.settings.get("fighting_style", ProjectSettings.get_setting("kiana/arena_style", "martial")))
 	return wanted == "martial"
 
 
 ## The player's own choice in the Arena menu. It also wins over KIANA_STYLE for the rest of the run.
 static func choose_style(fists: bool) -> void:
 	OS.unset_environment("KIANA_STYLE")
-	SaveManager.set_setting("arena_style", "martial" if fists else "weapons")
+	SaveManager.set_setting("fighting_style", "martial" if fists else "weapons")
 
 
 ## The target dummy that belongs to that arena.
