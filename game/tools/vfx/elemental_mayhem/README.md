@@ -62,7 +62,8 @@ Results go to `characters/`, `contact_sheets/` and `previews/`. The two scripts 
 
 ## Draw an arena
 
-In `source/`, `python arenas/moonwell.py` draws the arena and writes it into the game. It takes about ten seconds.
+In `source/`, `python arenas/moonwell.py` draws the arena and writes it into the game. It takes about twenty
+seconds. `python arenas/props.py /tmp/look all` draws only the props, each into its own picture.
 `lib/stage.py` holds stone, plants, water and shadows, and `GUIDE_ENVIRONMENT.md` the rules and the steps for a new arena.
 
 ## In this repository

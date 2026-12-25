@@ -122,6 +122,11 @@ static func look() -> String:
 	return wanted if wanted in ["moonwell", "courtyard"] else "moonwell"
 
 
+## The target dummy that belongs to that arena.
+static func post() -> String:
+	return "res://assets/rebirth/%s.png" % ("moonwell/post" if look() == "moonwell" else "arena_post")
+
+
 ## Called by Main on the arena before it enters the tree.
 static func prepare_area(area: Node) -> void:
 	area.add_child(load("res://scripts/systems/%s.gd" % look()).new())

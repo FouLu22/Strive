@@ -14,6 +14,8 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
+import carve
+
 # Dark to light. Shadows lean violet or blue, lights lean yellow, and the middle is the most saturated.
 RAMPS = {
     "slab": ["332c56", "4b4272", "655a8b", "8074a0", "9c8fb0", "bcaabb", "e2cdc2"],
@@ -29,6 +31,8 @@ RAMPS = {
     "ink": ["120d2c", "1a1338", "241a48"],
 }
 RAMPS = {k: np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in v], np.uint8) for k, v in RAMPS.items()}
+FINE = "fine "       # the materials of carve.py, for the props that stand in the scenery
+RAMPS |= {FINE + k: v for k, v in carve.RAMPS.items()}
 NAMES = list(RAMPS)
 
 
@@ -172,22 +176,6 @@ class Stage:
                 if box[0] <= ix < box[2] and box[1] <= iy < box[3] - 1 and self.mat[iy, ix] == NAMES.index("slab"):
                     self.tone[iy, ix] = .34
                     self.tone[iy + 1, ix] = max(self.tone[iy + 1, ix], .6)
-
-    def blockwork(self, box, course=12, length=(20, 34), ramp="slab", level=.42, face=.7, height=.5):
-        """An upright wall of cut stone seen from the front."""
-        x0, y0, x1, y1 = box
-        for r, y in enumerate(range(y0, y1, course)):
-            x = x0 - int(self.rng.integers(0, length[0]))
-            while x < x1:
-                w = int(self.rng.integers(*length))
-                t = level + self.rng.uniform(-.06, .06) - .05 * r
-                m = lambda a, b, c, d: ((self.xx >= max(a, x0)) & (self.xx < min(c, x1)) & (self.yy >= b) & (self.yy < min(d, y1)))
-                self.put(m(x, y, x + w, y + course), ramp, .06, 0, face, height)
-                self.put(m(x, y, x + w - 1, y + course - 1), ramp, t, 0, face, height)
-                self.put(m(x, y, x + w - 1, y + 2), ramp, t + .2, -.1, 0, height)
-                self.put(m(x, y, x + 2, y + course - 2), ramp, t + .12, -.5, face, height)
-                self.put(m(x + 2, y + course - 3, x + w - 1, y + course - 1), ramp, t - .12, 0, .9, height)
-                x += w
 
     def rock(self, cx, cy, rx, ry, ramp="rock", level=.5):
         """One boulder standing on the floor or in water, `cy` at its foot."""
