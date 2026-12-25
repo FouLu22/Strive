@@ -12,7 +12,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "fighter"), str(HERE.parent / "figh
 import options  # noqa: E402,F401  sets up the threads first
 import outfits  # noqa: E402
 
-NEW = "fur tip".split()                                                  # materials Kiana does not have
+NEW = "fur tip dark".split()                                                 # materials Kiana does not have
 
 FACES = []                                                               # her drawn heads: eyes open, eyes shut
 
