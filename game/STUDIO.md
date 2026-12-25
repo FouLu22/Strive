@@ -126,12 +126,9 @@ enemy contract is in `scripts/enemies/enemy.gd`. The frame data, what a hit does
   a kick that ends her punches flips it; other blows clang off the shell).
 - **Feel**: every hit given or taken has hitstop (0.07, 0.1 and 0.16 s for jab, cross and kick), screen
   shake, knockback, a spark and a sound. VFX owns time scale (`hitstop`, `slowmo`).
-- **Arena**: `scenes/levels/training_ground.tscn`. The trial board
-  (`scripts/objects/trial_board.gd`, dialogue `trial_board`) runs six trials in `CombatTrials`
-  (`scripts/objects/combat_trials.gd`): the gate shuts, waves spawn, the first win of each pays a Piece of
-  Heart. The win flag and pickup flag are independent. Unclaimed rewards return on entry.
-  Slime Girl's two children count toward wave completion. Run `tools/trial_rewards_test.gd`
-  for missed pickups, save recovery, duplicate prevention and the split encounter.
+- **Arena**: `scenes/levels/training_ground.tscn`. The board (`scripts/objects/trial_board.gd`) opens the Enemies tab
+  of the Arena menu, which starts the 18 encounters of `CombatTrials` (`scripts/objects/combat_trials.gd`): the gate shuts and
+  waves spawn. Slime Girl's two children count toward clearing her encounter.
   A readout over Kiana names perfect dodges and how many frames a dodge missed by.
 
 ### Hits
@@ -189,8 +186,8 @@ Kiana's magic is the element queue.
   Smash is white (phase 2 adds a follow-up with a random 0.45-0.85 s wind-up),
   charge and leap are red. The Sand Scorpion (56 HP): white snap
   (2), red sting (3) and an unblockable eruption.
-- **Boar** (8 HP) paws when Kiana is in its row or column, then charges; hitting a wall dazes it. **Wolf** (4 HP)
-  circles, and one wolf of a pack lunges at a time. **Sand Scarab** (4 HP): its shell turns blades until it is
+- **Boar** paws when Kiana is in its row or column, then charges; hitting a wall dazes it. **Wolf**
+  circles, and one wolf of a pack lunges at a time. **Sand Scarab**: its shell turns blows until it is
   flipped. **Skarrak, the Sand Scorpion**: armour turns everything
   until it is flipped, which takes a kick that ends her punches while its stinger is stuck in the floor (for 1.7 s after the red
   tail strike). It lies there for 2.6 s. From half health it burrows. Test: `scorpion`.

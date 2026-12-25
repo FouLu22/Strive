@@ -30,7 +30,7 @@ Write a throwaway probe outside the repo (for example `/tmp/kiana-verify/probe.g
 | --- | --- |
 | Start, menus, encounters, restarts | `game/tools/arena_mode_test.gd` |
 | Controls on keyboard, gamepad and touch | `game/tools/arena_controls_test.gd` |
-| Fights, enemies, wind-ups, parry | `game/tools/fury_test.gd`, `martial_arts_test.gd` |
+| Fights, enemies, wind-ups | `game/tools/fury_test.gd`, `martial_arts_test.gd` |
 | Spells | `game/tools/spell_matrix_test.gd` |
 | Saves | `game/tools/save_test.gd` |
 
@@ -44,7 +44,7 @@ functions. Run it with a renderer so screenshots work:
 In every probe:
 - Take a screenshot at each step and look at it.
 - Try something that should fail or be refused: walking into a wall, B in a
-  menu, a hit that should be parried.
+  menu, an element her fists refuse.
 - Save, reload and check that nothing was lost or duplicated.
 - Use both keyboard and gamepad for anything with input.
 

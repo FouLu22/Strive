@@ -89,9 +89,9 @@ that you could not drive.
 ### 5. Combat
 For every enemy or attack the change touches: a white or red wind-up shows before every hit
 (`fury_test` checks this for known foes; probe new ones the same way), the
-8-frame parry window still parries, the effect hitboxes match the drawn sprites (run with
+blows land on the ticks listed in `BLOWS`, the effect hitboxes match the drawn sprites (run with
 `hitboxes` / F3 and look at the capture), no hit is unavoidable (each attack can be dodged,
-parried or outrun), and no enemy gets stuck on a wall or leaves the arena (sample positions
+dodged or outrun), and no enemy gets stuck on a wall or leaves the arena (sample positions
 every frame in a probe and flag any outside the room rect or not moving for 3 s while chasing).
 
 ### 6. Saves
