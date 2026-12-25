@@ -5,13 +5,13 @@ and assets supplied by other teams. The Lead Designer decides changes in style.
 
 ## Style rule (Lead Designer, binding)
 
-**Arena mode uses [Version C](../docs/visual-rebirth.md).** Compare all new assets
+**The game uses [Version C](../docs/visual-rebirth.md).** Compare all new assets
 with the mage at 960×540 in Godot. Use 128×128 cells with feet at (64, 108)
 for the player. Keep weapons and magic on separate layers. The character and
 courtyard masters in the builder are approved design references. Scenery for a new arena
 follows [GUIDE_ENVIRONMENT.md](tools/vfx/elemental_mayhem/source/GUIDE_ENVIRONMENT.md).
 
-**Original modes** — Only create or use art that exactly matches the current art style and fidelity of
+**Art still in the earlier Kiana v2 style** — Only create or use art that exactly matches the current art style and fidelity of
 the game: the same pixel resolution, sprite size, palette, outline style, shading
 and proportions as Kiana and the existing tiles. This applies to every task unless
 the Lead Designer states in that task that they want something different.
@@ -35,17 +35,16 @@ The original Kiana v2 reference style, as measured in the repo:
 | --- | --- |
 | Resolution | 480×270 viewport, nearest filtering, integer scaling. No sub-pixel or smoothed art. |
 | Characters | 48×48 transparent canvas; adults about 44 px tall (Kiana's south frame spans rows 1–47, about 28 px wide), feet on row 47. |
-| Tiles | 16×16 grid. PixelLab tilesets in `assets/tiles/pixellab/` are 64×64 or 64×128 sheets of 16 px tiles. |
+| Tiles | 16×16 grid. The PixelLab tileset in `assets/tiles/pixellab/` is a sheet of 16 px tiles. |
 | Palette | Limited, hand-picked colours: Kiana uses about 40 colours. Fully opaque or fully transparent pixels only, no partial alpha or anti-aliased edges. |
 | Outline | Selective dark outline in near-black navy (around `#00000F` to `#0D0C20`), not pure black and not on every edge. |
 | Shading | Low top-down view, compact shadow shapes, two to four ramp steps per material, small crisp highlights. No gradients, dithering noise or painterly blending. |
-| Proportions | Match the [reference lineup](#reference-lineup): Kiana, Hilda and Tobi. |
+| Proportions | Match the [reference lineup](#reference-lineup): Kiana v2. |
 
 ## Element magic effects
 
-The Lead Designer supplied all 114 cast sequences and approved their existing style
-across the game. Use the original transparent layers and timing. Preserve the source
-colors, shading and glow. See the [layer inventory](../docs/spell-layers.md).
+The arena's casts are the directional set in `assets/vfx/mayhem/directional/`, drawn with the builder.
+The 114 earlier cast sequences were removed on 2026-12-25, when nothing played them any more.
 The older PixelFX exception still applies to secondary effects without replacements.
 
 Lead Designer decision (2026-12-18): the training ground's element magic uses pixelfx effects
@@ -54,9 +53,6 @@ vibrant. This is an exception to the pixel-only rule above for these effects onl
 `scripts/vfx/vfx_plus.gd` plays them with smooth filtering at a fraction of their size and
 adds an additive glow copy for fire, lightning, ice and water. Do not recolour or redraw them.
 
-Lead Designer decision (2026-12-20): where the designer atlases and the native-size pixelfx
-set overlapped, the designer atlases win. The native-size sheets in `assets/vfx/pixelfx/element/`
-(rendered by `tools/vfx/element_fx.mjs`) stay in the repo but the game does not play them.
 The five HUD element icons (`assets/ui/elements/`, PixelLab pixen 16x16) follow the normal rule.
 
 ## New art
@@ -82,17 +78,13 @@ The [vfx skill](../.claude/skills/vfx/SKILL.md) has the steps from script to gam
 
 These images broke the measurable rules before `art_lint.py` existed (2026-12-18). The lint warns
 instead of failing on them, so a small fix isn't blocked; redraw them to the rule when they're next
-touched and remove them from `KNOWN_DEBT` in the lint. Partial alpha: `props/secrets/well_light.png`,
-`props/temple/sun_receiver_glow.png`, `ui/icons/lantern.png`, the four `ui/touch_*` images,
-`vfx/kiana/*/sheet.png` and `vfx/particles/*`. Too many colours: `props/brazier_unlit.png` (252),
+touched and remove them from `KNOWN_DEBT` in the lint. Partial alpha: `ui/icons/lantern.png`, the four `ui/touch_*` images,
+`vfx/kiana/*/sheet.png` and `vfx/particles/*`. Too many colours:
 `tiles/pixellab/dungeon_sandstone.png` (187).
 
 ## Reference lineup
 
-| Kiana v2 | Hilda | Tobi |
-| --- | --- | --- |
-| ![Kiana](assets/characters/kiana/rotations/south.png) | ![Hilda](assets/characters/npcs/hilda/rotations/south.png) | ![Tobi](assets/characters/npcs/tobi/rotations/south.png) |
-| Style and adult scale | Adult NPC | Smaller character |
+![Kiana](assets/characters/kiana/rotations/south.png)
 
 **Kiana v2** is the reference. Match the low top-down view, selective
 dark outlines, compact shadow shapes and small, crisp highlights. Give each
@@ -109,9 +101,9 @@ character a distinct silhouette and palette. Reserve Kiana's costume for her.
 
 | Asset | What to check |
 | --- | --- |
-| Humanoids | Compare at native size with the lineup. Adult figures are about 44 px tall on 48×48 transparent canvases. Grounded feet reach row 47. Pad shorter characters like Tobi. Check the south portrait in dialogue. |
+| Humanoids | Compare at native size with the lineup. Adult figures are about 44 px tall on 48×48 transparent canvases. Grounded feet reach row 47. Pad shorter characters. |
 | Enemies and animation | Compare against Kiana in the encounter. Inspect every requested direction and play each loop. Check consistent scale, foot contact, purposeful movement, readable anticipation, clipping and loop seams. |
-| Props and terrain | Compare with local scenery such as the Willowbrook cottage. Align to the 16 px grid, inspect repeated tiles for seams and walk Kiana behind tall props to check overlap. |
+| Props and terrain | Compare with the arena's scenery. Align to the 16 px grid, inspect repeated tiles for seams and walk Kiana behind tall props to check overlap. |
 | UI and effects | Compare with the HUD and nearby effects at 480×270. Verify text and silhouettes stay legible on light and dark terrain, including during motion. |
 
 Run `python3 game/tools/qa/art_lint.py <files>` from the repo root

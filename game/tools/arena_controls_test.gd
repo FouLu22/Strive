@@ -3,7 +3,7 @@ extends SceneTree
 ## the bound events are sent, never the actions. Eight directions, walk, run, dash, three-hit
 ## combo, charged release, Tidal Bow, unarmed input, switching, casting forward,
 ## area and conjuration, clearing the queue, pause.
-##   KIANA_MODE=arena xvfb-run godot --path game --fixed-fps 60 --script res://tools/arena_controls_test.gd -- /tmp/controls
+##   xvfb-run godot --path game --fixed-fps 60 --script res://tools/arena_controls_test.gd -- /tmp/controls
 ## Prints "ARENA CONTROLS TEST PASS" / "ARENA CONTROLS TEST FAIL: ...".
 
 const DIRS := {
@@ -152,7 +152,7 @@ func _ready_up(facing := Vector2.RIGHT) -> void:
 	hero.elements.reset_cooldowns()
 	hero.elements.queue.clear()
 	gs.heal(gs.max_health)
-	load("res://scripts/systems/sandbox.gd").refill_ammo()
+	load("res://scripts/systems/arena_mode.gd").refill_ammo()
 	await _frames(3)
 
 

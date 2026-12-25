@@ -27,7 +27,7 @@ func open(silent := false) -> void:
 	SecretMarker.announce(self, message)
 
 
-## The "found a secret" cue, shared with SecretEntrance.
+## The "found a secret" cue.
 static func announce(from: Node, text: String) -> void:
 	Audio.sfx(&"secret")
 	var hud := from.get_tree().get_first_node_in_group(&"hud")

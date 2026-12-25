@@ -1,26 +1,16 @@
 # Arena mode
 
-Strive is a combat game in one place, the training ground, until the Lead Designer reopens the
-world (2026-12-21). One setting in `game/project.godot` decides which game runs:
+Strive is a combat game in one place, the arena. The Lead Designer made it the only one on 2026-12-21
+and had the original world removed on 2026-12-25 ([DECISIONS.md](../DECISIONS.md)). The last version with
+the world, its quests and the combat sandbox is commit `31c6e6b` in the git history.
 
-```
-[kiana]
-game_mode="arena"
-```
+She starts unarmed with all elements available. Arena saves are in `user://saves_arena`. Saves of the
+original game (`user://saves`) and the sandbox (`user://saves_sandbox`) are left alone on disk, but nothing
+reads them any more.
 
-| `game_mode` | What runs | Saves |
-| --- | --- | --- |
-| `arena` | Starts unarmed in the courtyard with all elements available. No title screen, travel, quests or dialogue. | `user://saves_arena` |
-| `sandbox` | Title screen, Willowbrook and the arena, everything unlocked. | `user://saves_sandbox` |
-| `full` | The original game: story, world, progression. | `user://saves` |
-
-**To get the original game back, set `game_mode="full"`.** Nothing else has to change. For one run
-only, set the environment variable `KIANA_MODE=full` instead. The three save folders never mix,
-so original saves are where they were.
-
-Code: `scripts/systems/game_mode.gd` reads the setting, `scripts/systems/arena_mode.gd` holds what
-is different in the arena, `scripts/core/boot.gd` picks the first scene. [Visual Rebirth](visual-rebirth.md) supplies the mage, the Moonwell arena and the HUD in
-Arena mode only. Existing world and character assets remain available.
+Code: `scripts/systems/arena_mode.gd` holds the arena's rules and `scripts/core/boot.gd` starts it.
+Shared code still asks `GameMode.is_arena()`, which is always true.
+[Visual Rebirth](visual-rebirth.md) supplies the mage, the Moonwell arena and the HUD.
 
 ## Playing
 
@@ -94,26 +84,16 @@ flames, drawn live). Pictures: `assets/rebirth/fighter/`, with `joints.json` for
 picture. They come from `python3 draw.py` in `tools/vfx/elemental_mayhem/source/characters/fighter/`; the poses are in
 its `clips.py`. Test: `martial_arts`.
 
-## What is preserved and off
-
-Everything below is still in the project, unloaded and tested with
-`python3 game/tools/qa/run_suites.py --scope full`:
-Willowbrook and its interiors, Sunleaf Woods, the desert, Mossroot Shrine, the temple and other dungeons,
-quests, dialogue, NPCs, shops, the world map, day and night, weather, secrets, heart pieces, glimmer drops and
-story progression, plus the title screen and the file picker.
-
 ## Building
 
 `game/export_presets.cfg` has Web, Web Embed, Windows and Linux. With the export templates installed:
-`godot --headless --path game --export-release Windows ../export/windows/Strive.exe`. The build
-starts in the mode the setting says. It still contains the world's files.
+`godot --headless --path game --export-release Windows ../export/windows/Strive.exe`.
 
 ## Testing
 
-`bash scripts/check.sh` follows the setting. Arena coverage includes `conjured_arsenal`, `conjured_flow` (dodging out of a swing, thrusts, remembered presses and aim help with real keys), `arena_elements`, `spell_matrix`, `spell_environment`, `fury`, `arena_mode` (start, no way out, menus, encounters, death, restarts and saves),
+`bash scripts/check.sh` runs every suite. They cover `conjured_arsenal`, `conjured_flow` (dodging out of a swing, thrusts, remembered presses and aim help with real keys), `arena_elements`, `spell_matrix`, `spell_environment`, `fury`, `arena_mode` (start, no way out, menus, encounters, death, restarts and saves),
 `arena_controls` (every control on keyboard, gamepad and touch), `martial_arts` (her fists and feet, with real keys and pad), `animation_inspector`,
 `arena_visual_swap`, and `arena_perf` (1, 5, 10 and 20 enemies).
-World suites are listed as skipped.
-Only run `--scope full` when the designer opens testing outside the Arena. That scope includes the original mode restoration, equipment and world checks.
+`save` checks the save files themselves: damaged, old and newer ones.
 
 Changing the look: [arena-visual-swap.md](arena-visual-swap.md).

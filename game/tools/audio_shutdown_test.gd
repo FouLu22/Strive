@@ -10,7 +10,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var audio := root.get_node("Audio")
-	audio.music(&"village", 0.05)
+	audio.music(&"shrine", 0.05)
 	for i in 12:
 		await process_frame
 	audio.music(&"forest", 0.8)

@@ -1,7 +1,7 @@
 extends SceneTree
 ## The arena drawn by code (scripts/systems/moonwell.gd): it is the one that loads, spells light its floor and let go of
 ## it, the walls stay where they were, and the first courtyard still loads and leaves no tint behind.
-##   KIANA_MODE=arena godot --headless --path game --fixed-fps 60 --script res://tools/moonwell_test.gd
+##   godot --headless --path game --fixed-fps 60 --script res://tools/moonwell_test.gd
 ## Prints "MOONWELL TEST PASS" / "MOONWELL TEST FAIL: ...".
 
 var _fails: Array[String] = []

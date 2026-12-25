@@ -3,7 +3,7 @@ extends SceneTree
 ## Headless or on a software renderer the numbers are CPU time only: "logic" is a frame with
 ## drawing off, "whole" a frame with drawing on. The test fails when 20 enemies no longer fit the
 ## logic budget, when the cost grows faster than the crowd, or when a fight leaves something behind.
-##   KIANA_MODE=arena xvfb-run godot --path game --script res://tools/arena_perf_test.gd --fixed-fps 60
+##   xvfb-run godot --path game --script res://tools/arena_perf_test.gd --fixed-fps 60
 ## Prints "ARENA PERF TEST PASS" / "ARENA PERF TEST FAIL: ...".
 
 const COUNTS := [1, 5, 10, 20]

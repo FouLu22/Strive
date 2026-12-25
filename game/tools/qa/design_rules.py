@@ -13,13 +13,8 @@ import sys
 from pathlib import Path
 
 LEVELS = Path("game/scenes/levels")
-# Scenes that are dungeons: the only places an eye-switch may appear.
-DUNGEONS = {"dungeon.tscn", "sunscar_temple.tscn", "sunscar_grotto.tscn"}
-# Open exceptions, each with its reason. Remove an entry when the Lead Designer decides it.
-EYE_EXCEPTIONS = {
-    "desert.tscn": "pending a Lead Designer decision: the two Sunscar sun eyes predate the "
-                   "2026-12-17 eye-switch decision, and the desert waits for a later pass",
-}
+# Scenes that are dungeons: the only places an eye-switch may appear. None since 2026-12-25.
+DUNGEONS = set()
 PUZZLE_SCRIPTS = [Path("game/scripts/props"), Path("game/scripts/objects")]
 # A line that mentions a spell only to exclude it carries "# design-rules: ok (<why>)".
 # Combat-only scripts that may talk about magic (training ground, practice dummy).
@@ -60,7 +55,7 @@ def main():
     os.chdir(root)
     problems = []
     for scene in sorted(LEVELS.glob("*.tscn")):
-        if scene.name in DUNGEONS or scene.name in EYE_EXCEPTIONS:
+        if scene.name in DUNGEONS:
             continue
         if "eye_target" in scene.read_text(errors="replace"):
             problems.append(f"{scene}: has an eye-switch outside a dungeon "

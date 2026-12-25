@@ -2,7 +2,7 @@
 # The checks every change must pass before a pull request. CI runs this on every PR
 # (.github/workflows/qa.yml), and the Stop hook runs it in cloud sessions.
 #
-#   bash scripts/check.sh            # everything: linters, import, startup, every suite, playthrough
+#   bash scripts/check.sh            # everything: linters, import, startup, every suite
 #   bash scripts/check.sh --quick    # linters, import, startup and scene loading (about a minute)
 #
 # Env: GODOT (Godot 4.8 binary; installed to /tmp/godot when missing), BASE_REF (default

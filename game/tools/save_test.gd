@@ -70,7 +70,7 @@ func _test_writes() -> void:
 	_check(not state.spend_mana(60.0) and state.mana == 50.0, "insufficient mana")
 	state.mana = 47.25
 	state.equipped_spell = 3
-	state.spawn_area = "res://scenes/levels/village.tscn"
+	state.spawn_area = "res://scenes/levels/training_ground.tscn"
 	state.spawn_point = &"well"
 	state.glimmers = 13
 	state.owned_items.append(&"bow")
@@ -116,7 +116,7 @@ func _test_recovery() -> void:
 	_check(saves.slot_summary(0).get("recovered", false), "show recovery in picker")
 	_check(saves.latest_slot() == 0 and saves.load_game(0), "recover truncated JSON")
 	_check(state.mana == 47.25 and state.equipped_spell == 3, "recover mana and spell")
-	_check(state.spawn_area.ends_with("village.tscn") and state.spawn_point == &"well", "checkpoint")
+	_check(state.spawn_area.ends_with("training_ground.tscn") and state.spawn_point == &"well", "checkpoint")
 	_check(state.has_item(&"bow") and state.item_counts.get("arrows") == 6, "inventory")
 	_check(state.get_flag(&"met_mira") and state.quests.get("lost_satchel", {}).get("stage") == 1, "quest")
 	_check(restored_value == 7 and state.glimmers == 13, "provider and wallet")
@@ -138,22 +138,19 @@ func _test_legacy() -> void:
 	var path: String = saves.slot_path(2)
 	state.mana = 0.0
 	state.equipped_spell = 2
-	state.spawn_area = "res://scenes/levels/village.tscn"
+	state.spawn_area = "res://scenes/levels/training_ground.tscn"
 	_write(path, '{"state":{"health":3,"keys":2}}')
 	_check(saves.load_game(2) and state.health == 3 and state.keys == 2, "legacy checkpoint")
 	_check(state.mana == 60.0 and state.equipped_spell == 0, "legacy magic defaults")
 	_check(state.spawn_area == state.START_AREA, "legacy spawn defaults to start")
 	_check(state.owned_items.is_empty() and state.quests.is_empty(), "legacy defaults")
-	_write(path, '{"state":{"health":3,"spawn_area":"res://scenes/levels/overworld.tscn","spawn_point":"from_dunegate"}}')
-	_check(saves.load_game(2) and state.spawn_area == "res://scenes/levels/overworld.tscn"
-			and state.spawn_point == &"from_village", "legacy woods entrance follows village road")
-	_write(path, '{"state":{"health":3,"spawn_area":"res://scenes/levels/village.tscn","spawn_point":"from_dunegate"}}')
-	_check(saves.load_game(2) and state.spawn_area == "res://scenes/levels/village.tscn"
-			and state.spawn_point == &"from_dunegate", "village keeps Dunegate entrance")
+	_write(path, '{"state":{"health":3,"spawn_area":"res://scenes/levels/training_ground.tscn","spawn_point":"from_dunegate"}}')
+	_check(saves.load_game(2) and state.spawn_area == "res://scenes/levels/training_ground.tscn"
+			and state.spawn_point == &"from_dunegate", "an old spawn point is kept")
 	for malformed in ['{}', '[]', '{"state":null}', '{"state":{"health":[]}}',
 			'{"state":{"health":-1}}', '{"state":{"health":5,"max_health":0}}',
 			'{"state":{"spawn_area":"res://scenes/levels/missing.tscn"}}',
-			'{"state":{"spawn_area":"res://scenes/ui/title_screen.tscn"}}',
+			'{"state":{"spawn_area":"res://scenes/ui/hud.tscn"}}',
 			'{"state":{"health":1,"quests":{"bad":false}}}', '{"state":{"health":1},"nodes":42}']:
 		_write(path, malformed)
 		_check(saves.has_slot_data(2) and not saves.has_save(2), "occupied and unreadable")

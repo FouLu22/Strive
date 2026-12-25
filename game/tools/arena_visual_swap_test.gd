@@ -3,7 +3,7 @@ extends SceneTree
 ## fight twice, once with the real art and once with every arena tile, Kiana frame, enemy frame and
 ## prop painted flat magenta in memory, and compares positions, hits and health tick by tick.
 ## Spell effects are left alone: their sheets are the damage area on purpose.
-##   KIANA_MODE=arena xvfb-run godot --path game --fixed-fps 60 --script res://tools/arena_visual_swap_test.gd -- /tmp/swap
+##   xvfb-run godot --path game --fixed-fps 60 --script res://tools/arena_visual_swap_test.gd -- /tmp/swap
 ## Prints "ARENA VISUAL SWAP TEST PASS" / "ARENA VISUAL SWAP TEST FAIL: ...".
 
 var out_dir := ""

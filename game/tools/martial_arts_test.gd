@@ -2,7 +2,7 @@ extends SceneTree
 ## Her own hands and feet in the arena (martial_arts.gd), on a real keyboard and a real gamepad: the switch in the
 ## Arena menu, jab, cross and spinning heel kick in eight directions, reach, damage, dodging in and out, fire on her
 ## fists, spells beside them, and the conjured weapons again afterwards.
-##   KIANA_MODE=arena xvfb-run godot --path game --fixed-fps 60 --script res://tools/martial_arts_test.gd -- /tmp/martial
+##   xvfb-run godot --path game --fixed-fps 60 --script res://tools/martial_arts_test.gd -- /tmp/martial
 ## Prints "MARTIAL ARTS TEST PASS" / "MARTIAL ARTS TEST FAIL: ...".
 const DIRS := ["east", "south_east", "south", "south_west", "west", "north_west", "north", "north_east"]
 const HOME := Vector2(240, 160)

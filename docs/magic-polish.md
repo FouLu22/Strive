@@ -1,6 +1,6 @@
 # Elemental Mayhem · Magic Polish & Identity
 
-Local work on magic-polish-identity from GitHub main 694bfbb. The [atlas inventory](spell-layers.md) still describes the 114 source animations. No artwork was replaced. The queue, opposing pairs, input layout and equipment gates remain in place. The project still starts in the combat sandbox.
+Local work on magic-polish-identity from GitHub main 694bfbb. The 114 source animations were removed on 2026-12-25, when nothing played them any more. No artwork was replaced. The queue, opposing pairs, input layout and equipment gates remain in place. The project still starts in the combat sandbox.
 
 ## What to try
 
