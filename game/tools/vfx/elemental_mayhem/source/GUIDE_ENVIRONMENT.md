@@ -41,6 +41,23 @@ on every pixel. A computer that cannot keep up gets fewer pictures of the scener
 `spell_matrix` with `KIANA_ARENA=courtyard`. `KIANA_SCENERY=full` keeps everything on, for films. `PointLight2D` is not used: adding one stalls the web
 version.
 
+## Props: carve them
+
+`Stage` paints large areas: water, floor, cliffs, leaves. Anything a player looks at closely is a `Carving`
+(`lib/carve.py`), because flat shapes with a few tones look cheap beside the mage. `arenas/props.py` holds every prop
+of the Moonwell; the target dummy is the example to copy.
+
+- Build the thing from the solids it is made of (`ball`, `rod`, `log`, `turned`, `shape`), six times finer than the
+  picture. The light, cast shadows and dark lines follow from the form; never paint them.
+- Give every material its own surface: weave, grain, folds, bark, pits. About half of the detail should survive the
+  shrinking. If a prop looks noisy, make the surface calmer, not the shape simpler.
+- Something about it is worn or crooked: a patch, a chip, a bent feather, moss at the foot. Two props of the same kind
+  differ through `seed`.
+- `touches` sets single pixels at the end: eyes, a glint, a rivet.
+- A prop that stands on its own is saved with `picture`. Scenery goes into the painting with `stand`, one step darker,
+  because the game adds sun and lamps to it.
+- Compare it with the mage at game size and enlarged. The stone and gold of a prop stay duller than a spell.
+
 ## Draw another arena
 
 1. Copy `arenas/moonwell.py`. Draw from the back to the front: bed, cliffs, floor, props, plants, and `pool` last,

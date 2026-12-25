@@ -137,6 +137,11 @@ static func choose_style(fists: bool) -> void:
 	SaveManager.set_setting("arena_style", "martial" if fists else "weapons")
 
 
+## The target dummy that belongs to that arena.
+static func post() -> String:
+	return "res://assets/rebirth/%s.png" % ("moonwell/post" if look() == "moonwell" else "arena_post")
+
+
 ## Called by Main on the arena before it enters the tree.
 static func prepare_area(area: Node) -> void:
 	area.add_child(load("res://scripts/systems/%s.gd" % look()).new())
