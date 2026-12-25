@@ -4,7 +4,7 @@ import sys, os, json, csv
 T = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(T); sys.path.insert(0, T)
 from build_gallery import collect
 from dirs import DIRS, GODOT, LAYERS
-MODES = ('forward', 'area', 'sword', 'bow')
+MODES = ('forward', 'area')
 
 
 def spells():

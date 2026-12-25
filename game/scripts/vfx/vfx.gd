@@ -52,7 +52,6 @@ const REACTIONS := {
 ## Accents stop above this many magic nodes; hits and warnings never do.
 const CROWDED := 144
 const PARTICLE_DIR := "res://assets/vfx/particles/"
-const HERO_FULL := preload("res://scripts/player/hero_full.gd")
 const FLASH_SHADER := preload("res://assets/vfx/shaders/flash.gdshader")
 
 var _light_texture: Texture2D
@@ -279,8 +278,7 @@ func afterimage(source: Node2D, color := Color(0.55, 0.85, 1.0, 0.7), fade := 0.
 	if _ghost_material == null:
 		_ghost_material = CanvasItemMaterial.new()
 		_ghost_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	var fine := HERO_FULL.ghost(source, tex)
-	ghost.material = fine if fine else _ghost_material
+	ghost.material = _ghost_material
 	ghost.z_index = source.z_index - 1
 	_default_parent().add_child(ghost)
 	ghost.global_transform = source.global_transform

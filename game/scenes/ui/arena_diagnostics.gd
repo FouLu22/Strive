@@ -89,13 +89,10 @@ static func enemy_count(tree: SceneTree) -> int:
 			func(e): return not e.is_queued_for_deletion() and e.hp > 0).size()
 
 
-## Spell layers, magic effects, sheets and particles from VFX, and sword or wave hit effects.
+## Spell layers, magic effects, and sheets and particles from VFX.
 static func effect_count(tree: SceneTree) -> int:
 	var seen := {}
 	for group in [&"vfx_effect", &"mayhem_effect", &"spell_layers"]:
 		for node in tree.get_nodes_in_group(group):
-			seen[node] = true
-	for node in tree.get_nodes_in_group(&"debug_hitbox"):
-		if node is EffectHitbox:
 			seen[node] = true
 	return seen.size()

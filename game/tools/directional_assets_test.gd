@@ -152,7 +152,7 @@ func _run() -> void:
 		return
 	var spells = load("res://scripts/items/element_spells.gd")
 	for key in spells.all_keys():
-		for mode in ["forward", "area", "sword", "bow"]:
+		for mode in ["forward", "area"]:
 			if not _catalog(key, mode):
 				print("FAIL ", key, " ", mode)
 				quit(1)
@@ -172,7 +172,7 @@ func _run() -> void:
 		return
 	stage.queue_free()
 	print(parts, " parts, ", images, " layer frames, ", loops, " loops, ", page_names.size(), " pages")
-	if parts != 7448 or images != 446285 or loops != 1846:
+	if parts != 2869 or images != 171479 or loops != 578:
 		quit(1)
 		return
 	print("DIRECTIONAL ASSETS TEST PASS")

@@ -36,8 +36,10 @@ The game is the arena. It starts there with everything unlocked, and there is no
 works and its tools: [docs/arena-mode.md](docs/arena-mode.md). The Lead Designer had the original
 world removed on 2026-12-25; it is in the git history up to commit `31c6e6b`.
 
-- Work covers Kiana, weapons, enemies, the arena, combat effects, combat UI and the development tools.
+- Work covers Kiana, enemies, the arena, combat effects, combat UI and the development tools.
   Do not build other areas, quests, dialogue, exploration or story until the Lead Designer asks for them.
+- There is one Kiana, the white-haired one, and she fights with her hands, her feet and magic. The other two Kianas
+  and all weapons were removed on 2026-12-25; the last version with them is commit `25a99f1`.
 - The arena stays immediately playable after every change.
 
 What we put first:
@@ -52,7 +54,7 @@ Who does what (Claude and Codex roles alike):
 | Role | In arena mode |
 | --- | --- |
 | Engineering | Combat mechanics, systems and performance |
-| Art | Visual consistency of characters, enemies, weapons and the arena |
+| Art | Visual consistency of Kiana, enemies and the arena |
 | World | Arena functionality, encounters and development tools |
 | World Logic | Arena layout, enemy placement, encounter design and combat readability |
 | QA | Arena verification and regression |
@@ -60,8 +62,8 @@ Who does what (Claude and Codex roles alike):
 ## Art style rule (Lead Designer, binding)
 
 The approved [Version C standard](docs/visual-rebirth.md) supersedes Kiana v2.
-Compare every asset beside the female mage in the running courtyard at 960×540.
-Engineering owns scaling, sockets and input. Art reviews all eight directions. World
+Compare every asset beside Kiana in the running arena at 960×540.
+Engineering owns scaling and input. Art reviews all eight directions. World
 checks menus and encounters. World Logic checks sight lines and collision. QA checks
 browser and native combat, including touch.
 

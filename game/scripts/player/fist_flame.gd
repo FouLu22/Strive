@@ -1,7 +1,7 @@
 extends Node2D
 ## What her fists and feet leave in the air: the path of a blow, the flash where it lands, and the fire she carries.
 ## Everything follows the drawn hand (martial_arts.gd limb). It only looks: damage and reach live in martial_arts.gd.
-const TRAIL := preload("res://assets/vfx/shaders/conjured_trail.gdshader")
+const TRAIL := preload("res://assets/vfx/shaders/fist_trail.gdshader")
 const TONES := {
 	"": ["5a3a9e", "8e4ee2", "ce8cff", "f4ceff", "fffaff"],     # the light of her dash
 	"F": ["a8233a", "ee4a22", "ff9430", "ffd85a", "fffbdc"],
@@ -84,11 +84,11 @@ func _physics_process(delta: float) -> void:
 		if now >= _window[0] and now <= _window[1]:
 			var at: Vector3 = arts.limb(_limb)
 			_path.append([0.0, Vector2(at.x, at.y)])
-	if arts.weapon != "" and hero.sprite.visible and not _only_light():
+	if arts.element != "" and hero.sprite.visible and not _only_light():
 		_burn()
 	else:
 		_flames.clear()
-	var tones: Array = TONES[arts.weapon]
+	var tones: Array = TONES[arts.element]
 	(_ribbon.material as ShaderMaterial).set_shader_parameter(&"tones", PackedColorArray(tones.map(func(c: String) -> Color: return Color(c))))
 	(_ribbon.material as ShaderMaterial).set_shader_parameter(&"beat", _clock * 9.0)
 	for part: Node2D in [_back, _ribbon, _front]:
@@ -160,7 +160,7 @@ func _draw_front() -> void:
 
 ## Big and dark first, small and bright last, so that the spots melt into one flame.
 func _draw_sparks(layer: Node2D, front: bool) -> void:
-	var tones: Array = TONES[arts.weapon] if is_instance_valid(arts) else TONES[""]
+	var tones: Array = TONES[arts.element] if is_instance_valid(arts) else TONES[""]
 	for ring in 5:
 		for flame: Dictionary in _flames.values():
 			if flame.front != front:
@@ -187,7 +187,7 @@ func _dot(layer: Node2D, at: Vector2, r: float, color: Color) -> void:
 
 ## A spiky flash with a coloured rim that opens into a ring of shards.
 func _draw_burst(b: Array) -> void:
-	var tones: Array = TONES[arts.weapon]
+	var tones: Array = TONES[arts.element]
 	var t: float = b[0] / FLASH
 	var at: Vector2 = (b[1] as Vector2).snapped(GRID)
 	if t < 0.34:

@@ -11,9 +11,8 @@ extends Node2D
 ## The six heart pieces reuse the ids of the overworld secrets removed on 2026-12-17,
 ## so a save that already found one cannot collect it twice.
 ##
-## Also shows a small readout over Kiana while she is here: her combo count, and how
-## many frames late a block was or how early a dodge was, so the parry and perfect
-## dodge windows can be practised.
+## Also shows a small readout over Kiana when an attack passes through her: a perfect
+## dodge, or how many frames early it was, so that window can be practised.
 
 signal trial_started(index: int)
 signal trial_won(index: int)
@@ -77,12 +76,9 @@ var wave := -1
 var _alive := 0
 var _readout: Label
 var _readout_t := 0.0
-var _combo := 0
-var _combo_t := 0.0
 var _bar: BossBar
 var infinite_player := false
 var infinite_enemy := false
-var infinite_ammo := false
 var damage_dealt := 1.0      ## multiplies damage foes take
 var damage_taken := 1.0      ## multiplies damage Kiana takes
 var shake_scale := 1.0
@@ -95,7 +91,7 @@ var game_speed := 1.0:
 var show_frames := false     ## FPS and frame timing (ArenaDiagnostics)
 var show_counts := false     ## live enemies and effects (ArenaDiagnostics)
 ## Developer tools a restart keeps in arena mode (ArenaMode.tools).
-const TOOLS: Array[StringName] = [&"infinite_player", &"infinite_enemy", &"infinite_ammo", &"damage_dealt",
+const TOOLS: Array[StringName] = [&"infinite_player", &"infinite_enemy", &"damage_dealt",
 		&"damage_taken", &"shake_scale", &"game_speed", &"show_dps", &"show_frames", &"show_counts"]
 var _run := 0                ## grows with every trial started or stopped: late timers check it
 var lab := preload("res://scripts/systems/spell_lab.gd").new()
@@ -126,7 +122,6 @@ static func won_flag(index: int) -> StringName:
 func _ready() -> void:
 	add_child(lab)
 	add_to_group(&"combat_trials")
-	# Element magic replaces Guardian magic here, with damage numbers on (ElementMagic).
 	add_to_group(&"element_arena")
 	DamageNumbers.enabled = SaveManager.settings.get("arena_damage_numbers", true)
 	add_child(ArenaDiagnostics.new())
@@ -343,10 +338,7 @@ func clear_practice() -> void:
 	if magic:
 		magic.cancel()
 		magic.stop_spray()
-		if GameMode.is_arena():
-			magic.support.clear()
-		magic.imbue_left = 0.0
-		magic.imbue_key = ""
+		magic.support.clear()
 	get_tree().call_group(&"mayhem_effect", &"queue_free")
 	if GameMode.is_arena():
 		preload("res://scripts/vfx/directional_part.gd").reset_encounter()
@@ -480,9 +472,6 @@ func _process(delta: float) -> void:
 	while not _hits.is_empty() and _hits[0].x <= _elapsed - 1.0:
 		dps -= int(_hits.pop_front().y)
 	_practice_gate()
-	_combo_t -= delta
-	if _combo_t <= 0.0:
-		_combo = 0
 	_readout_t -= delta
 	var k := get_tree().get_first_node_in_group(&"player") as Node2D
 	_readout.visible = _readout_t > 0.0 and k != null
@@ -499,20 +488,8 @@ func _show(text: String, color: Color) -> void:
 func _on_kiana(kind: StringName) -> void:
 	var k := get_tree().get_first_node_in_group(&"player")
 	match kind:
-		&"slash", &"spin", &"conjured":
-			_combo = _combo + 1 if _combo_t > 0.0 else 1
-			_combo_t = 0.9
-			if _combo >= 2:
-				_show("%d-hit chain" % _combo, Color("#ffd65c"))
-		&"parry":
-			_show("PARRY!", Color("#fff1b0"))
 		&"perfect_dodge":
 			_show("PERFECT DODGE!", Color("#84eeff"))
-		&"block":
-			_show("Blocked", Color("#aea8bd"))
-		&"late_parry":
-			var g: int = k.last_guard_frame if k else -1
-			_show("Parry not ready" if g < 0 else "Parry: %d frames late" % (g - 8), Color("#ff4d6d"))
 		&"evade":
 			var e: int = k.last_evade_frame if k else 0
 			_show("Dodge: %d frames early" % (e - 7), Color("#aea8bd"))

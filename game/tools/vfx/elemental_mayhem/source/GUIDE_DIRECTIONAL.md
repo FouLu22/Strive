@@ -35,7 +35,7 @@ The client approved 114 animations (side view only). Now every spell gets eight 
 - Instant spells: anticipation, release, impact, dissipation. Channeled: start, loop, end, interrupt. Multi-hit: every hit separately playable.
 
 ## Lessons from the approved test batch (2026-12-20). Every one of these was sent back once: avoid them from the start
-The client approved look, directions and file format of F, FFF, III, LLL, EEE, WWW, FFE, ILL, FFF sword, III bow, LLL area, crystal_shatter. These are now the bar.
+The client approved look, directions and file format of F, FFF, III, LLL, EEE, WWW, FFE, ILL, LLL area, crystal_shatter. These are now the bar.
 1. **Streams**: no flashlight beam, no water tap. A stream twists, has uneven width, frays into tongues and drops, and is thrown in an arc. It starts at the hand. Use `d.hand_at(i)` for picture i of her throw (0 raised, 1 on its way, 2 and later stretched out = `d.hand`), so the gathering glow sits exactly on the hand in every picture.
 2. **No faces.** A dark hollow with a light rim, symmetric flames or two dark holes side by side look like a grinning mouth or a pumpkin, above all in S, SE and SW. Keep shapes asymmetric, look at every frame at 1x.
 3. **Nothing hits Kiana.** No strike, flame, crack, crystal or puddle under or beside her feet: the first thing on the ground starts 18 to 24 px in front of her (strikes at least 50 px), wakes and wet ground stay 10 px off her boots. Her head and chest are visible in every frame, apart from at most two frames when something big falls between her and the viewer.
@@ -84,7 +84,7 @@ spray reach 56 / 86 / 138 px for tier 1 / 2 / 3, spray time .60 / .72 / 1.20 s; 
 - `slot.py` lets at most 3 pictures be drawn at once on this computer, for all helpers together, at idle priority. Do not go round it, do not start your own heavy processes, use one `export.py` at a time. While drawing, test few frames and directions; export everything only when it is good. Foreground commands stop after 10 minutes: export direction by direction or in the background if needed.
 
 ## Rules
-- Write only your own files in `source/spells/` (one per spell; a second file such as `FFF_sword.py` if your task says so), the outputs those scripts create, and scratch pictures. `lib/`, `export.py`, `scene.py`, `look.py`, `FFF.py` and other people's spells are read-only for you: report a bug instead of changing them. Never touch `../../engine`, `../../gifs`, `../../finished`, `../../game`.
+- Write only your own files in `source/spells/` (one per spell), the outputs those scripts create, and scratch pictures. `lib/`, `export.py`, `scene.py`, `look.py`, `FFF.py` and other people's spells are read-only for you: report a bug instead of changing them. Never touch `../../engine`, `../../gifs`, `../../finished`, `../../game`.
 - No downloads, no installs, no internet, no paid tools, no git. The game copy named in your task is read-only reference.
 - Work in rounds: draw, look at it enlarged in all 8 directions and over time, write down what is weak, fix it. At least three rounds. Score yourself honestly (silhouette, material, motion, direction, cleanliness, fits the game); anything under 9 gets another round.
 - Finish with: final export (all directions and parts), `sheet` and `compass` (or `gif` for an area), both looked at. Then report in under 250 words: files, parts with frames / ms / loop, your scores, what is still weak, anything the programmer must know.

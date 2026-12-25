@@ -8,7 +8,7 @@ from FE import where, path, band, face, shadow, angle, SZ, Z0, SPEED, STEP, HO, 
 from FFE import Puffs, surge, torn
 from EEE import turn, _flight
 from III import Blade, Chips, needle3, puffs, TONE, GRAIN_, COLD as GLOW, shoot
-from III_bow import Fly, patch, split
+from ice_flight import Fly, patch, split
 
 ID, NAME, TIER = 'IE', 'Ice Rock', 2
 N, NL, NS, NI, NR, NE_ = 12, 9, 6, 16, 24, 12                          # frames of fly, launch, fly_start, impact, residue, residue_end

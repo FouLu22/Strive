@@ -138,22 +138,6 @@ def charge_ready():
     return reverb(mix((a, 0, 0.7), (b, 0.06, 0.6), (shine, 0.06, 0.5)), 0.3, 0.25)
 
 
-def spin_attack():
-    n = seconds(0.5)
-    x = RNG.uniform(-1, 1, n)
-    t = np.arange(n) / SR
-    # two and a half turns of a whoosh: the band moves in a circle
-    centre = 2200 + 1500 * np.sin(2 * np.pi * 5.0 * t)
-    out = np.zeros(n)
-    for i in range(20):
-        seg = slice(i * n // 20, (i + 1) * n // 20)
-        c = float(np.mean(centre[seg]))
-        out[seg] = bandpass(x, c * 0.5, c * 1.6)[seg]
-    e = np.sin(np.pi * np.linspace(0, 1, n)) ** 0.8
-    ring = metal(1320, 0.5, 0.3) * 0.25
-    return fade(mix((out * e, 0, 1.3), (ring, 0, 1.0), (tone("pulse", 400, 1200, 0.45, 0.3, 0.25), 0, 0.25)))
-
-
 def sword_wave():
     f = sweep(2400, 600, 0.3, 0.6)
     x = osc("pulse", f, duty=0.125) * env_exp(len(f), 0.12)
@@ -237,48 +221,11 @@ def dash():
 
 # ----------------------------------------------------------------------------- shield & items
 
-def shield_up():
-    shink = highpass(noise_burst(0.08, 12000, 6000, 0.025), 2500)
-    ring = metal(1180, 0.25, 0.08) * 0.5
-    return mix((shink, 0, 0.6), (ring, 0.005, 0.6), (tone("sine", 220, 160, 0.08, 0.03), 0, 0.4))
-
-
 def shield_block():
     clang = metal(980, 0.6, 0.2) + metal(1530, 0.6, 0.15) * 0.7
     ping = note(midi("E6"), 0.05, "pulse", 0.25, a=0.001, d=0.1, s=0.2, r=0.15)
     thud = tone("sine", 180, 60, 0.12, 0.05)
     return mix((clang, 0, 0.7), (ping, 0, 0.3), (thud, 0, 0.7), (noise_burst(0.04, 8000, 2000, 0.01), 0, 0.6))
-
-
-def bow_draw():
-    n = seconds(0.3)
-    t = np.arange(n) / SR
-    f = 70 + 60 * (t / t[-1])
-    creak = osc("saw", f) * (0.55 + 0.45 * (np.sin(2 * np.pi * 38 * t) > 0))
-    creak = bandpass(creak, 400, 2600)
-    return fade(creak * np.linspace(0.2, 1, n) * env_adsr(n, 0.02, 0.1, 0.8, 0.05), 0.01, 0.03)
-
-
-def arrow_shoot():
-    twang = pluck(196, 0.35, 0.6)
-    n = seconds(0.25)
-    whoosh = bandpass(RNG.uniform(-1, 1, n), 1500, 6000) * env_exp(n, 0.06, 0.01)
-    return mix((twang, 0, 0.8), (whoosh, 0.02, 0.5))
-
-
-def arrow_hit():
-    thunk = tone("sine", 260, 70, 0.1, 0.04)
-    click = noise_burst(0.03, 4000, 1200, 0.008)
-    wobble = tone("tri", 330, 300, 0.15, 0.05, vib=0.08, vib_rate=40)
-    return mix((thunk, 0, 0.9), (click, 0, 0.6), (wobble, 0.01, 0.25))
-
-
-def bomb_place():
-    thud = tone("sine", 150, 70, 0.1, 0.04)
-    n = seconds(0.45)
-    hiss = highpass(RNG.uniform(-1, 1, n), 4500) * env_adsr(n, 0.05, 0.1, 0.5, 0.2, gate=seconds(0.25))
-    crackle = (RNG.uniform(0, 1, n) > 0.997) * RNG.uniform(-1, 1, n)
-    return mix((thud, 0, 0.9), (hiss, 0.06, 0.25), (lowpass(crackle, 6000), 0.06, 0.6))
 
 
 def explosion():
@@ -395,13 +342,6 @@ def switch_press():
     clunk = tone("sine", 220, 110, 0.1, 0.04)
     blip = note(midi("C6"), 0.05, "pulse", 0.25, a=0.001, d=0.05, s=0.3, r=0.05)
     return mix((click, 0, 0.7), (clunk, 0.005, 0.8), (blip, 0.04, 0.25))
-
-
-def push_block():
-    n = seconds(0.45)
-    g = sweep_lowpass(nes_noise(n, 2500), 700, 500) * env_adsr(n, 0.04, 0.1, 0.9, 0.08, gate=seconds(0.38))
-    g *= 0.6 + 0.4 * (RNG.uniform(0, 1, n) > 0.3)
-    return fade(lowpass(g, 1200))
 
 
 def brazier_light():
@@ -623,25 +563,6 @@ def start_game():
 
 
 # ----------------------------------------------------------------------------- Sunscar Temple
-
-def hook_fire():
-    """Sunhook launch: a spring thunk and the chain rattling out."""
-    thunk = tone("sine", 220, 90, 0.08, 0.03)
-    n = seconds(0.32)
-    t = np.arange(n) / SR
-    rattle = bandpass(RNG.uniform(-1, 1, n), 2500, 7000) * (np.sin(2 * np.pi * 34 * t) > 0.2) * env_exp(n, 0.2, 0.005)
-    return mix((thunk, 0, 0.8), (rattle, 0.01, 0.45), (metal(1800, 0.12, 0.04) * 0.3, 0, 1.0))
-
-
-def hook_clank():
-    return mix((metal(1400, 0.25, 0.07), 0, 0.6), (noise_burst(0.04, 5000, 1500, 0.01), 0, 0.5))
-
-
-def hook_latch():
-    """The hook bites into a post: a bright clack and a taut chain."""
-    return mix((metal(2100, 0.3, 0.06), 0, 0.55), (tone("sine", 300, 120, 0.08, 0.03), 0, 0.7),
-               (tone("tri", 900, 1300, 0.18, 0.08), 0.03, 0.2))
-
 
 def land():
     return mix((tone("sine", 140, 60, 0.1, 0.04), 0, 0.8), (noise_burst(0.08, 1800, 400, 0.03), 0, 0.35))

@@ -1,11 +1,11 @@
-"""From the 3D figure to pixels: every material has a short ramp of the mage's own colours, forms get dark lines where one covers another, the head is her own drawing."""
+"""From the 3D figure to pixels: every material has a short ramp of her own colours, forms get dark lines where one covers another, the head is her own drawing."""
 import math
 
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from mage_palette import GAME
+from colours import GAME
 from options import ART
 from outfits import O, STREAK
 from solid import MAT, SS, Cam, raster, shrink, unit

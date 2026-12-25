@@ -1,17 +1,15 @@
 class_name ElementHit
 extends RefCounted
-## What an element spell, or a sword or arrow imbued with a combo, does to a foe it hits.
-## Enemies call on_hit() after their armour checks (Enemy._spell_damage), like the old
-## weapon infusions, so every enemy and boss resolves it the same way.
+## What an element spell, or a blow with an element on her fists, does to a foe it hits.
+## Enemies call on_hit() after their armour checks (Enemy._spell_damage),
+## so every enemy and boss resolves it the same way.
 ## Reactions: wet doubles lightning damage, chill on a wet foe freezes it, fire thaws ice and
 ## dries the wet, water and ice put out burning. STUDIO.md "Element magic".
 const E := ElementSpells.E
-const TINT := preload("res://scripts/items/infusion.gdshader")
-static var _materials := {}
 
 var key: String
 var counts: Array[int]
-## Imbued sword or bow (false for the spell itself).
+## Carried by her fists (false for the spell itself).
 var imbue := false
 var secondary := false
 var heavy := false
@@ -54,73 +52,11 @@ func strike(foe: Enemy, damage: int, source: Node2D) -> void:
 	hb.free()
 
 
-## Tints the weapon in the combo's main colour while it is imbued.
-func apply_to(weapon: Hitbox) -> void:
-	weapon.infusion = self
-	var e := ElementSpells.dominant(key)
-	if not _materials.has(e):
-		var material := ShaderMaterial.new()
-		material.shader = TINT
-		material.set_shader_parameter(&"element", ElementSpells.COLORS[e])
-		_materials[e] = material
-	weapon.material = _materials[e]
-
-
 ## Called by the enemy after armour and invulnerability. Returns extra damage.
-func on_hit(foe: Enemy, weapon: Hitbox, _crystal_scale: float) -> int:
-	var status := ElementStatus.of(foe)
-	if GameMode.is_arena():
-		return _arena_hit(foe, weapon, status)
-	var extra := 0
-	var was_frozen := foe.frozen
-	var was_wet := status.wet > 0.0
-	if not secondary and foe.frozen and (key.contains("F") or key.contains("E") or key.contains("L") or (imbue and weapon.damage >= 4)):
-		FIELD.shatter(foe, key.contains("F"), key.contains("L"))
-		extra += 3
-	if not secondary and key.contains("L") and status.wet > 0.0 and not imbue:
-		FIELD.conduct(foe)
-	if imbue and counts[E.EARTH] > 0:
-		extra += 2
-	if counts[E.LIGHTNING] > 0 and status.wet > 0.0:
-		extra += weapon.damage + extra   # wet foes take double lightning damage
-		status.dry()
-		status.number_tag = "x2"
-	if counts[E.FIRE] > 0:
-		if was_frozen:
-			# fire melts the ice at once and sets the foe alight
-			status.thaw()
-			status.dry()
-			if counts[E.WATER] == 0:
-				status.ignite(1.0 + 2.0 * counts[E.FIRE])
-		elif counts[E.WATER] == 0:
-			if status.wet > 0.0:
-				status.dry()
-			else:
-				status.ignite(1.0 + 2.0 * counts[E.FIRE])
-	if not secondary and not was_frozen and ((counts[E.WATER] > 0 and status.burning > 0.0) or (counts[E.FIRE] > 0 and was_wet)):
-		FIELD.steam(foe)
-	if counts[E.WATER] > 0:
-		status.soak(6.0)
-	if counts[E.ICE] > 0:
-		status.put_out()
-		status.chill(chill)
-	if counts[E.LIGHTNING] > 0:
-		status.shock()
-		if imbue and key == "L":
-			status.jump_from(weapon.source, 2)
-	if stun > 0.0 and not ElementStatus.is_boss(foe):
-		foe._stun = maxf(foe._stun, stun)
-	status.last_element = ElementSpells.dominant(key)
-	if not secondary and status.burning > 0.0 and key.contains("F"):
-		FIELD.arm(foe)
-	if imbue:
-		preload("res://scripts/items/mayhem_weapon.gd").impact(weapon, foe, key)
-	return extra
-
-
 ## Only one primary reaction per contact. A burst can prime another foe but
-## cannot itself emit a burst or inherit the weapon's on-hit bonuses.
-func _arena_hit(foe: Enemy, weapon: Hitbox, st: ElementStatus) -> int:
+## cannot itself emit a burst or inherit the blow's on-hit bonuses.
+func on_hit(foe: Enemy, weapon: Hitbox, _crystal_scale: float) -> int:
+	var st := ElementStatus.of(foe)
 	st.credit(weapon.source)
 	if secondary:
 		st.can_spread = false

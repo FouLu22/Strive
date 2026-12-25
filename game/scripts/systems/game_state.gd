@@ -135,7 +135,7 @@ func award_mana_secret(id: StringName) -> bool:
 	return true
 
 
-## Sword hits, parries and perfect dodges feed magic.
+## Blows feed magic.
 func gain_mana(amount: float) -> void:
 	mana = minf(mana_capacity(), mana + maxf(amount, 0.0))
 
@@ -324,12 +324,9 @@ func give_item(item_id: StringName, count: int = 1) -> void:
 		equip_item(item_id)
 
 
-## Stack limit. The Big Quiver from the practice yard raises the arrow limit.
+## Stack limit.
 func max_count(item_id: StringName) -> int:
-	var cap := int(get_item(item_id).get("max_count", 99))
-	if item_id == &"arrows" and has_item(&"big_quiver"):
-		cap += 20
-	return cap
+	return int(get_item(item_id).get("max_count", 99))
 
 
 func item_count(item_id: StringName) -> int:
@@ -340,9 +337,6 @@ func item_count(item_id: StringName) -> int:
 func consume_item(item_id: StringName, count: int = 1) -> bool:
 	if item_count(item_id) < count:
 		return false
-	var arena := get_tree().get_first_node_in_group(&"element_arena")
-	if arena and arena.infinite_ammo:
-		return true
 	item_counts[String(item_id)] = item_count(item_id) - count
 	items_changed.emit()
 	return true
@@ -443,16 +437,11 @@ func _setup_input() -> void:
 	_bind(&"interact", [KEY_E, KEY_ENTER, KEY_C], [JOY_BUTTON_Y], [])
 	_bind(&"pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START], [])
 	_bind(&"debug_hitboxes", [KEY_F3], [], [])
-	_bind(&"use_item", [KEY_L, KEY_Q], [JOY_BUTTON_X], [])
-	_bind(&"kick", [KEY_L, KEY_Q], [JOY_BUTTON_X], [])   # arena, martial arts: items are not used there
-	_bind(&"item_cycle", [KEY_TAB], [JOY_BUTTON_RIGHT_SHOULDER], [])
-	_bind(&"magic", [KEY_F], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]])
+	_bind(&"kick", [KEY_L, KEY_Q], [JOY_BUTTON_X], [])
 	_bind(&"spell_left", [], [], [[JOY_AXIS_RIGHT_X, -1.0]])
 	_bind(&"spell_right", [], [], [[JOY_AXIS_RIGHT_X, 1.0]])
 	_bind(&"spell_up", [], [], [[JOY_AXIS_RIGHT_Y, -1.0]])
 	_bind(&"spell_down", [], [], [[JOY_AXIS_RIGHT_Y, 1.0]])
-	# Hold to raise the shield (needs the Leaf Shield).
-	_bind(&"shield", [KEY_U, KEY_V], [JOY_BUTTON_LEFT_SHOULDER], [[JOY_AXIS_TRIGGER_LEFT, 1.0]])
 	# Element magic (scripts/player/element_magic.gd): hold Space / F / RT and
 	# tap elements. These keys and buttons only mean elements while the hold is down.
 	_bind(&"element_hold", [KEY_SPACE, KEY_F], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]])

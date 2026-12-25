@@ -1,7 +1,6 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/kiana.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://assets/characters/kiana/kiana_frames.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/core/hurtbox.gd" id="4"]
 
 [sub_resource type="RectangleShape2D" id="body"]
@@ -25,8 +24,6 @@ polygon = PackedVector2Array(-8, -1, -6, -3, 0, -4, 6, -3, 8, -1, 6, 1, 0, 2, -6
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -22)
-sprite_frames = ExtResource("2")
-animation = &"idle_south"
 
 [node name="Body" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)

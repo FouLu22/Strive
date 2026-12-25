@@ -4,9 +4,8 @@ Plain JSON, edited by hand. `GameState` loads `items.json` at start. It is inclu
 (see the `include_filter` of the Web preset).
 
 ## items.json
-`id -> { name, description, kind, icon, equippable, stackable, max_count, price, shop_count, ammo }`
-- `equippable`: can sit in the HUD item slot (cycle with Tab / RB).
-- `stackable` + `max_count`: counted in `GameState.item_counts` (bombs, arrows, potions).
-- `ammo`: the HUD shows the count of that item (the bow shows arrows).
+`id -> { name, description, kind, icon, equippable, stackable, max_count, price, shop_count }`
+- `equippable`: `GameState.equip_item` accepts it. Nothing in the arena uses an equipped item.
+- `stackable` + `max_count`: counted in `GameState.item_counts` (potions).
 
-Code: `GameState.give_item(&"bomb", 5)`, `has_item`, `item_count`, `consume_item`, `equip_item`.
+Code: `GameState.give_item(&"potion", 1)`, `has_item`, `item_count`, `consume_item`, `equip_item`.

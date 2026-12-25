@@ -2,7 +2,7 @@
 (function () {
 const $ = i => document.getElementById(i), D = window.EM;
 const EL = {F: '#f0762c', I: '#9fe0f5', L: '#a06cf0', E: '#c99a5b', W: '#3f8fe8'}, ORDER = ['NW', 'N', 'NE', 'W', '', 'E', 'SW', 'S', 'SE'];
-const MODES = {forward: 'Forward', area: 'Area', sword: 'Sword', bow: 'Bow', reaction: 'Reaction'}, SPEED = [.1, .25, .5, 1, 1.5, 2], K = .62;
+const MODES = {forward: 'Forward', area: 'Area', reaction: 'Reaction'}, SPEED = [.1, .25, .5, 1, 1.5, 2], K = .62;
 const BG = {Sand: [203, 166, 102], Grass: [96, 134, 78], Dark: [30, 28, 44], Bright: [232, 226, 210], Grey: [110, 110, 110]};
 if (!D || !D.anims.length) { $('wrap').innerHTML = '<p id="empty">No animation data found. Run tools/build_gallery.py once, then open this page again.</p>'; return; }
 const S = {a: D.anims[0], dir: 'E', all: false, scale: 2, speed: 3, play: true, t: 0, part: '', off: new Set(), bg: 'Sand', tier: 0};

@@ -1,12 +1,10 @@
 # Credits
 
-- Enemy sprites and the oldest Kiana sprites: generated with PixelLab (pixellab.ai) for this project.
-  Both are being replaced by our own drawings.
-- Visual effects, ground pools, element icons and arena scenery: drawn for this project in code
+- Enemy sprites: generated with PixelLab (pixellab.ai) for this project. They are being replaced by our own drawings.
+- Kiana, visual effects, ground pools, element icons and arena scenery: drawn for this project in code
   (`tools/vfx/elemental_mayhem`, `tools/make_element_art.py`). Until 2026-12-25 some effects were
   sheets from pixelfx.io (MIT, by Patch); none of them is left in the game.
-- Weather and particle textures (`assets/vfx/particles/`), Kiana sword effects (`assets/vfx/kiana/`,
-  `tools/make_kiana_vfx.py`), flash shader: made for this project.
+- Weather and particle textures (`assets/vfx/particles/`), flash shader: made for this project.
 - UI fonts: **Kiana Clean 12** (body) and **Kiana Round 16** (titles), drawn for this project by
   `tools/make_ui_fonts.py`.
 - UI art (hearts, Glimmer, keys, item icons, touch buttons): drawn for this project
@@ -15,7 +13,7 @@
   (`tools/make_music.py`, `tools/make_sfx.py`, `tools/audio_synth.py`); no samples or third-party
   recordings. Released as **CC0 1.0** (public domain dedication),
   https://creativecommons.org/publicdomain/zero/1.0/
-  Tracks (`assets/audio/music/`): forest, shrine, boss (Gorrak the Goblin Chief). 69 sound effects in `assets/audio/sfx/`.
+  Tracks (`assets/audio/music/`): forest, shrine, boss (Gorrak the Goblin Chief). 84 sound effects in `assets/audio/sfx/`.
 - Monster designs: the 8 enemies and 4 bosses in `assets/characters/enemies/fury/`,
   `scenes/enemies/fury/` and `scripts/enemies/fury/` are remakes of the enemies and bosses of
   **fury-survivors** (https://github.com/FouLu22/fury-survivors), MIT License,

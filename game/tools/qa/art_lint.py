@@ -31,9 +31,7 @@ SPRITE_DIRS = ("game/assets/characters/", "game/assets/items/", "game/assets/pro
 KNOWN_DEBT = {
     "game/assets/ui/icons/lantern.png", "game/assets/ui/touch_button.png",
     "game/assets/ui/touch_button_pressed.png", "game/assets/ui/touch_stick_base.png",
-    "game/assets/ui/touch_stick_knob.png", "game/assets/vfx/kiana/charge-glow/sheet.png",
-    "game/assets/vfx/kiana/kiana-slash/sheet.png", "game/assets/vfx/kiana/kiana-spin/sheet.png",
-    "game/assets/vfx/kiana/sword-wave/sheet.png", "game/assets/vfx/particles/glow3.png",
+    "game/assets/ui/touch_stick_knob.png", "game/assets/vfx/particles/glow3.png",
     "game/assets/vfx/particles/glow5.png", "game/assets/vfx/particles/petal.png",
     "game/assets/vfx/particles/puff.png", "game/assets/vfx/particles/rain.png",
     "game/assets/vfx/particles/snow.png", "game/assets/vfx/particles/splash.png",

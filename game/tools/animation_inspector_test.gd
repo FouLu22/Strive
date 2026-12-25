@@ -1,14 +1,14 @@
 extends SceneTree
 ## The Animation Inspector (scenes/ui/animation_inspector.gd): opened from the Arena menu with the
 ## pad, then every clip of Kiana and of every enemy in all eight directions, frame stepping,
-## playback speeds, transitions and the weapon guide.
+## playback speeds and transitions.
 ##   xvfb-run godot --path game --fixed-fps 60 --script res://tools/animation_inspector_test.gd -- /tmp/inspector
 ## Prints "ANIMATION INSPECTOR TEST PASS" / "ANIMATION INSPECTOR TEST FAIL: ...".
 
 ## Everything the fight can play. A clip that loses its art shows up here.
-const CORE := ["idle", "walk", "run", "dash", "attack", "sword slash_1", "sword slash_2", "sword slash_3",
-		"charge", "spin", "sword spin", "shield", "shield_walk", "bow", "bow (new)", "hook", "hurt", "cast_queue", "cast_hold",
-		"cast_charge", "cast_forward", "cast_area", "cast_raise", "imbue_sword", "imbue_bow"]
+const CORE := ["idle", "ready", "walk", "run", "sprint", "start", "run_start", "turn", "run_turn", "stop", "run_stop", "dash", "dash_end",
+		"jab", "cross", "spin_kick", "hurt", "death", "respawn", "self_shock", "cast_queue", "cast_hold",
+		"cast_charge", "cast_forward", "cast_area", "cast_raise"]
 var out_dir := ""
 var _fails: Array[String] = []
 var main: Node
@@ -92,6 +92,7 @@ func _run() -> void:
 	print("  Kiana's clips: ", ", ".join(tool.actions))
 	for what in CORE:
 		_check(tool.actions.has(what), "Kiana has '%s'" % what)
+	_check(tool.actions.size() == CORE.size(), "and nothing else (%d clips)" % tool.actions.size())
 	tool.playing = false
 	var drawn := 0
 	var missing: Array[String] = []
@@ -119,10 +120,10 @@ func _run() -> void:
 		var own := range(8).filter(func(d): return tool.is_authored(what, d)).size()
 		if own < 8:
 			borrowed.append("%s %d" % [what, own])
-			_check(own >= 4 or what == "item_get", "%s has at least the four main directions" % what)
+			_check(own >= 4, "%s has at least the four main directions" % what)
 	print("  clips with fewer than eight drawn directions: ", ", ".join(borrowed))
 	# Each facing asks for its own clip.
-	for what in ["idle", "sword slash_1", "sword slash_2", "sword slash_3", "sword spin", "bow (new)", "cast_forward"]:
+	for what in ["idle", "jab", "cross", "spin_kick", "cast_forward"]:
 		_show(what)
 		var names := {}
 		for d in 8:
@@ -130,23 +131,18 @@ func _run() -> void:
 		_check(names.size() == 8, "%s has eight clips of its own" % what)
 
 	# Frame by frame, both ways, and round.
-	_show("sword slash_1")
+	_show("jab")
 	tool.aim = 0
 	tool.restart()
 	var count: int = tool._count()
 	for i in range(1, count):
 		tool.step(1)
-		_check(tool.frame == i, "sword frame %d" % (i + 1))
+		_check(tool.frame == i, "jab frame %d" % (i + 1))
 	tool.step(1)
 	_check(tool.frame == 0, "and round to frame 1")
 	tool.step(-1)
 	_check(tool.frame == count - 1, "back to the last")
 	_check(not tool.playing, "stepping pauses")
-	var blades := {}
-	for i in count:
-		blades[tool.weapon(tool.clip_for("sword slash_1", 0), i)] = true
-	_check(blades.size() > 2, "the weapon guide follows the blade (%d places)" % blades.size())
-
 	# Speeds: the same clip takes four times as long at 25%.
 	tool.playing = true
 	_show("walk")
@@ -163,7 +159,7 @@ func _run() -> void:
 
 	# A transition plays the first clip, then the second, then repeats.
 	tool.speed = 3
-	_show("sword slash_1")
+	_show("jab")
 	tool.next_action = tool.actions.find("idle")
 	tool.restart()
 	var seen := []
@@ -171,7 +167,7 @@ func _run() -> void:
 		if seen.is_empty() or seen[-1] != tool.current():
 			seen.append(tool.current())
 		await process_frame
-	_check(seen.size() >= 3 and seen.slice(0, 3) == ["sword slash_1", "idle", "sword slash_1"], "transition %s" % [seen])
+	_check(seen.size() >= 3 and seen.slice(0, 3) == ["jab", "idle", "jab"], "transition %s" % [seen])
 	tool.playing = false
 	tool.restart()
 	for i in count:
@@ -180,11 +176,11 @@ func _run() -> void:
 	tool.next_action = -1
 
 	await _frames(2)
-	await _shot("01_sword_east")
+	await _shot("01_jab_east")
 	tool.aim = tool.ALL
 	_show("walk")
 	await _shot("02_walk_all")
-	for name_ in ["bow", "spin", "cast"]:
+	for name_ in ["cross", "spin_kick", "cast_area"]:
 		if _show(name_):
 			tool.frame = mini(3, tool._count() - 1)
 			tool._refresh()

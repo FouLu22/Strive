@@ -5,7 +5,7 @@ extends Node2D
 ## once the box is closed. Used by chests, Pieces of Heart, Heart Containers, small
 ## keys, the Big Key and dungeon items; small pickups (Glimmers, arrows, hearts) skip it.
 ##
-##   var ig := ItemGet.play(self, icon_texture, "You got the Sunhook! ...")
+##   var ig := ItemGet.play(self, icon_texture, "You got the Glow Lantern! ...")
 ##   await ig.finished
 ##
 ## The game is paused for the whole moment (enemies freeze), so everything that has to

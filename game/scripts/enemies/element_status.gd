@@ -3,7 +3,6 @@ extends Node
 ## Wet, burning, chilled, frozen and shocked on one enemy, added the first time an element
 ## hits it. Freezing uses Enemy._freeze(); after a boss thaws
 ## it cannot be frozen again for FREEZE_IMMUNITY seconds (chill still slows it).
-const INFUSION := preload("res://scripts/items/weapon_infusion.gd")
 const REACTION := preload("res://scripts/vfx/directional_reactions.gd")
 const WET_TINT := Color(0.62, 0.8, 1.35)
 const CHILL_TIME := 3.0
@@ -164,7 +163,7 @@ func chill(stacks: int) -> void:
 	if foe.frozen:
 		return
 	if _was_frozen and is_boss(foe):
-		# This same hit just broke the ice: an icy sword must not close it again.
+		# This same hit just broke the ice: an icy blow must not close it again.
 		immune = FREEZE_IMMUNITY
 	var freeze := chilled > 0.0 or wet > 0.0 or stacks >= 2
 	chilled = CHILL_TIME
@@ -306,9 +305,19 @@ func _physics_process(delta: float) -> void:
 				var buffs := support()
 				if buffs:
 					buffs.metrics.dot += 1
-			INFUSION.secondary_hit(foe, foe.global_position, 1)
+			_burn()
 		if burning <= 0.0:
 			put_out()
+
+
+## One tick of burning: plain damage, with the enemy's normal armour, reactions and death.
+func _burn() -> void:
+	var hit := Hitbox.new()
+	hit.damage = 1
+	hit.knockback = 0.0
+	hit.position = foe.global_position
+	foe._on_hurt(hit)
+	hit.free()
 
 
 func show_mud() -> void:

@@ -212,7 +212,7 @@ def tree(s, x, y, flip):
     rock.stand(s, int(root[0] - rock.w / 2), int(root[1] + 17 - rock.h), .5)
     s.meadow(np.hypot((s.xx - root[0]) / 28, (s.yy - root[1] + 2) / 8) < 1, .6)
     props.tree_trunk(flip).stand(s, root[0] - (52 if flip > 0 else 98), root[1] - 126, 1)
-    # Blossom on the tips of the branches. It belongs to the painting: in front it would hide the mage in the corner.
+    # Blossom on the tips of the branches. It belongs to the painting: in front it would hide Kiana in the corner.
     s.foliage([(x + 12 * flip, y - 1, 20, 13), (x + 30 * flip, y - 16, 20, 15)], "bloom", "bloom", .085, 1, .6, .5, .1)
 
 

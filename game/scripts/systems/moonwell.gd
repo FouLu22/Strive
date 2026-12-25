@@ -229,9 +229,6 @@ func _spells(lamps: PackedVector4Array, tints: PackedVector4Array) -> void:
 			var wide := clampf(maxf(box.size.x, box.size.y) * 0.55 + 38.0, 46.0, 150.0) * 2.0
 			var force := (1.25 if bright else 0.7) * (0.55 if key.count("E") * 2 > key.length() else 1.0)
 			found.append([force * wide, _art(part.to_global(box.get_center() + Vector2(0, box.size.y * 0.2))), wide, mixed(key), force])
-	for blade: Node2D in [_blade()]:
-		if blade:
-			found.append([170.0, _art(blade.global_position), 170.0, mixed(blade.key), 0.75])
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	found = found.slice(0, LIGHTS - 1)
 	# Many small parts of one spell, such as the links of a bolt, share the light of one.
@@ -251,13 +248,6 @@ func _spells(lamps: PackedVector4Array, tints: PackedVector4Array) -> void:
 	else:
 		_rune = _rune.lerp(REST, 0.03)
 		_power = move_toward(_power, 0.35, 0.02)
-
-
-func _blade() -> Node2D:
-	var hero := get_tree().get_first_node_in_group(&"player")
-	var rack: Node = hero.get(&"arsenal") if hero else null
-	var blade: Node2D = rack.blade if rack else null
-	return blade if blade and blade.is_inside_tree() and blade.visible_now() else null
 
 
 static func mixed(key: String) -> Color:

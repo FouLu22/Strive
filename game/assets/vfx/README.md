@@ -33,9 +33,6 @@ drawn directions, so don't scale, turn, tint or speed up what `spawn` returns.
 To change one, edit its function in `combat.py`, then in `source/` run `python export.py combat reaction`
 and from the repo root `python scripts/pack_builder.py reactions/combat --replace`.
 
-The old sword's hit shapes are sheets in `assets/vfx/kiana/`, made by `tools/make_kiana_vfx.py`: active
-frames are alpha 255, leftover sparkles alpha < 128, so opaque pixels = hit area.
-
 Particle presets (our own 1x textures in `assets/vfx/particles/`), spawned the same way:
 `dust` (dash/landing), `sparks`, `grass-cut`, `goo` (slime death), `water-drops`, `sparkle`, `heal-sparkle`,
 and loops `embers`, `burn`, `poison-bubbles`.

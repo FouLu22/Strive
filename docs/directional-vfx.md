@@ -14,7 +14,6 @@ external JSON path and GODOT to the 4.8 executable. In PowerShell run
 ```powershell
 python scripts/pack_directional.py "$ZIP" --report "$REPORT"
 python scripts/directional_cues.py "$ZIP"
-python scripts/import_mayhem_poses.py "$ZIP"
 & $GODOT --headless --path game --import
 ```
 
@@ -25,7 +24,8 @@ the [builder](../game/tools/vfx/elemental_mayhem/README.md) for new effects. Sou
 
 ## Coverage
 
-All keys below have forward, area, sword and bow catalogs and retain their live
+The sword and bow catalogs, `WeaponAura` and the poses made for them were removed with the weapons on 2026-12-25; the
+numbers below still count them. All keys below have forward and area catalogs and retain their live
 sigils. Every row received the same 26 captures per key, including eight headings
 each for forward, sword and bow, one area and one sigil.
 

@@ -5,15 +5,15 @@ and assets supplied by other teams. The Lead Designer decides changes in style.
 
 ## Style rule (Lead Designer, binding)
 
-**The game uses [Version C](../docs/visual-rebirth.md).** Compare all new assets
-with the mage at 960×540 in Godot. Use 128×128 cells with feet at (64, 108)
-for the player. Keep weapons and magic on separate layers. The character and
-courtyard masters in the builder are approved design references. Scenery for a new arena
+**The game uses the [arena's art direction](../docs/visual-rebirth.md) (Version C).** Compare all new assets
+with Kiana at 960×540 in Godot. Her cells are square with her feet 44 pixels under the middle.
+Keep magic on separate layers. Her heads and the
+courtyard master in the builder are approved design references. Scenery for a new arena
 follows [GUIDE_ENVIRONMENT.md](tools/vfx/elemental_mayhem/source/GUIDE_ENVIRONMENT.md).
 
-**Art still in the earlier Kiana v2 style** — Only create or use art that exactly matches the current art style and fidelity of
+**Art still in the earlier style** (enemies, tiles, props) — Only create or use art that exactly matches the current art style and fidelity of
 the game: the same pixel resolution, sprite size, palette, outline style, shading
-and proportions as Kiana and the existing tiles. This applies to every task unless
+and proportions as its neighbours and the existing tiles. This applies to every task unless
 the Lead Designer states in that task that they want something different.
 
 - Draw new effects, character animations and enemy animations with the
@@ -29,17 +29,17 @@ the Lead Designer states in that task that they want something different.
 - Compare each new asset side by side with existing art at native scale before using it,
   and redo anything that doesn't match. A mismatch is a **revise** verdict, never ready.
 
-The original Kiana v2 reference style, as measured in the repo:
+The earlier style, as measured in the repo:
 
 | Trait | Reference |
 | --- | --- |
 | Resolution | 480×270 viewport, nearest filtering, integer scaling. No sub-pixel or smoothed art. |
-| Characters | 48×48 transparent canvas; adults about 44 px tall (Kiana's south frame spans rows 1–47, about 28 px wide), feet on row 47. |
+| Characters | 48×48 transparent canvas; adults about 44 px tall, feet on row 47. |
 | Tiles | 16×16 grid. The arena's painted scene lies over them. |
-| Palette | Limited, hand-picked colours: Kiana uses about 40 colours. Fully opaque or fully transparent pixels only, no partial alpha or anti-aliased edges. |
+| Palette | Limited, hand-picked colours, about 40 for a character. Fully opaque or fully transparent pixels only, no partial alpha or anti-aliased edges. |
 | Outline | Selective dark outline in near-black navy (around `#00000F` to `#0D0C20`), not pure black and not on every edge. |
 | Shading | Low top-down view, compact shadow shapes, two to four ramp steps per material, small crisp highlights. No gradients, dithering noise or painterly blending. |
-| Proportions | Match the [reference lineup](#reference-lineup): Kiana v2. |
+| Proportions | Match the enemies beside it and the [reference](#reference). |
 
 ## Element magic effects
 
@@ -76,13 +76,13 @@ The [vfx skill](../.claude/skills/vfx/SKILL.md) has the steps from script to gam
 These images broke the measurable rules before `art_lint.py` existed (2026-12-18). The lint warns
 instead of failing on them, so a small fix isn't blocked; redraw them to the rule when they're next
 touched and remove them from `KNOWN_DEBT` in the lint. Partial alpha: `ui/icons/lantern.png`, the four `ui/touch_*` images,
-`vfx/kiana/*/sheet.png` and `vfx/particles/*`.
+and `vfx/particles/*`.
 
-## Reference lineup
+## Reference
 
-![Kiana](assets/characters/kiana/rotations/south.png)
+![Kiana at game size](tools/vfx/elemental_mayhem/source/kiana/idle/S/frame_000.png)
 
-**Kiana v2** is the reference. Match the low top-down view, selective
+**Kiana as she is in the arena** is the reference. Match the low top-down view, selective
 dark outlines, compact shadow shapes and small, crisp highlights. Give each
 character a distinct silhouette and palette. Reserve Kiana's costume for her.
 
@@ -97,7 +97,7 @@ character a distinct silhouette and palette. Reserve Kiana's costume for her.
 
 | Asset | What to check |
 | --- | --- |
-| Humanoids | Compare at native size with the lineup. Adult figures are about 44 px tall on 48×48 transparent canvases. Grounded feet reach row 47. Pad shorter characters. |
+| Humanoids | Compare at native size with Kiana. Adult figures are about 44 px tall on 48×48 transparent canvases. Grounded feet reach row 47. Pad shorter characters. |
 | Enemies and animation | Compare against Kiana in the encounter. Inspect every requested direction and play each loop. Check consistent scale, foot contact, purposeful movement, readable anticipation, clipping and loop seams. |
 | Props and terrain | Compare with the arena's scenery. Align to the 16 px grid, inspect repeated tiles for seams and walk Kiana behind tall props to check overlap. |
 | UI and effects | Compare with the HUD and nearby effects at 480×270. Verify text and silhouettes stay legible on light and dark terrain, including during motion. |

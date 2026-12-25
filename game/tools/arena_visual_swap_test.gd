@@ -65,7 +65,7 @@ func _run() -> void:
 	quit(0 if _fails.is_empty() else 1)
 
 
-## Walk into a wall, then sword, dash, bow and shield against a wolf, a boar and a slime.
+## Walk into a wall, then punches, kicks, a dash and burning fists against a wolf, a boar and a slime.
 func _fight(label: String) -> Array:
 	var old: Node = main.player
 	load("res://scripts/systems/arena_mode.gd").encounter = {}
@@ -81,22 +81,22 @@ func _fight(label: String) -> Array:
 	seed(7)
 	for spot in [[2, Vector2(200, 110)], [3, Vector2(330, 120)], [0, Vector2(130, 150)]]:
 		arena.spawn_practice(spot[0], spot[1])
-	hero.arsenal.conjure("F")
+	hero.arts.imbue("F")
 	hero.global_position = Vector2(60, 150)
 	var script := {5: "move_left", 40: "-move_left", 45: "move_right", 90: "-move_right", 92: "attack", 104: "attack",
-			116: "attack", 150: "dash", 180: "attack", 220: "attack", 260: "attack", 330: "-attack",
-			340: "move_up", 400: "-move_up", 410: "attack", 440: "attack"}
+			116: "kick", 150: "dash", 180: "attack", 220: "attack", 260: "attack", 330: "-attack",
+			340: "move_up", 400: "-move_up", 410: "kick", 440: "attack"}
 	var log := []
 	for t in 480:
 		if t in [163,230,390]:
-			hero.arsenal.conjure({163:"W",230:"E",390:"L"}[t])
+			hero.arts.imbue({163: "", 230: "F", 390: ""}[t])
 		if script.has(t):
 			var act: String = script[t]
 			if act.begins_with("-"):
 				Input.action_release(act.substr(1))
 			else:
 				Input.action_press(act)
-				if act in ["attack", "dash", "use_item"] and t != 260:
+				if act in ["attack", "kick", "dash"] and t != 260:
 					(func():
 						await _frames(2)
 						Input.action_release(act)).call()

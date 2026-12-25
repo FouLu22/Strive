@@ -1,8 +1,8 @@
 """Elemental Mayhem builder: draws the spells and writes the game files.
 
 python build.py                    this help and the list of spells
-python build.py FFF                one spell, all four modes
-python build.py FFF sword          one spell, one mode (forward, area, sword or bow)
+python build.py FFF                one spell, both modes
+python build.py FFF area           one spell, one mode (forward or area)
 python build.py combustion         one reaction
 python build.py all                everything (takes hours)
 python build.py check              checks everything that has been drawn
@@ -11,7 +11,7 @@ Results: spells/ and reactions/ (game files), previews/ (GIFs and gallery.html),
 import glob, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(ROOT, 'source'); TOOLS = os.path.join(ROOT, 'tools')
-MODES = ('forward', 'area', 'sword', 'bow')
+MODES = ('forward', 'area')
 NAMES = json.load(open(os.path.join(TOOLS, 'spell_list.json'), encoding='utf8'))
 REACTIONS = sorted(n for n in (os.path.basename(p)[:-3] for p in glob.glob(os.path.join(SRC, 'spells', '*.py'))) if n.islower())
 
@@ -32,7 +32,7 @@ def jobs(key, mode=None):
     if key in REACTIONS: return [(key, 'reaction')]
     if key not in NAMES: sys.exit(f'Unknown spell or reaction: {key}. Run "python build.py" for the list.')
     if mode and mode not in MODES: sys.exit(f'Unknown mode: {mode}. Use one of: {", ".join(MODES)}.')
-    return [(key if m in ('forward', 'area') else f'{key}_{m}', m) for m in ((mode,) if mode else MODES)]
+    return [(key, m) for m in ((mode,) if mode else MODES)]
 
 
 def main():

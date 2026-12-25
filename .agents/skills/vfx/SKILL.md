@@ -11,8 +11,7 @@ enemies, tiles, props and UI are not effects: use the pixel-art skill for those.
    install the builder's `requirements.txt` in it.
 2. **Reuse first**: `python build.py` lists the 38 spells and 14 reactions. If one fits, play or
    adjust it.
-3. **Read the rules**: `source/GUIDE_DIRECTIONAL.md`, plus `GUIDE_AREA.md` for areas and reactions or
-   `GUIDE_WEAPONS.md` for sword and bow. They hold what the Lead Designer sent back before.
+3. **Read the rules**: `source/GUIDE_DIRECTIONAL.md`, plus `GUIDE_AREA.md` for areas and reactions. They hold what the Lead Designer sent back before.
 4. **Draw**: copy the closest script in `source/spells/` (the README says which) and take colours and
    materials from `source/lib/` (`mats.py`, `fire8.py`, `sim.py`, `arc.py`). Scripts share code: before
    you edit an existing one or `lib/`, grep who imports it, because every spell that does changes too.

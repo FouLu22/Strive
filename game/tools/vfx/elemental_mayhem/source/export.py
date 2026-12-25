@@ -16,8 +16,6 @@ from multiprocessing import Pool
 from dirs import *
 from slot import Slot, calm
 
-MODES = {'forward': 'forward', 'area': 'area', 'sword': 'sword', 'bow': 'bow'}
-
 
 def spec(M, anim, phase): p = M.ANIMS[anim]['phases'][phase]; n, ms, loop = p[:3]; ms = list(ms) if isinstance(ms, (list, tuple)) else [ms] * n; assert len(ms) == n, (M.ID, anim, phase); return n, ms, bool(loop), len(p) > 3
 
@@ -53,7 +51,7 @@ def write(M, anim, dn, phase, res, seam):
         if all(i == v[0] for i in v): A[k] = v[0]
         else: moving[k] = v
     d = Dir(dn if dn != 'any' else 'E'); m = dict(M.meta(anim, d, phase)); ev = [dict({'frame': e[0], 'time_ms': sum(ms[:e[0]]), 'type': e[1]}, **(e[2] if len(e) > 2 else {})) for e in m.pop('events', [])]; own = m.pop('depth', {}); origin = m.pop('origin', a.get('origin', 'caster_feet'))
-    J = {'schema_version': 1, 'spell_id': M.ID, 'name': M.NAME, 'tier': M.TIER, 'mode': a.get('mode', MODES.get(anim, anim)), 'animation': anim, 'category': a.get('kind'), 'direction': dn if dn != 'any' else None, 'direction_vector': [round(v, 4) for v in DIRS[dn]] if dn != 'any' else None, 'direction_independent': dn == 'any', 'phase': phase,
+    J = {'schema_version': 1, 'spell_id': M.ID, 'name': M.NAME, 'tier': M.TIER, 'mode': a.get('mode', anim), 'animation': anim, 'category': a.get('kind'), 'direction': dn if dn != 'any' else None, 'direction_vector': [round(v, 4) for v in DIRS[dn]] if dn != 'any' else None, 'direction_independent': dn == 'any', 'phase': phase,
          'canvas': {'width': int(x1 - x0), 'height': int(y1 - y0)}, 'pixel_scale': 1, 'frame_count': n, 'frame_durations_ms': ms, 'total_ms': sum(ms), 'loop': {'enabled': loop, 'start_frame': 0, 'end_frame_inclusive': n - 1} if loop else {'enabled': False}, 'origin': origin, 'anchors': A, 'anchors_per_frame': moving,
          'layers': [{'id': k, 'blend': LAYERS[k][0], 'depth': own.get(k, LAYERS[k][1]), 'order': LAYERS[k][2], 'files': f'{k}/frame_%03d.png'} for k in names], 'events': ev, 'contact_frames': [e['frame'] for e in ev if 'contact' in e['type']], 'impact_frames': [e['frame'] for e in ev if 'impact' in e['type']], 'damage_frames': [e['frame'] for e in ev if 'damage' in e['type']],
          'ground_footprint': m.pop('ground_footprint', None), 'collision': m.pop('collision', None), 'mirrored_from': None, 'next_phase': m.pop('next', None)}; J.update(m)

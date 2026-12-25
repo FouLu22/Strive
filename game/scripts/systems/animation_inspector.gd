@@ -34,12 +34,10 @@ func prepare(menu: Control, lab: Node) -> void:
 		var key := String(name)
 		var heading := -1
 		for i in [1, 3, 5, 7, 0, 2, 4, 6]:
-			for suffix in ["_" + String(Kiana.DIRS[i]), "_" + Kiana.MAGIC_DIRS[i]]:
-				if key.ends_with(suffix):
-					key = key.trim_suffix(suffix)
-					heading = i
-					break
-			if heading >= 0:
+			var suffix := "_" + String(Kiana.DIRS[i])
+			if key.ends_with(suffix):
+				key = key.trim_suffix(suffix)
+				heading = i
 				break
 		if hero.sprite.sprite_frames.get_frame_count(name) == 0:
 			continue
@@ -47,12 +45,6 @@ func prepare(menu: Control, lab: Node) -> void:
 			_clips[key] = {}
 			actions.append(key)
 		_clips[key][heading] = name
-	if _clips.has("magic_spin"):   # not in the martial artist's library
-		_clips["charge_hold"] = _clips["magic_spin"]
-		actions.insert(0, "charge_hold")
-	if _clips.has("charge_walk"):
-		actions.erase("charge_walk")
-		actions.insert(1, "charge_walk")
 	action = clampi(action, 0, actions.size() - 1)
 	var controls := VBoxContainer.new()
 	controls.custom_minimum_size.x = 174
@@ -103,8 +95,6 @@ func prepare(menu: Control, lab: Node) -> void:
 	_detail = UIStyle.label("", UIStyle.MUTED)
 	legend.add_child(_detail)
 	legend.add_child(UIStyle.label("Feet", Color.GREEN))
-	legend.add_child(UIStyle.label("Grip", Color.CYAN))
-	legend.add_child(UIStyle.label("Tip", Color.GOLD))
 	_select()
 
 
@@ -115,9 +105,6 @@ func _copy(preview: Control, hero: Kiana, x: int) -> AnimatedSprite2D:
 	copy.scale = hero.sprite.scale * 2
 	copy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	preview.add_child(copy)
-	if GameMode.is_arena() and not hero.is_martial():
-		preload("res://scripts/player/arena_gear.gd").mount(copy)
-		preload("res://scripts/player/hero_full.gd").mount(copy)
 	return copy
 
 
@@ -126,10 +113,6 @@ func _anchors() -> void:
 		var ground: Vector2 = spr.position + Vector2(0, 44)
 		_marks.draw_line(ground - Vector2(46, 0), ground + Vector2(46, 0), UIStyle.MUTED)
 		_marks.draw_circle(ground, 2, Color.GREEN)
-	var blade := Kiana.STEEL.blade(pose)
-	if blade != Vector4.ZERO:
-		_marks.draw_circle(Vector2(174, 100) + Vector2(blade.x, blade.y) * 2, 2, Color.CYAN)
-		_marks.draw_circle(Vector2(174, 100) + Vector2(blade.z, blade.w) * 2, 2, Color.GOLD)
 
 
 func _picker(menu: Control, column: Control, change: Callable) -> Button:
@@ -169,8 +152,6 @@ func _refresh() -> void:
 
 
 func _count() -> int:
-	if actions[action] == "charge_hold":
-		return 1
 	return pose.sprite_frames.get_frame_count(pose.animation)
 
 

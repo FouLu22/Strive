@@ -60,7 +60,7 @@ static func release(player: Node2D, key: String, dir: Vector2, mode := "forward"
 	var element := ElementSpells.dominant(key)
 	Audio.sfx(CAST[element], 1.35 - tier * 0.16, -8.0 + tier)
 	if tier > 1:
-		Audio.sfx(&"shield_up" if mode == "imbue" else &"dash", 1.3 - tier * 0.2, -11.0)
+		Audio.sfx(&"dash", 1.3 - tier * 0.2, -11.0)
 	return clip
 
 

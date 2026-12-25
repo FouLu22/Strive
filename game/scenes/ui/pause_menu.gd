@@ -11,7 +11,6 @@ var _current_page: String = ""
 var _settings_box: VBoxContainer
 var _status: Label
 var _summary: VBoxContainer
-var _controls: VBoxContainer
 var _was_paused: bool = false
 var _combo_box: VBoxContainer
 var _combo_group := 0
@@ -173,10 +172,7 @@ func _build_arena_pages(center: CenterContainer) -> void:
 	arena_inspector.setup()
 	var controls := _page("controls", "Controls", center)
 	controls.add_theme_constant_override("separation", 3)
-	_controls = VBoxContainer.new()
-	_controls.add_theme_constant_override("separation", 3)
-	controls.add_child(_controls)
-	_fill_controls()
+	ControlsList.fill(controls)
 	_back_row(controls)
 
 
@@ -274,9 +270,8 @@ func _fill_summary() -> void:
 	if trials.is_running():
 		what = CombatTrials.TRIALS[trials.current].name
 	var on := PackedStringArray()
-	for tool in [["Invincible", trials.infinite_player], ["Infinite ammunition", trials.infinite_ammo],
-			["Infinite enemy health", trials.infinite_enemy], ["Enemy AI frozen", Enemy.ai_frozen],
-			["No cooldowns", ElementMagic.no_cooldowns], ["Slow motion", trials.game_speed != 1.0]]:
+	for tool in [["Invincible", trials.infinite_player], ["Infinite enemy health", trials.infinite_enemy],
+			["Enemy AI frozen", Enemy.ai_frozen], ["No cooldowns", ElementMagic.no_cooldowns], ["Slow motion", trials.game_speed != 1.0]]:
 		if tool[1]:
 			on.append(tool[0])
 	for pair in [["Encounter", what], ["Enemies left", str(ArenaDiagnostics.enemy_count(get_tree()))],
@@ -292,14 +287,6 @@ func _wrapped(text: String, color: Color) -> Label:
 	return l
 
 
-## Filled at every opening: the arena's fighting style decides what the buttons do.
-func _fill_controls() -> void:
-	for old in _controls.get_children():
-		_controls.remove_child(old)
-		old.queue_free()
-	ControlsList.fill(_controls, ControlsList.arena_rows())
-
-
 func _show_page(id: String) -> void:
 	_current_page = id
 	for p in _pages:
@@ -308,8 +295,6 @@ func _show_page(id: String) -> void:
 		_fill_summary()
 	elif id == "settings":
 		_fill_settings()
-	elif id == "controls":
-		_fill_controls()
 	elif id == "combos":
 		_fill_combos()
 	elif id == "arena":
@@ -469,7 +454,7 @@ func _fill_combos() -> void:
 		_first_button(_combo_box).grab_focus())
 	group.custom_minimum_size.x = 110
 	var mode := _menu_button(top, "", func(): pass)
-	var refresh := func(): mode.text = "Cast: %s  >" % ["Forward", "Around", "Conjure", "Self"][_preview_mode]
+	var refresh := func(): mode.text = "Cast: %s  >" % ["Forward", "Around", "On her fists", "Self"][_preview_mode]
 	refresh.call()
 	mode.pressed.connect(func():
 		_preview_mode = (_preview_mode + 1) % 4
@@ -589,7 +574,7 @@ func _fill_lab() -> void:
 	for key in lab.keys:
 		names.append("%s   %s" % [key, ElementSpells.spell_name(key)])
 	_lab_pick(left, lab, "spell", names)
-	_lab_pick(left, lab, "mode", lab.arsenal_modes())
+	_lab_pick(left, lab, "mode", lab.MODES)
 	_lab_pick(left, lab, "aim", lab.DIRECTIONS)
 	_lab_pick(left, lab, "cycle", lab.LOOPS)
 	_lab_pick(left, lab, "speed", ["Speed 25%", "Speed 50%", "Speed 75%", "Speed 100%"])
