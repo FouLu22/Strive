@@ -138,10 +138,10 @@ def medallion(s):
 def stairs(s):
     x0, x1 = STAIRS
     props.moon_stairs(x1 - x0).stand(s, x0, FLOOR[3] + 2, .1)
+    props.moon_gate().stand(s, (x0 + x1) // 2 - 82, 459, .5)      # below the feet of whoever stands at it
     for cx in (x0 - 12, x1 + 12):
         props.pillar(40, 12, 35 + cx % 2).stand(s, cx - 22, 482, .8)
         props.moon_orb().stand(s, cx - 17, 455, .9)
-    props.moon_gate().stand(s, (x0 + x1) // 2 - 82, 459, .5)      # below the feet of whoever stands at it
 
 
 def banks(s):

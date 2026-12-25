@@ -378,7 +378,7 @@ def moon_stairs(wide=160):
     bump, dye, moss = c.weathered(.25, .3)
     u = (x - wide / 2) / (wide / 2)
     for i in range(7):
-        y0 = i * 13 + .7 * np.exp(-(u / .35) ** 2)
+        y0 = i * 13 + (.7 * np.exp(-(u / .35) ** 2) if i else 0)
         tread, riser = (y >= y0) & (y < y0 + 8), (y >= y0 + 8) & (y < y0 + 13.8)
         joint = np.full_like(x, 9.0)
         pos = 14 + 17 * (i % 2)
