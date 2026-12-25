@@ -21,13 +21,15 @@ const ROWS := [
 
 ## The same list for the arena: no one to talk to, no map, two shortcuts instead.
 static func arena_rows() -> Array:
+	var martial := ArenaMode.martial()
 	var out := []
 	for row in ROWS:
 		match row[0]:
 			"Talk / open", "Use item", "Switch item": pass
-			"Sword (hold: spin)": out.append(["Attack / hold to charge", "J / Z", "A"])
+			"Sword (hold: spin)":
+				out.append(["Punch / Kick", "J / L", "A / X"] if martial else ["Attack / hold to charge", "J / Z", "A"])
 			"Shield (hold)":
-				out.append(["Conjure / empty to dismiss", "H", "LT"])
+				out.append(["Fire on her fists / empty to let go" if martial else "Conjure / empty to dismiss", "H", "LT"])
 				out.append(["Area / twice for self", "U", "LB"])
 				out.append(["Fire / Ice / Bolt / Earth / Water", "L O I K J", "B RB Y A X"])
 			"World map": out.append(["Arena menu", "M", "Back / Select"])
@@ -55,6 +57,8 @@ static func fill(parent: Control, rows: Array) -> void:
 	var touch := UIStyle.label("Hold F, RT or touch M. Add up to three elements.\nArea U / LB    Imbue H / LT    Clear N / R3    Pause for Combos", UIStyle.MUTED)
 	if GameMode.is_arena():
 		touch.text = "Hold F, RT or touch M. Queue one element and tap H or LT to conjure. Release to equip. Clear with N or R3."
+		if ArenaMode.martial():
+			touch.text = "Hold F, RT or touch M. Queue Fire and tap H or LT to light her fists. Release to cast. Clear with N or R3."
 	touch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	touch.custom_minimum_size = Vector2(360, 0)
 	parent.add_child(touch)

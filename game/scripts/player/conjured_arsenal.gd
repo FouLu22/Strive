@@ -174,6 +174,15 @@ func tick(delta: float) -> void:
 	aim = hero.facing
 
 
+## Ground covered by one cycle of the drawn stride.
+func walk_length() -> float:
+	return 36.0
+
+
+func run_length() -> float:
+	return 48.0
+
+
 func braced() -> bool:
 	return weapon == "E" and phase in ["attack", "special"] and progress >= 0.15 and progress <= 0.46
 
@@ -227,8 +236,7 @@ func locomotion(delta: float, dir: Vector2) -> void:
 		return
 	hero._play(clip)
 	if clip in [&"walk",&"run",&"sprint"]:
-		var length := 48.0 if hero.running else 36.0  # ground covered by one cycle of the drawn stride
-		_frame(fposmod(_motion / length, 1.0))
+		_frame(fposmod(_motion / (run_length() if hero.running else walk_length()), 1.0))
 	aim = hero.facing
 
 

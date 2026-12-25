@@ -122,6 +122,21 @@ static func look() -> String:
 	return wanted if wanted in ["moonwell", "courtyard"] else "moonwell"
 
 
+## How she fights: with her own hands and feet, or with conjured weapons. The Arena menu's choice is kept on this
+## device. KIANA_STYLE=martial|weapons wins for one run, and kiana/arena_style is the start.
+static func martial() -> bool:
+	var wanted := OS.get_environment("KIANA_STYLE")
+	if wanted == "":
+		wanted = str(SaveManager.settings.get("arena_style", ProjectSettings.get_setting("kiana/arena_style", "weapons")))
+	return wanted == "martial"
+
+
+## The player's own choice in the Arena menu. It also wins over KIANA_STYLE for the rest of the run.
+static func choose_style(fists: bool) -> void:
+	OS.unset_environment("KIANA_STYLE")
+	SaveManager.set_setting("arena_style", "martial" if fists else "weapons")
+
+
 ## Called by Main on the arena before it enters the tree.
 static func prepare_area(area: Node) -> void:
 	area.add_child(load("res://scripts/systems/%s.gd" % look()).new())

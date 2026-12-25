@@ -47,8 +47,9 @@ func prepare(menu: Control, lab: Node) -> void:
 			_clips[key] = {}
 			actions.append(key)
 		_clips[key][heading] = name
-	_clips["charge_hold"] = _clips["magic_spin"]
-	actions.insert(0, "charge_hold")
+	if _clips.has("magic_spin"):   # not in the martial artist's library
+		_clips["charge_hold"] = _clips["magic_spin"]
+		actions.insert(0, "charge_hold")
 	if _clips.has("charge_walk"):
 		actions.erase("charge_walk")
 		actions.insert(1, "charge_walk")
@@ -114,7 +115,7 @@ func _copy(preview: Control, hero: Kiana, x: int) -> AnimatedSprite2D:
 	copy.scale = hero.sprite.scale * 2
 	copy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	preview.add_child(copy)
-	if GameMode.is_arena():
+	if GameMode.is_arena() and not hero.is_martial():
 		preload("res://scripts/player/arena_gear.gd").mount(copy)
 		preload("res://scripts/player/hero_full.gd").mount(copy)
 	return copy

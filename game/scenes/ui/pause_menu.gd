@@ -15,6 +15,7 @@ var _quest_list: VBoxContainer
 var _settings_box: VBoxContainer
 var _status: Label
 var _summary: VBoxContainer
+var _controls: VBoxContainer
 var _was_paused: bool = false
 ## Combos are always available. Practice tools stay in the training ground.
 var _arena_buttons: Array[Button] = []
@@ -218,7 +219,10 @@ func _build_arena_pages(center: CenterContainer) -> void:
 	arena_inspector.setup()
 	var controls := _page("controls", "Controls", center)
 	controls.add_theme_constant_override("separation", 3)
-	ControlsList.fill(controls, ControlsList.arena_rows())
+	_controls = VBoxContainer.new()
+	_controls.add_theme_constant_override("separation", 3)
+	controls.add_child(_controls)
+	_fill_controls()
 	_back_row(controls)
 
 
@@ -425,6 +429,14 @@ func _wrapped(text: String, color: Color) -> Label:
 	return l
 
 
+## Filled at every opening: the arena's fighting style decides what the buttons do.
+func _fill_controls() -> void:
+	for old in _controls.get_children():
+		_controls.remove_child(old)
+		old.queue_free()
+	ControlsList.fill(_controls, ControlsList.arena_rows())
+
+
 func _show_page(id: String) -> void:
 	_current_page = id
 	for p in _pages:
@@ -435,6 +447,8 @@ func _show_page(id: String) -> void:
 		_fill_quests()
 	elif id == "settings":
 		_fill_settings()
+	elif id == "controls":
+		_fill_controls()
 	elif id == "collection":
 		_fill_collection()
 	elif id == "combos":
@@ -872,7 +886,7 @@ func _fill_lab() -> void:
 	for key in lab.keys:
 		names.append("%s   %s" % [key, ElementSpells.spell_name(key)])
 	_lab_pick(left, lab, "spell", names)
-	_lab_pick(left, lab, "mode", lab.ARSENAL_MODES if GameMode.is_arena() else lab.MODES)
+	_lab_pick(left, lab, "mode", lab.arsenal_modes() if GameMode.is_arena() else lab.MODES)
 	_lab_pick(left, lab, "aim", lab.DIRECTIONS)
 	_lab_pick(left, lab, "cycle", lab.LOOPS)
 	_lab_pick(left, lab, "speed", ["Speed 25%", "Speed 50%", "Speed 75%", "Speed 100%"])

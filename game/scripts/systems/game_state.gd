@@ -522,6 +522,7 @@ func _setup_input() -> void:
 	_bind(&"pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START], [])
 	_bind(&"debug_hitboxes", [KEY_F3], [], [])
 	_bind(&"use_item", [KEY_L, KEY_Q], [JOY_BUTTON_X], [])
+	_bind(&"kick", [KEY_L, KEY_Q], [JOY_BUTTON_X], [])   # arena, martial arts: items are not used there
 	_bind(&"item_cycle", [KEY_TAB], [JOY_BUTTON_RIGHT_SHOULDER], [])
 	_bind(&"magic", [KEY_F], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]])
 	_bind(&"spell_left", [], [], [[JOY_AXIS_RIGHT_X, -1.0]])

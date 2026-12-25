@@ -16,6 +16,7 @@ const STICK_KNOB := preload("res://assets/ui/touch_stick_knob.png")
 var buttons_layout: Array = [
 	{"action": &"attack", "label": "A", "pos": Vector2(-34, -40), "scale": 1.25},
 	{"action": &"use_item", "label": "B", "pos": Vector2(-72, -26), "scale": 1.0},
+	{"action": &"kick", "label": "K", "pos": Vector2(-72, -26), "scale": 1.0},
 	{"action": &"dash", "label": "»", "pos": Vector2(-70, -66), "scale": 1.0},
 	{"action": &"shield", "label": "S", "pos": Vector2(-34, -82), "scale": 1.0},
 	{"action": &"interact", "label": "!", "pos": Vector2(-108, -40), "scale": 1.0},
@@ -145,9 +146,16 @@ func _process(_delta: float) -> void:
 		_set_stick_visible(false)
 
 
+func _hero_is_martial() -> bool:
+	var hero := get_tree().get_first_node_in_group(&"player")
+	return hero is Kiana and hero.is_martial()
+
+
 ## Item buttons only show once Kiana has something for them.
 func _button_available(action: StringName) -> bool:
 	if GameMode.is_arena() and action in [&"shield", &"use_item", &"item_cycle"]:
+		return false
+	if action == &"kick" and not (GameMode.is_arena() and _hero_is_martial()):
 		return false
 	var elements := ElementMagic.world_active(get_tree())
 	if action == &"element_hold":

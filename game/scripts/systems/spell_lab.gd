@@ -2,6 +2,7 @@ extends Node2D
 ## Practice-only inspector. The tree runs a real physics tick on Step, so collision,
 ## status timers and the sprite sequence stay in sync. No settings go into a save.
 const ARSENAL_MODES := ["Forward", "Area", "Self", "Conjure", "Strike 1", "Strike 2", "Strike 3", "Twin finisher", "Charged release"]
+const MARTIAL_MODES := ["Forward", "Area", "Self", "On her fists", "Jab", "Cross", "Heel kick"]
 const MODES := ["Forward", "Area", "Imbued slash 1", "Bow",
 	"Steel slash 1", "Steel slash 2", "Steel finisher", "Steel combo", "Steel spin",
 	"Imbued slash 2", "Imbued finisher", "Imbued combo", "Imbued spin"]
@@ -434,6 +435,14 @@ func _draw() -> void:
 				draw_line(at, at + Vector2.from_angle(a) * zone.radius, color)
 
 
+## What the lab can run in the arena. The list is shorter for her fists, so a mode of the other style moves back into it.
+func arsenal_modes() -> Array:
+	var hero := get_tree().get_first_node_in_group(&"player") as Kiana
+	var names: Array = MARTIAL_MODES if hero and hero.is_martial() else ARSENAL_MODES
+	mode = mini(mode, names.size() - 1)
+	return names
+
+
 func _arsenal_step(hero: Kiana) -> void:
 	if _remaining <= 0 or _wait > 0 or hero.state != hero.State.MOVE or hero.arsenal.phase != "idle":
 		return
@@ -441,6 +450,10 @@ func _arsenal_step(hero: Kiana) -> void:
 	var m := hero.elements
 	if mode >= 3 and (key.length() != 1 or (mode == 7 and key != "L")):
 		_last = "Pick Lightning" if mode == 7 else "Pick one element"
+		_remaining = 0
+		return
+	if hero.is_martial() and mode >= 3 and key not in hero.arsenal.ELEMENTS:
+		_last = "Pick Fire"
 		_remaining = 0
 		return
 	_face(hero,aim)
@@ -452,7 +465,10 @@ func _arsenal_step(hero: Kiana) -> void:
 	m.cancel()
 	m.set_meta(&"lab_aim",hero.facing)
 	if mode >= 4:
-		hero.arsenal.attack(mode == 8, 0 if mode == 8 else mode-4)
+		if hero.is_martial():
+			hero.arsenal.attack(mode == 6, mode - 4)
+		else:
+			hero.arsenal.attack(mode == 8, 0 if mode == 8 else mode-4)
 	else:
 		if mode != 3 and m.cooldown_left(key)>0:
 			m.remove_meta(&"lab_aim")
@@ -463,7 +479,7 @@ func _arsenal_step(hero: Kiana) -> void:
 		m.release([0,1,3,2][mode])
 	m.remove_meta(&"lab_aim")
 	_age = 0
-	_last = "%s %s %s" % [key,ARSENAL_MODES[mode],DIRECTIONS[aim]]
+	_last = "%s %s %s" % [key,arsenal_modes()[mode],DIRECTIONS[aim]]
 	_serial += 1
 	_remaining -= 1
 	_wait = 2.0

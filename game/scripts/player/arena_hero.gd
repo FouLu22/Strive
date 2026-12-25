@@ -12,6 +12,10 @@ const ARMED_RATES := {"dash_strike": 35, "charge": 15,
 	"charge_walk": 19, "strike1": 32, "strike2": 32, "strike3": 32, "release": 25, "summon": 30}
 const LOOPS := ["idle", "walk", "run", "sprint", "charge_walk", "cast_charge"]
 const READY := [1, 1, 2, 2, 2, 1]
+## The martial artist (martial_arts.gd): her own sheets, drawn by characters/fighter/draw.py in the Elemental Mayhem builder.
+const FIGHTER := "res://assets/rebirth/fighter/"
+const FIGHTER_RATES := {"ready": 24, "jab": 60, "cross": 60, "spin_kick": 60}
+const FIGHTER_LOOPS := ["idle", "ready", "walk", "run", "sprint", "cast_charge", "cast_hold"]
 
 
 static func install(sprite: AnimatedSprite2D, timing: SpriteFrames, directions: Array, short: Array) -> void:
@@ -73,3 +77,35 @@ static func install(sprite: AnimatedSprite2D, timing: SpriteFrames, directions: 
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	preload("res://scripts/player/arena_gear.gd").mount(sprite)
 	HERO_FULL.mount(sprite)
+
+
+## Her feet are 44 pixels under the middle of every cell, whatever its size.
+static func install_fighter(sprite: AnimatedSprite2D, directions: Array) -> void:
+	var rates := EXTRA.duplicate()
+	rates.merge(BODY_RATES, true)
+	rates.merge(FIGHTER_RATES, true)
+	rates.merge({"cast_hold": 12, "self_shock": 24})
+	var frames := SpriteFrames.new()
+	frames.remove_animation(&"default")
+	for action: String in rates:
+		if not ResourceLoader.exists(FIGHTER + action + ".png"):
+			continue
+		var page: Texture2D = load(FIGHTER + action + ".png")
+		var cell := page.get_height() / 8
+		for row in 8:
+			var clip := StringName(action + "_" + directions[row])
+			frames.add_animation(clip)
+			frames.set_animation_loop(clip, action in FIGHTER_LOOPS)
+			frames.set_animation_speed(clip, rates[action])
+			for col in page.get_width() / cell:
+				var tex := AtlasTexture.new()
+				tex.atlas = page
+				tex.region = Rect2(col * cell, row * cell, cell, cell)
+				tex.filter_clip = true
+				tex.set_meta(&"clip", action)
+				tex.set_meta(&"row", row)
+				tex.set_meta(&"column", col)
+				frames.add_frame(clip, tex)
+	sprite.sprite_frames = frames
+	sprite.scale = Vector2.ONE * 0.5
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

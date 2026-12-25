@@ -85,6 +85,8 @@ func _draw() -> void:
 		var color: Color = ElementSpells.COLORS[ElementSpells.dominant(key)]
 		if GameMode.is_arena() and magic.mode == 2:
 			name = ArenaMenu.NAMES[ArenaMenu.KEYS.find(key)] if key.length() == 1 else "Conjure one element"
+			if magic.player.is_martial():
+				name = "Burning fists" if key == "F" else "Only Fire for now"
 		elif wait > 0.0:
 			name += "  %.1f s" % wait
 			color = UIStyle.MUTED
@@ -140,7 +142,8 @@ func _arsenal() -> void:
 	if arm == null:
 		return
 	var i := ArenaMenu.KEYS.find(arm.weapon)
-	var label: String = ArenaMenu.NAMES[i]
+	var martial: bool = hero.is_martial()
+	var label: String = ArenaMenu.NAMES[i] if not martial else "Martial arts" if i == 0 else "Burning fists"
 	var tint: Color = ElementSpells.COLORS[i-1] if i > 0 else UIStyle.CREAM
 	if arm.perfect_left > 0:
 		label += "  +"
@@ -151,9 +154,9 @@ func _arsenal() -> void:
 	draw_rect(Rect2(card.position + Vector2(3,14),Vector2((card.size.x-6)*charge,2)),tint)
 	var at := Vector2(right,21)
 	var key := magic.queue_key()
-	if ElementMagic.holding and magic.mode != 2 and key.length() == 1:
+	if ElementMagic.holding and magic.mode != 2 and key.length() == 1 and not (martial and key not in arm.ELEMENTS):
 		var j := ArenaMenu.KEYS.find(key)
-		var hint := "H / LT  " + String(ArenaMenu.NAMES[j])
+		var hint := "H / LT  " + ("Burning fists" if martial else String(ArenaMenu.NAMES[j]))
 		var width := UIStyle.BODY_FONT.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,UIStyle.BODY_SIZE).x
 		_text_chip(Vector2(right-ceilf(width)-7,21),hint,ElementSpells.COLORS[j-1])
 		at.y += 17
