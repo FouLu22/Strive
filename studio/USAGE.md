@@ -6,11 +6,11 @@ the pass allowance until their status is known.
 
 | Pass | Specialists used | PixelLab allowance | Units used | Codex usage | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| Visual Rebirth II · The Conjured Arsenal | Art, Engineering, World, World Logic, QA | 0 | 0 | Unmeasured | [Playtest guide](../docs/conjured-arsenal.md) |
+| Visual Rebirth II · The Conjured Arsenal | Art, Engineering, World, World Logic, QA | 0 | 0 | Unmeasured | Playtest guide |
 | Arena First · Visual Rebirth | Art, Engineering, World, World Logic, QA | 0 | 0 | Unmeasured | [Version C](../docs/visual-rebirth.md) |
-| Kiana animation polish | Art, Engineering, World, World Logic, QA | 0 | 0 | Unmeasured | [Pose review](../docs/animation-polish.md) |
-| Guardian Sword contact polish | Art, World Logic, QA | 0 | 0 | Unmeasured | [Frame rate and contact checks](../docs/guardian-sword.md) |
-| Guardian Sword | Engineering, Art, World Logic, World, QA | 0 | 0 | Unmeasured | [Sword playback and tests](../docs/guardian-sword.md) |
+| Kiana animation polish | Art, Engineering, World, World Logic, QA | 0 | 0 | Unmeasured | Pose review |
+| Guardian Sword contact polish | Art, World Logic, QA | 0 | 0 | Unmeasured | Frame rate and contact checks |
+| Guardian Sword | Engineering, Art, World Logic, World, QA | 0 | 0 | Unmeasured | Sword playback and tests |
 | Directional VFX | Engineering, Art, World Logic, World, QA | 0 | 0 | Unmeasured | [Integration and QA](../docs/directional-vfx.md) |
 | Magic Polish & Identity | Art, Engineering, World Logic, World, QA | 0 | 0 | Unmeasured | [988 cases, native and Web checks](../docs/magic-polish.md) |
 | Elemental Mayhem worldwide | Art, Engineering, World Logic, QA | 0 | 0 | Unmeasured | 305 supplied layers packed into 114 atlases, eight-direction checks, native and web runs |

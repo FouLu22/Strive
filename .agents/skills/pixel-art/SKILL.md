@@ -1,9 +1,9 @@
 ---
 name: pixel-art
-description: "Make, change or review character and enemy animations, sprites, tiles, props and UI art for The Legend of Kiana with the Elemental Mayhem builder and code, matched to Version C in Arena mode and Kiana v2 elsewhere. No PixelLab."
+description: "Make, change or review character and enemy animations, sprites, tiles, props and UI art for The Legend of Kiana with the Elemental Mayhem builder and code, matched to Kiana as she is in the arena. No PixelLab."
 ---
 
-In Arena mode use docs/visual-rebirth.md and compare every asset with the female mage at 960×540. Original modes retain Kiana v2 and the existing tiles. Never make sprites, animations, tiles, props or UI with PixelLab or
+Use docs/visual-rebirth.md and compare every asset with Kiana in the arena at 960×540. Never make sprites, animations, tiles, props or UI with PixelLab or
 another image generator (Lead Designer, 2026-12-21). GPT images are allowed for concept art, kept in
 `export/concepts/`, and for standalone illustrations the Lead Designer approves one by one. Effects: use the vfx skill. The rule, the
 measured reference and the review table are in game/ART.md.
@@ -14,8 +14,8 @@ Work in `game/tools/vfx/elemental_mayhem/source` with the builder's Python envir
 
 1. Look at every frame the character already has, enlarged on a pixel grid. Reuse a pose or a part
    before you turn one: a real frame always looks better than a rotated one.
-2. Copy `characters/wolf_howl.py` (parts turned at the joints) or `characters/kiana_salute.py` (parts
-   borrowed from another action, plus a hand-drawn blade). `lib/puppet.py` explains the parts.
+2. For an enemy copy `characters/wolf_howl.py` (parts turned at the joints). `lib/puppet.py` explains the parts.
+   Kiana's own clips are posed in `characters/fighter/clips.py` and drawn by its `draw.py` (docs/visual-rebirth.md).
 3. Give it anticipation, a fast middle, a held pose and a return. Move the neck, tail or cape along
    with the main part, and keep the feet planted.
 4. `python animate.py <name>` draws the frames, a contact sheet and a GIF, and refuses soft pixels,

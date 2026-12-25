@@ -1,7 +1,7 @@
 class_name UIStyle
 ## Shared look of the minimalist UI (Dec 2026 redesign, STUDIO.md "UI look").
-## Colours come from the game palette; frames from tools/make_minimal_ui_art.py; fonts are the
-## PixelLab fonts Kiana Clean 12 (body) and Kiana Round 16 (titles). The theme
+## Colours come from the game palette; frames from tools/make_minimal_ui_art.py; the
+## fonts come from tools/make_ui_fonts.py: Kiana Clean 12 (body) and Kiana Round 16 (titles). The theme
 ## (scenes/ui/theme/kiana_theme.tres) holds the same values for Controls; code that draws by
 ## hand (world map, spell wheel, boss bar) uses these constants.
 

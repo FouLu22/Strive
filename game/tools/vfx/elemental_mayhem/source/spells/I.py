@@ -4,7 +4,7 @@ The game moves the dart (260 px/s, up to 150 px, 10 px above the ground). Also t
 from dirs import *
 from sim import rotm, Sparks, tidyq, _gx, _gy
 from III import TONE, INK, MIST, GRAIN_, COLD, SHEET, fog, Blade, Chips, needle3, puffs, shoot
-from III_bow import Fly, dust
+from ice_flight import Fly, dust
 
 ID, NAME, TIER = 'I', 'Ice', 1
 NA, NG, N, NI, NF, NE_ = 9, 4, 12, 16, 16, 10                          # frames: launch, fly_start, fly (loop), impact, frost (loop), frost_end

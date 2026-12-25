@@ -433,5 +433,89 @@
     96,
     96,
     2
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_east/frame_000.png": [
+    0,
+    1056,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_east/frame_001.png": [
+    96,
+    1056,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_east/frame_002.png": [
+    192,
+    1056,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_east/frame_003.png": [
+    288,
+    1056,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_west/frame_000.png": [
+    384,
+    1056,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_west/frame_001.png": [
+    0,
+    1152,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_west/frame_002.png": [
+    96,
+    1152,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_west/frame_003.png": [
+    192,
+    1152,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_south/frame_000.png": [
+    288,
+    1152,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_south/frame_001.png": [
+    384,
+    1152,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_south/frame_002.png": [
+    0,
+    1248,
+    96,
+    96,
+    1
+  ],
+  "res://assets/characters/enemies/slime/jelly/hit_south/frame_003.png": [
+    96,
+    1248,
+    96,
+    96,
+    1
   ]
 }

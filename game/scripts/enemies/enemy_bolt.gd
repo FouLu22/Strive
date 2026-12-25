@@ -1,7 +1,7 @@
 class_name EnemyBolt
 extends Node2D
 ## A slow enemy projectile (foxfire, the imp's heart, harpy feathers, dryad thorns).
-## White: the shield blocks it and a perfect parry sends it back at the enemies for
+## White: a deflect sends it back at the enemies for
 ## `reflect_damage`. Breaks on walls or after `life` seconds. Optional homing
 ## (`turn` rad/s towards Kiana for the first `home_time` s).
 
@@ -11,24 +11,19 @@ var damage := 2
 var reflect_damage := 4
 var turn := 0.0
 var home_time := 0.0
-var frames: SpriteFrames
-var spin := 0.0        ## rad/s, when not pointing along the flight path
-var point := false     ## turn the sprite along the flight path (feathers, thorns)
-var base_angle := 0.0  ## the sprite's own heading (0 = drawn pointing right)
+var art: StringName    ## a looping VFX effect, drawn for eight headings
 var hitbox: Hitbox
-var _sprite: AnimatedSprite2D
+var _drawn: Node2D
+var _heading := -1
 var _age := 0.0
 var _reflected := false
 
 
-static func create(pos: Vector2, vel: Vector2, sprite_frames: SpriteFrames, dmg := 2) -> EnemyBolt:
+static func create(pos: Vector2, vel: Vector2, effect: StringName, dmg := 2) -> EnemyBolt:
 	var b := EnemyBolt.new()
-	var path := sprite_frames.resource_path if sprite_frames else ""
-	b.point = path.contains("feather") or path.contains("thorn")
-	b.base_angle = PI / 4.0 if path.contains("feather") else 0.0   # the feather is drawn pointing up-right
 	b.position = pos
 	b.velocity = vel
-	b.frames = sprite_frames
+	b.art = effect
 	b.damage = dmg
 	return b
 
@@ -36,12 +31,7 @@ static func create(pos: Vector2, vel: Vector2, sprite_frames: SpriteFrames, dmg 
 func _ready() -> void:
 	add_to_group(&"room_entity")
 	add_to_group(&"enemy_projectile")
-	_sprite = AnimatedSprite2D.new()
-	_sprite.sprite_frames = frames
-	_sprite.position = Vector2(0, -8)
-	if frames and frames.has_animation(&"default"):
-		_sprite.play(&"default")
-	add_child(_sprite)
+	_draw_heading()
 	hitbox = Hitbox.new()
 	hitbox.collision_layer = 16      # enemy_attack
 	hitbox.collision_mask = 0
@@ -69,12 +59,21 @@ func _physics_process(delta: float) -> void:
 			var a := velocity.angle()
 			velocity = Vector2.from_angle(a + clampf(angle_difference(a, want), -turn * delta, turn * delta)) * velocity.length()
 	position += velocity * delta
-	if point:
-		_sprite.rotation = velocity.angle() + base_angle
-	elif spin != 0.0:
-		_sprite.rotation += spin * delta
+	_draw_heading()
 	if life <= 0.0 or _hits_wall():
 		_break()
+
+
+## Swaps the drawing when a homing or reflected bolt turns.
+func _draw_heading() -> void:
+	var heading := posmod(roundi(velocity.angle() * 4.0 / PI), 8)
+	if heading == _heading:
+		return
+	_heading = heading
+	if is_instance_valid(_drawn):
+		_drawn.hide()
+		_drawn.queue_free()
+	_drawn = VFX.attach(art, self, Vector2(0, -10), velocity.angle())
 
 
 ## Kiana's perfect parry: flies back faster and hurts enemies instead.
@@ -87,10 +86,10 @@ func reflect(by: Node, _facing: Vector2) -> void:
 	hitbox.damage = reflect_damage
 	hitbox._hit.clear()
 	hitbox.source = by as Node2D
-	_sprite.modulate = Color(1.6, 1.6, 1.2)
+	modulate = Color(1.6, 1.6, 1.2)
 
 
-## A plain block: the bolt fizzles on the shield.
+## A plain block: the bolt fizzles.
 func blocked(_by: Node) -> void:
 	_break()
 
@@ -117,5 +116,5 @@ func _break() -> void:
 		return
 	var vfx := get_node_or_null(^"/root/VFX")
 	if vfx:
-		vfx.spawn(&"hit-spark", global_position + Vector2(0, -8), 0.0)
+		vfx.spawn(&"tick", global_position + Vector2(0, -10))
 	queue_free()

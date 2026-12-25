@@ -53,56 +53,52 @@ func _ready() -> void:
 	var arena = get_tree().get_first_node_in_group(&"element_arena")
 	if arena:
 		_bounds = Rect2(arena.to_global(arena.floor_rect.position), arena.floor_rect.size)
-	if mode == "imbue":
-		# WeaponAura owns infuse and subsequent phases.
-		_duration = 500
-	else:
-		_missile = mode == "forward" and key in MISSILES
-		_arc = mode == "forward" and key.contains("L") and key not in STORMS
-		follows = mode == "forward" and ElementSpells.kind(key) == ElementSpells.Kind.SPRAY and key not in FRONTS and key != "FWW"
-		if mode == "forward" and key in FRONTS:
-			var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(origin, origin + direction * 158, 33))
-			if wall:
-				_reach = maxf(0, origin.distance_to(wall.position) - 1)
-		var entries := PART.catalog(key, mode)
-		for cue in _tracks[identifier][PART.heading(direction)]:
-			var path: String = cue[0]
-			var phase := path.get_file()
-			if _missile and phase not in ["launch","cast","drop","land","crater","crater_end"]:
-				continue
-			if _arc and phase not in ["cast","cast_hold","cast_end"]:
-				continue
-			if mode == "area" and key in ["L","LL","FFL","IIL"] and phase not in ["cast","ring"]:
-				continue
-			if not entries.has(path):
-				push_error("Missing directional part " + identifier + "/" + path)
-				continue
-			if _missile:
-				contact_frame = 1
-			var start: float = cue[1]
-			var end: float = cue[2]
-			if follows:
-				var release: float = [660,870,1530][key.length() - 1]
-				if phase == "sustain":
-					_arrival = release - end
-					end = release
-				elif start > 0:
-					start += _arrival
-					end += _arrival
-			var spec: Dictionary = entries[path]
-			if mode == "area":
-				for at_frame in spec.damage_frames:
-					var ms := start
-					for j in int(at_frame):
-						ms += spec.frame_durations_ms[j]
-					if not pulses.has(ms):
-						pulses.append(ms)
-			if spec.has("front_px_per_frame"):
-				_front_samples = spec.front_px_per_frame
-			_pending.append([path,start,end,Vector2(cue[3][0],cue[3][1]),Vector2(cue[4][0],cue[4][1]),cue[5],cue[6],cue[7]])
-			_duration = maxf(_duration, end)
-		if _arc:
-			_duration = maxf(_duration, 1000)
+	_missile = mode == "forward" and key in MISSILES
+	_arc = mode == "forward" and key.contains("L") and key not in STORMS
+	follows = mode == "forward" and ElementSpells.kind(key) == ElementSpells.Kind.SPRAY and key not in FRONTS and key != "FWW"
+	if mode == "forward" and key in FRONTS:
+		var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(origin, origin + direction * 158, 33))
+		if wall:
+			_reach = maxf(0, origin.distance_to(wall.position) - 1)
+	var entries := PART.catalog(key, mode)
+	for cue in _tracks[identifier][PART.heading(direction)]:
+		var path: String = cue[0]
+		var phase := path.get_file()
+		if _missile and phase not in ["launch","cast","drop","land","crater","crater_end"]:
+			continue
+		if _arc and phase not in ["cast","cast_hold","cast_end"]:
+			continue
+		if mode == "area" and key in ["L","LL","FFL","IIL"] and phase not in ["cast","ring"]:
+			continue
+		if not entries.has(path):
+			push_error("Missing directional part " + identifier + "/" + path)
+			continue
+		if _missile:
+			contact_frame = 1
+		var start: float = cue[1]
+		var end: float = cue[2]
+		if follows:
+			var release: float = [660,870,1530][key.length() - 1]
+			if phase == "sustain":
+				_arrival = release - end
+				end = release
+			elif start > 0:
+				start += _arrival
+				end += _arrival
+		var spec: Dictionary = entries[path]
+		if mode == "area":
+			for at_frame in spec.damage_frames:
+				var ms := start
+				for j in int(at_frame):
+					ms += spec.frame_durations_ms[j]
+				if not pulses.has(ms):
+					pulses.append(ms)
+		if spec.has("front_px_per_frame"):
+			_front_samples = spec.front_px_per_frame
+		_pending.append([path,start,end,Vector2(cue[3][0],cue[3][1]),Vector2(cue[4][0],cue[4][1]),cue[5],cue[6],cue[7]])
+		_duration = maxf(_duration, end)
+	if _arc:
+		_duration = maxf(_duration, 1000)
 	pulses.sort()
 	data = {"frames": ceili(_duration / 50.0), "ms_per_frame": 50}
 	# Preserve Earth's 0.30 s second ring including its hit-stop.

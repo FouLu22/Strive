@@ -1,11 +1,11 @@
 class_name SandScorpion
 extends Enemy
-## Skarrak, the Sunscar Stinger: boss of the Sunscar Temple.
+## Skarrak, the Sunscar Stinger.
 ##
-## Its sandstone armour turns every blade, arrow and bomb. The way in is the
-## Sunhook: after a tail strike the glowing stinger is buried in the floor for a
-## moment. Hook Skarrak then and it is yanked onto its back, belly up, open to
-## the sword. Every attack shows a red BossTelegraph on the floor first.
+## Its sandstone armour turns every blow and spell. The way in: after a tail strike
+## the glowing stinger is buried in the floor for a moment. A kick that ends her
+## punches (martial_arts.gd) then throws Skarrak onto its back, belly up, open to
+## everything. Every attack shows a red BossTelegraph on the floor first.
 ##   Claw snap   - Kiana close in front: the pincers snap shut (red circle).
 ##   Tail strike - the stinger comes down on the circle in front of its claws,
 ##                 then sticks there for STUCK_TIME (the opening).
@@ -14,8 +14,7 @@ extends Enemy
 ## At half health it hisses into phase 2 (faster, burrows) and BossArena sends scarabs.
 ##
 ## Combat contract (STUDIO.md "Combat"): its body never hurts on its own. The claw
-## snap flashes white: block it, or parry it to throw Skarrak onto its back. The tail
-## strike and the eruption flash red: dodge them.
+## snap flashes white, the tail strike and the eruption flash red: dodge them all.
 ## The art is one 3/4 view facing south-west; it mirrors to face east.
 
 signal health_changed(hp: int, max_hp: int)
@@ -60,7 +59,6 @@ func _ready() -> void:
 	auto_flip = false
 	heart_drop_chance = 0.0
 	glimmer_drop_chance = 0.0
-	arrow_drop_chance = 0.0
 	knockback_resist = 1.0
 	hurtbox.invulnerable_time = 0.2
 	attack_shape.shape = attack_shape.shape.duplicate()
@@ -89,7 +87,7 @@ func set_room_active(on: bool) -> void:
 
 
 func reset_enemy() -> void:
-	_clear_elements()
+	_clear_binding()
 
 
 # ------------------------------------------------------------------ loop
@@ -258,19 +256,17 @@ func _state_sting() -> void:
 		sprite.frame = mini(6, sprite.sprite_frames.get_frame_count(sprite.animation) - 1)
 		if not _hint_shown:
 			_hint_shown = true
-			_toast("Stinger stuck! Use the hook!")
+			_toast("Stinger stuck! Punch, then kick!")
 
 
-# ------------------------------------------------------------------ flipped (the Sunhook)
+# ------------------------------------------------------------------ flipped
 
-func hook_hit(hook: Node) -> int:
-	if state == S.STUCK:
-		_flip_over((hook as Node2D).global_position)
-		return SunHook.STUN
-	if state == S.FLIPPED:
-		return SunHook.STUN
-	_clang_fx((hook as Node2D).global_position)
-	return SunHook.CLANK
+## A kick that ends her punches: it hits harder than the kick alone, whatever that is tuned to.
+func _finishing_kick(hb: Hitbox) -> bool:
+	var kiana := hb.source as Kiana
+	if kiana == null or not hb.has_meta(&"own_flash"):
+		return false
+	return kiana.arts._clip == "spin_kick" and hb.damage > int(kiana.arts.BLOWS.spin_kick.damage)
 
 
 ## Kiana parried the claws: Skarrak is thrown onto its back.
@@ -386,10 +382,11 @@ func _erupt() -> void:
 func _on_hurt(hb: Hitbox) -> void:
 	if state in [S.DORMANT, S.DYING, S.ROAR, S.UNDER, S.BURROW_DOWN]:
 		return
+	if state == S.STUCK and _finishing_kick(hb):
+		_flip_over(hb.source.global_position)
+		return
 	if state != S.FLIPPED:
-		# armour: blades, arrows and bombs glance off
-		if hb.has_method(&"blocked"):
-			hb.blocked(self)
+		# armour: everything else glances off
 		_clang_fx(hb.source.global_position if is_instance_valid(hb.source) else hb.global_position)
 		return
 	if is_instance_valid(hb.source) and hb.source.is_in_group(&"player"):
@@ -401,12 +398,12 @@ func _on_hurt(hb: Hitbox) -> void:
 	Audio.sfx(&"hit_heavy" if hb.damage >= 4 else &"hit")
 	if hp > 0 and randf() < 0.3:
 		Audio.sfx(&"boss_grunt", 1.2)
-	_fx(&"hit-spark", global_position + Vector2(0, -12) - away * 12.0, away.angle() + PI)
+	_fx(&"hit-spark", global_position + Vector2(0, -12) - away * 12.0, away.angle())
 	var vfx := get_node_or_null(^"/root/VFX")
 	if vfx and vfx.has_method(&"hitstop"):
 		vfx.hitstop(0.12 if hp <= 0 else (0.09 if hb.damage >= 4 else 0.05))
 	if hp <= 0:
-		_clear_elements()
+		_clear_binding()
 		_start_dying()
 	elif not frozen and phase == 1 and hp <= max_hp / 2:
 		_enter_phase_two()

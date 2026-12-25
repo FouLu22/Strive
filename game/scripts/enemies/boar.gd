@@ -1,6 +1,6 @@
 extends Beast
 ## Boar: wanders, and when Kiana lines up with it (same row or column, within range)
-## it paws the ground (grunt, RED flash: the shield cannot stop it) and charges in a
+## it paws the ground (grunt, RED flash: dodge it) and charges in a
 ## straight line. A charge that ends in a wall or rock leaves it dazed: free hits.
 ## Up close it tosses its tusks instead (white flash: block or parry it).
 ## Poise 2: the first two hits in a row do not interrupt it.

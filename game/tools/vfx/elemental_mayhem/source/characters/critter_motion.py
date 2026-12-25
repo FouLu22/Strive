@@ -76,6 +76,7 @@ def drawn():
     for f in range(6): yield 'bat', f'animations/death/south/frame_{f:03d}', load(f'bat/animations/death/south/frame_{f:03d}.png', B), 1
     for f, (up, spread, dy, mouth, stay) in enumerate(HOVER): yield 'bat', f'added/hover_south/frame_{f:03d}', bat(up, spread, dy, mouth), stay
     for f, (up, spread, dy, stay) in enumerate(DIVE): yield 'bat', f'added/dive_east/frame_{f:03d}', bat(up, spread, dy, f < 4, (12, 38, 46, 30, 8, -8)[f]), stay      # head first; enemy.gd mirrors it when it flies left
+    for f, (up, spread, dy, lean) in enumerate([(62, .72, 3, -34), (50, .9, 4, -24), (-10, 1.2, 0, 12), (20, 1.1, 2, 4)]): yield 'bat', f'added/hit_south/frame_{f:03d}', bat(up, spread, dy, True, lean), 1      # struck: it tumbles backward, wings thrown up
     for f in range(6): p = math.tau*f/6; yield 'scarab', f'animations/walk/south/frame_{f:03d}', scarab(lambda s, n: 17*math.sin(p+math.pi*((s+n) % 2))*(1 if n else .7), dx=int(round(1.4*math.cos(p))), dy=int(round(math.sin(2*p)))), 1
     for f in range(2): yield 'scarab', f'animations/flipped/south/frame_{f:03d}', scarab(lambda s, n: 26*math.sin(math.pi*f+n*1.9+s*2.4), art='flipped'), 1
     for f, (back, wings, stay) in enumerate([(2, 0, 1), (5, 4, 1.4), (7, 10, 1), (6, 6, .7), (8, 12, .7), (6, 7, .7), (8, 13, .7), (6, 7, .7), (8, 13, .7), (10, 2, 2.6)]): yield 'scarab', f'added/rattle_south/frame_{f:03d}', scarab(lambda s, n: (-1.6, -2.2, 0, 2.4)[n]*back, dy=-back, dx=(0, 0, 1, -1, 1, -1, 1, -1, 1, 0)[f], wings=wings), stay

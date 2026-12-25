@@ -4,12 +4,11 @@ extends HBoxContainer
 ## clock while the game is paused. It reads the same SpriteFrames the fight uses and never
 ## touches the live characters. Fully authored directions show their name, borrowed ones a "~".
 
-const HERO_FULL := preload("res://scripts/player/hero_full.gd")
 const DIR_NAMES := ["East", "South-east", "South", "South-west", "West", "North-west", "North", "North-east"]
+const HEADINGS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const ALL := 8                  ## `aim` value for the eight-direction view
 const SPEEDS := [0.1, 0.25, 0.5, 1.0, 0.75]
 const STAGE := Vector2(214, 196)
-const STEEL := preload("res://scripts/vfx/sword_steel.gd")
 const HOLD := 0.35              ## seconds on the last frame before a clip or transition repeats
 
 var subject := 0                ## 0 = Kiana, then CombatTrials.PRACTICE
@@ -21,8 +20,7 @@ var zoom := 2
 var playing := true
 var guide := true
 var layer := 0
-const ARSENAL := preload("res://scripts/player/conjured_arsenal.gd")
-const LAYERS := ["All", "Onion", "Reference", "Body", "Weapon"]
+const LAYERS := ["Clip", "Onion", "Reference"]
 var frame := 0                  ## frame of the clip on show
 var second := false             ## showing the clip after the transition
 var actions: PackedStringArray = []
@@ -34,7 +32,6 @@ var _t := 0.0
 var _stage: Control
 var _box: VBoxContainer
 var _info: Label
-var _probe := AnimatedSprite2D.new()   ## never drawn: sword_steel.gd reads its clip and frame
 
 
 func setup() -> void:
@@ -54,8 +51,6 @@ func setup() -> void:
 	_info.custom_minimum_size.x = STAGE.x
 	_info.clip_text = true
 	right.add_child(_info)
-	add_child(_probe)
-	_probe.hide()
 	set_process(false)
 
 
@@ -72,7 +67,7 @@ func close() -> void:
 
 
 func _build() -> void:
-	_add(OptionRow.option("Who", func(): return "Mage" if subject == 0 else CombatTrials.PRACTICE[subject - 1][0].trim_suffix(" (boss)"),
+	_add(OptionRow.option("Who", func(): return "Kiana" if subject == 0 else CombatTrials.PRACTICE[subject - 1][0].trim_suffix(" (boss)"),
 			func(by):
 				subject = wrapi(subject + by, 0, CombatTrials.PRACTICE.size() + 1)
 				_load_subject()))
@@ -89,7 +84,7 @@ func _build() -> void:
 	_add(OptionRow.option("Speed", func(): return "%d%%" % roundi(SPEEDS[speed] * 100.0),
 			func(by): speed = wrapi(speed + by, 0, SPEEDS.size())))
 	_add(OptionRow.option("Zoom", func(): return "%dx" % zoom, func(by): zoom = wrapi(zoom + by - 1, 0, 4) + 1))
-	_add(OptionRow.toggle("Weapon and feet guide", func(): return guide, func(v): guide = v))
+	_add(OptionRow.toggle("Feet guide", func(): return guide, func(v): guide = v))
 	_add(OptionRow.option("Layer", func(): return LAYERS[layer], func(by):
 		layer = wrapi(layer+by,0,LAYERS.size())
 		_stage.queue_redraw()))
@@ -115,8 +110,6 @@ func _load_subject() -> void:
 		if hero:
 			_frames = hero.sprite.sprite_frames
 			_offset = Vector2(0, -22)
-			if GameMode.is_arena() and HERO_FULL.enabled():
-				_stage.material = HERO_FULL.surface()
 	else:
 		var foe: Node = load(CombatTrials.PRACTICE[subject - 1][1]).instantiate()
 		var art := foe.get_node(^"Sprite") as AnimatedSprite2D
@@ -134,7 +127,7 @@ func _load_subject() -> void:
 	_pick(maxi(0, actions.find(keep)))
 
 
-## Groups animation names by action: "walk_south_east", "magic_slash_1_NE" and plain "hop".
+## Groups animation names by action: "walk_south_east" and plain "hop".
 static func sort_clips(frames: SpriteFrames) -> Dictionary:
 	var out := {}
 	if frames == null:
@@ -143,18 +136,12 @@ static func sort_clips(frames: SpriteFrames) -> Dictionary:
 		var text := String(clip)
 		var direction := -1
 		var what := text
-		if text.begins_with("magic_"):
-			direction = Kiana.MAGIC_DIRS.find(text.get_slice("_", text.get_slice_count("_") - 1))
-			what = text.trim_prefix("magic_").rsplit("_", true, 1)[0]
-		else:
-			for i in Kiana.DIRS.size():
-				var tail := "_" + String(Kiana.DIRS[i])
-				# "_east" also ends "_south_east": the longest match wins.
-				if text.ends_with(tail) and (direction < 0 or tail.length() > String(Kiana.DIRS[direction]).length() + 1):
-					direction = i
-					what = text.trim_suffix(tail)
-		if text.begins_with("magic_"):
-			what = "sword " + what if what.begins_with("slash") or what == "spin" else what + " (new)"
+		for i in Kiana.DIRS.size():
+			var tail := "_" + String(Kiana.DIRS[i])
+			# "_east" also ends "_south_east": the longest match wins.
+			if text.ends_with(tail) and (direction < 0 or tail.length() > String(Kiana.DIRS[direction]).length() + 1):
+				direction = i
+				what = text.trim_suffix(tail)
 		if not out.has(what):
 			out[what] = {}
 		out[what][direction] = clip
@@ -260,14 +247,11 @@ func _draw_stage() -> void:
 	_stage.draw_rect(Rect2(Vector2.ZERO, _stage.size), UIStyle.INK)
 	if _frames == null or actions.is_empty():
 		return
-	if subject == 0 and _stage.material:
-		var clip := clip_for(current(), aim % ALL)
-		HERO_FULL.dress(_stage.material, _frames.get_frame_texture(clip, 0) if clip != &"" else null)
 	if aim == ALL:
 		for i in 8:
 			var cell := Vector2(27 + 53 * (i % 4), 84 + 96 * (i / 4))
 			_draw_clip(i, cell, 1)
-			var mark: String = Kiana.MAGIC_DIRS[i] + ("" if is_authored(current(), i) else "~")
+			var mark: String = HEADINGS[i] + ("" if is_authored(current(), i) else "~")
 			UIStyle.draw_text(_stage, cell + Vector2(-6, 12), mark, UIStyle.CREAM if mark.length() < 3 and not mark.ends_with("~") else UIStyle.MUTED)
 	else:
 		_draw_clip(aim, Vector2(STAGE.x / 2.0, STAGE.y * 0.5 + 24.0 * zoom).floor(), zoom)
@@ -285,7 +269,6 @@ func _draw_clip(direction: int, feet: Vector2, scale_by: int) -> void:
 		return
 	_stage.draw_set_transform(feet, 0.0, Vector2.ONE * scale_by)
 	var size := art.get_size() * (0.5 if subject == 0 or _frames.has_meta(&"arena_beast") else 1.0)
-	const GEAR := preload("res://scripts/player/arena_gear.gd")
 	var pos := Rect2((_offset - size/2.0).floor(),size)
 	if layer == 1 and i > 0:
 		_stage.draw_texture_rect(_frames.get_frame_texture(clip,i-1),pos,false,Color(0.5,1,1,0.36))
@@ -293,43 +276,11 @@ func _draw_clip(direction: int, feet: Vector2, scale_by: int) -> void:
 		var base := clip_for("idle",direction)
 		if base != &"":
 			var still := _frames.get_frame_texture(base,0) as AtlasTexture
-			# From the small sheet itself, since the material holds one clip at a time.
-			_stage.draw_texture_rect_region(HERO_FULL.sheet("idle") if _stage.material else still.atlas,pos,still.region,Color(1,0.72,0.5,0.6))
-	if subject == 0 and layer != 3 and GEAR.behind(art):
-		GEAR.paint(_stage, art, weapon(clip, i))
-	if layer != 4 or subject != 0:
-		_stage.draw_texture_rect(art,pos,false)
-	if subject == 0 and layer != 3 and not GEAR.behind(art):
-		GEAR.paint(_stage, art, weapon(clip, i))
+			_stage.draw_texture_rect_region(still.atlas, pos, still.region, Color(1, 0.72, 0.5, 0.6))
+	_stage.draw_texture_rect(art, pos, false)
 	if guide:
 		_stage.draw_line(Vector2(-10, 0), Vector2(10, 0), Color(UIStyle.TEAL, 0.7))
 		_stage.draw_line(Vector2(0, -3), Vector2(0, 3), Color(UIStyle.TEAL, 0.7))
-		var track: String = art.get_meta(&"gear","")
-		if track.begins_with("arsenal_"):
-			var row: int = art.get_meta(&"row")
-			var column: int = art.get_meta(&"column")
-			for key in [track,track+"_off"]:
-				if GEAR.sockets.has(key):
-					var at := GEAR.grip(key,row,column)
-					_stage.draw_circle(at,1.5,Color.CYAN if key==track else Color.GOLD)
-			var lands: int = ARSENAL.contact_frame(track, _frames.get_frame_count(clip))
-			if lands < 0 and ("strike" in track or "release" in track):
-				lands = 5
-			if column == lands:
-				_stage.draw_arc(Vector2.ZERO,6,0,TAU,16,Color.RED,1)
-		var edge := weapon(clip, i)
-		if edge != Vector4.ZERO:
-			_stage.draw_line(Vector2(edge.x, edge.y), Vector2(edge.z, edge.w), Color.WHITE)
-			_stage.draw_circle(Vector2(edge.x, edge.y), 1.5, Color.CYAN)
-			_stage.draw_circle(Vector2(edge.z, edge.w), 1.5, UIStyle.GOLD)
+		if subject == 0 and MartialArts.BLOWS.has(current()) and i == MartialArts.BLOWS[current()].hits[0]:
+			_stage.draw_arc(Vector2.ZERO, 6, 0, TAU, 16, Color.RED, 1)   # the blow lands on this picture
 	_stage.draw_set_transform(Vector2.ZERO)
-
-
-## Grip and tip of the blade on this frame (zero when the clip has no weapon track).
-func weapon(clip: StringName, at: int) -> Vector4:
-	if subject != 0 or _frames == null or not _frames.has_animation(clip):
-		return Vector4.ZERO
-	_probe.sprite_frames = _frames
-	_probe.animation = clip
-	_probe.frame = at
-	return STEEL.blade(_probe)

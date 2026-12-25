@@ -12,8 +12,6 @@ const PERCENT := ["25%", "50%", "100%", "200%", "400%"]
 const SCALE := [0.25, 0.5, 1.0, 2.0, 4.0]
 const SPEEDS := ["100%", "75%", "50%", "25%", "10%"]
 const SPEED_VALUES := [1.0, 0.75, 0.5, 0.25, 0.1]
-const KEYS := ["", "F", "I", "L", "E", "W"]
-const NAMES := ["Unarmed", "Inferno Greatsword", "Glacial Spear", "Storm Daggers", "Titan Hammer", "Tidal Bow"]
 const PROFILES := ["natural", "standard", "swift", "armored", "conductive", "boss"]
 var profile := 0
 var status := 1
@@ -102,29 +100,14 @@ func row(text: String) -> OptionRow:
 
 # ------------------------------------------------------------------ tabs
 
-## The style decides which rows there are.
-func _character_again() -> void:
-	show_tab(tab)
-	row("Fighting style").grab_focus()
-
-
 func _character() -> void:
 	var arena := _arena()
 	_do("Restore health and resources", func():
 		ArenaMode.refill()
 		_say("Everything is full"))
 	_add(OptionRow.toggle("Invincible", func(): return arena.infinite_player, func(v): arena.infinite_player = v))
-	_add(OptionRow.choice("Fighting style", ["Conjured weapons", "Martial arts"], [false, true], func(): return _hero().is_martial(),
-			func(martial):
-				_hero().take_style(martial)
-				ArenaMode.choose_style(martial)
-				_character_again.call_deferred()))
-	if _hero().is_martial():
-		_add(OptionRow.choice("Element on her fists", ["None", "Fire"], _hero().arsenal.ELEMENTS, func(): return _hero().arsenal.weapon,
-				func(key): _hero().arsenal.conjure(key)))
-	else:
-		_add(OptionRow.choice("Conjure", NAMES, KEYS, func(): return _hero().arsenal.weapon,
-				func(key): _hero().arsenal.conjure(key)))
+	_add(OptionRow.choice("Element on her fists", ["None", "Fire"], MartialArts.ELEMENTS, func(): return _hero().arts.element,
+			func(key): _hero().arts.imbue(key)))
 	_add(OptionRow.choice("Damage dealt", PERCENT, SCALE, func(): return arena.damage_dealt, func(v): arena.damage_dealt = v))
 	_add(OptionRow.choice("Damage taken", PERCENT, SCALE, func(): return arena.damage_taken, func(v): arena.damage_taken = v))
 	var hearts := range(3, ArenaMode.MAX_HEALTH / 2 + 1)

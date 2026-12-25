@@ -2,9 +2,9 @@
 
 Kiana uses these combos in the arena. Only the training ground offers Arena Tools.
 
-Hold RT, tap B for fire (F), RB for ice (I), Y for lightning (L), A for earth (E) or X for water (W). Release for forward, tap LB before release for area or LT for [sword and bow imbues](mayhem-weapons.md). Combos share their cooldown across all three modes. Pause and open Combos to select a recipe directly.
+Hold RT, tap B for fire (F), RB for ice (I), Y for lightning (L), A for earth (E) or X for water (W). Release for forward, tap LB before release for area or LT to light her fists with Fire. Combos share their cooldown across all three modes. Pause and open Combos to select a recipe directly.
 
-Forward and area values are base damage before armour, status reactions, terrain, secondary explosions and fragments. Sprays and repeated storms list a full channel, ice fans list each shard, and arcs list each target. Area reach grows from 40 to 66 to 104 pixels. Control and delayed damage are intentionally stronger at higher tiers. Imbues last 6, 8 or 10 seconds.
+Forward and area values are base damage before armour, status reactions, terrain, secondary explosions and fragments. Sprays and repeated storms list a full channel, ice fans list each shard, and arcs list each target. Area reach grows from 40 to 66 to 104 pixels. Control and delayed damage are intentionally stronger at higher tiers.
 
 | Key | Spell | Forward | Area | Damage F / A | Cooldown | Cast → impact sound | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ Forward and area values are base damage before armour, status reactions, terrain
 - A second chill or a wet chill freezes. A heavy strike, earth or lightning breaks ice for three bonus damage and a local shard burst. Fire melts it with a steam burst. Boss freeze lasts 1.2 seconds with five seconds of immunity afterward.
 - Burning targets primed by a direct fire hit explode on death. Secondary hits cannot prime more explosions. Mud ignites, puddles freeze or conduct, water and ice quench hot ground into steam.
 - Terrain lasts 2.6 seconds before reactions, with at most 14 active pools and eight simultaneous reaction bursts. A new pool replaces the one closest to drying up, and recasting on a pool refills it. Pools are flat ellipses (70% as tall as wide), and what you see is what hits. Ground damage ticks every 0.55 seconds. Repeated storms divide their power between pulses. Visual overlays and floating numbers are capped separately from damage.
-- Tidal wave deals two extra damage when it pushes a foe into a wall, once per foe and cast. An icy sword that breaks the ice on a boss starts its freeze immunity, so it cannot refreeze it.
+- Tidal wave deals two extra damage when it pushes a foe into a wall, once per foe and cast. A blow that breaks the ice on a boss starts its freeze immunity, so it cannot refreeze it.
 - Choosing a spell in the Combos page casts it free of cooldown, except during a trial, where cooldowns apply.
 - Tier two adds a dash or shield accent. Tier three adds a cast circle and a heavy impact or rock crash. The double-lightning storms dim the floor. Arena Tools adjusts camera shake.
 

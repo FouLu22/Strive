@@ -2,6 +2,8 @@
 
 Local work on magic-polish-identity from GitHub main 694bfbb. The 114 source animations were removed on 2026-12-25, when nothing played them any more. No artwork was replaced. The queue, opposing pairs, input layout and equipment gates remain in place. The project still starts in the combat sandbox.
 
+This is a report from that time. The sword and bow it mentions, and their imbues, were removed on 2026-12-25.
+
 ## What to try
 
 In the Training Ground open **Pause → Arena Tools → Spell Laboratory** outside a trial. Pick a combination and mode, then choose a direction or cycle. Use No cooldowns to remove the normal delay. F6 pauses, F7 steps one simulation tick and F8 returns to the lab. For a useful comparison, aim Inferno north, then Storm, then imbue Glacier and shoot north. Watch where the enemy reacts relative to the painted effect. The lab displays the authored frame while a clip is playing. Damage outlines show sampled hit regions. Collision and line-of-sight checks can narrow those regions.

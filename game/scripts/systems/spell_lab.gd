@@ -1,19 +1,8 @@
 extends Node2D
 ## Practice-only inspector. The tree runs a real physics tick on Step, so collision,
 ## status timers and the sprite sequence stay in sync. No settings go into a save.
-const ARSENAL_MODES := ["Forward", "Area", "Self", "Conjure", "Strike 1", "Strike 2", "Strike 3", "Twin finisher", "Charged release"]
-const MARTIAL_MODES := ["Forward", "Area", "Self", "On her fists", "Jab", "Cross", "Heel kick"]
-const MODES := ["Forward", "Area", "Imbued slash 1", "Bow",
-	"Steel slash 1", "Steel slash 2", "Steel finisher", "Steel combo", "Steel spin",
-	"Imbued slash 2", "Imbued finisher", "Imbued combo", "Imbued spin"]
-const STEEL_FIRST := 4
-const STEEL_LAST := 8
-const FULL_COMBOS := [7, 11]
-const SPINS := [8, 12]
-const STAGE := {2: 1, 4: 1, 5: 2, 6: 3, 7: 1, 9: 2, 10: 3, 11: 1}
-var _chaining := false
-var _contact := -1
-var _watch: EffectHitbox
+const MODES := ["Forward", "Area", "Self", "On her fists", "Jab", "Cross", "Heel kick"]
+const BLOWS := {4: "jab", 5: "cross", 6: "spin_kick"}
 const DIRECTIONS := ["East", "South-east", "South", "South-west", "West", "North-west", "North", "North-east"]
 const LOOKS: Array[StringName] = [&"hide_sigils", &"hide_spell_light"]
 const LOOPS := ["Once", "8 directions", "38 combos", "All 304"]
@@ -42,8 +31,6 @@ var _old_speed := 1.0
 var _old_shake := 1.0
 var _old_looks := {}   ## sigils and lighting switches as they were
 var _serial := 0
-var _weapon := -1
-var _weapon_aim := 0
 var _last := ""
 var inspect_live := false
 var _telemetry: Label
@@ -55,8 +42,7 @@ func _ready() -> void:
 	z_index = 3999
 	z_as_relative = false
 	_hud = CanvasLayer.new()
-	if GameMode.is_arena():
-		_hud.scale = ArenaMode.ART_SCALE
+	_hud.scale = ArenaMode.ART_SCALE
 	_hud.layer = 48
 	add_child(_hud)
 	_hud.visible = false
@@ -116,8 +102,6 @@ func _menu_open() -> void:
 		return
 	_hud.visible = false
 	_remaining = 0
-	_weapon = -1
-	_chaining = false
 	_step = false
 	if frozen:
 		_menu._was_paused = false
@@ -160,8 +144,6 @@ func clear() -> void:
 	inspect_live = false
 	_telemetry.text = ""
 	_remaining = 0
-	_weapon = -1
-	_chaining = false
 	_zones.clear()
 	_last = ""
 	_step = false
@@ -183,7 +165,7 @@ func _input(event: InputEvent) -> void:
 		KEY_F6: toggle()
 		KEY_F7: step()
 		KEY_F8: reopen()
-		KEY_R when frozen and GameMode.is_arena():
+		KEY_R when frozen:
 			get_tree().get_first_node_in_group(&"main").restart_arena()
 		_: return
 	get_viewport().set_input_as_handled()
@@ -212,10 +194,7 @@ func run() -> void:
 		return
 	inspect_live = false
 	_remaining = [1, 8, keys.size(), keys.size() * 8][cycle]
-	if GameMode.is_arena():
-		if mode >= 3:
-			_remaining = 8 if cycle in [1,3] else 1
-	elif _steel():
+	if mode >= 3:
 		_remaining = 8 if cycle in [1, 3] else 1
 	_serial = 0
 	_wait = 0
@@ -231,26 +210,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_age += 1
 	_wait -= delta
-	if GameMode.is_arena():
-		_arsenal_step(hero)
-	if _chaining:
-		if hero.state != hero.State.ATTACK or hero._spinning or hero.combo >= 3:
-			_chaining = false
-		elif hero.recovery_frame() >= hero._move.chain:
-			_face(hero, _weapon_aim)
-			_swing(hero, hero.combo + 1)
-	if _weapon >= 0 and hero.state == hero.State.MOVE:
-		_face(hero, _weapon_aim)
-		if _weapon != 3:
-			_chaining = _weapon in FULL_COMBOS
-			_swing(hero, STAGE.get(_weapon, 0))
-		else:
-			hero._start_bow()
-			if not hero.attacked.is_connected(_refund):
-				hero.attacked.connect(_refund, CONNECT_ONE_SHOT)
-		_weapon = -1
-	elif not GameMode.is_arena() and _remaining > 0 and _wait <= 0.0 and hero.state == hero.State.MOVE:
-		_preview(hero)
+	_run_step(hero)
 	if not _zones.is_empty():
 		for i in range(_zones.size() - 1, -1, -1):
 			_zones[i].life -= delta
@@ -267,133 +227,27 @@ func _physics_process(delta: float) -> void:
 	_readout.text = (_last if _last != "" else "Lab") + frame_text
 	if inspect_live:
 		_readout.text = "Live  %d%%" % roundi(SPEEDS[speed] * 100.0)
-	if GameMode.is_arena():
-		var a := hero.arsenal
-		if frames and a.phase in ["attack","special","charge","summon","dismiss"]:
-			var timing: String = a.phase.capitalize()
-			if a.phase in ["attack","special"]:
-				var hit := a.contact_tick()
-				var tick_now := roundi(a.progress*a.duration*60)
-				timing = "Windup" if tick_now < hit else ("Contact" if tick_now == hit else "Recover")
-			_readout.text = "%s %s  %s  f%d" % [a.weapon, "Special" if a.phase == "special" else str(a.stage+1), timing, hero.sprite.frame+1]
-		if inspect_live or zones:
-			queue_redraw()
-	elif inspect_live or mode == 2 or mode >= STEEL_FIRST:
-		if hero.state == hero.State.ATTACK:
-			if is_instance_valid(hero._blade) and hero._blade != _watch:
-				_watch = hero._blade
-				_watch.landed.connect(_on_contact, CONNECT_ONE_SHOT)
-			var live := is_instance_valid(hero._blade) and hero._blade.active
-			var tick := roundi(hero._t / hero.F)
-			var phase := "Spin" if hero._spinning else "Slash %d" % hero.combo
-			var status := "LIVE" if live else ("Windup" if not hero._swung else "Recover")
-			if frames:
-				_readout.text = "%s  t%d  %s" % [phase, tick, status]
-				if _contact >= 0:
-					_readout.text += "  Hit %d" % _contact
+	var arts := hero.arts
+	if frames and arts.phase == "attack":
+		var hit := arts.contact_tick()
+		var now := roundi(arts.progress * arts.duration * 60)
+		_readout.text = "%s  %s  f%d" % [arts._clip.capitalize(),
+			"Windup" if now < hit else ("Contact" if now == hit else "Recover"), hero.sprite.frame + 1]
+	if inspect_live or zones:
 		queue_redraw()
 	_telemetry.visible = inspect_live
 	if inspect_live:
-		var spr := hero.sprite
-		var moving := _heading(hero.velocity) if hero.velocity.length_squared() > 0.1 else "still"
-		var gear := "Free"
-		match hero.state:
-			hero.State.ATTACK, hero.State.CHARGE_SPIN: gear = "Sword"
-			hero.State.BOW: gear = "Bow"
-			hero.State.SHIELD: gear = "Shield"
-			hero.State.HOOK: gear = "Hook"
-		if spr.animation.begins_with("imbue_"):
-			gear = "Bow" if spr.animation.contains("bow") else "Sword"
-		var key := hero.elements.imbue_key
-		_telemetry.text = "%s  %d/%d   Face %s   Move %s\n%s   Infusion %s" % [
-			spr.animation, spr.frame + 1, spr.sprite_frames.get_frame_count(spr.animation),
-			_heading(hero.facing), moving, gear, key if key != "" else "none"]
-		queue_redraw()
-	if GameMode.is_arena() and inspect_live:
-		_telemetry.text = "%s  %d   %s  %s  %d%%" % [hero.sprite.animation,hero.sprite.frame+1,
-			hero.arsenal.weapon,hero.arsenal.phase,roundi(hero.arsenal.progress*100)]
+		_telemetry.text = "%s  %d   %s  %s  %d%%" % [hero.sprite.animation, hero.sprite.frame + 1,
+			arts.element, arts.phase, roundi(arts.progress * 100)]
 	if _step:
 		_step = false
 		_freeze(true)
 		_set_speed(SPEEDS[speed])
 
 
-func _heading(dir: Vector2) -> String:
-	return Kiana.MAGIC_DIRS[wrapi(roundi(dir.angle() / (PI / 4.0)), 0, 8)]
-
-
-func _on_contact(_box: Area2D) -> void:
-	var hero := get_tree().get_first_node_in_group(&"player") as Kiana
-	if hero and active:
-		_contact = roundi(hero._t / hero.F)
-
-
-func _steel() -> bool:
-	return mode >= STEEL_FIRST and mode <= STEEL_LAST
-
-
-func _swing(hero: Kiana, stage: int) -> void:
-	_contact = -1
-	hero.elements.set_meta(&"lab_aim", hero.facing)
-	if mode in SPINS:
-		hero._start_spin()
-	else:
-		hero._grace = 1.0
-		hero.combo = stage - 1
-		hero._start_attack()
-	hero.elements.remove_meta(&"lab_aim")
-
-
-func _refund(kind: StringName) -> void:
-	if kind == &"arrow":
-		GameState.give_item(&"arrows", 1)
-
-
 func _face(hero: Kiana, direction: int) -> void:
 	hero.facing = Vector2.RIGHT.rotated(direction * PI / 4.0).snapped(Vector2.ONE * 0.000001).normalized()
 	hero.facing4 = Vector2(signf(hero.facing.x), 0) if absf(hero.facing.x) > 0.8 else Vector2(0, signf(hero.facing.y))
-
-
-func _preview(hero: Kiana) -> void:
-	var m := hero.elements
-	var key: String = keys[spell]
-	if not _steel() and m.cooldown_left(key) > 0.0:
-		_last = "%s ready in %.1f" % [key, m.cooldown_left(key)]
-		return
-	if mode == 3 and (not GameState.has_item(&"bow") or GameState.item_count(&"arrows") == 0):
-		_last = "Bow + arrows needed"
-		_remaining = 0
-		return
-	m.stop_spray()
-	m.cancel()
-	_face(hero, aim)
-	if _steel():
-		m.imbue_left = 0.0
-		m.imbue_key = ""
-		key = ""
-	else:
-		m.queue.assign(ElementSpells.elements_of(key))
-		m.queue_changed.emit()
-		m.set_meta(&"lab_aim", hero.facing)
-		m.set_meta(&"lab_bow", mode == 3)
-		var fired := m.release(mini(mode, 2))
-		m.remove_meta(&"lab_aim")
-		m.remove_meta(&"lab_bow")
-		if not fired:
-			return
-	_age = 0
-	_last = "%s %s %s" % [key, MODES[mode], ["E", "SE", "S", "SW", "W", "NW", "N", "NE"][aim]]
-	_serial += 1
-	_remaining -= 1
-	if mode >= 2:
-		_weapon = mode
-		_weapon_aim = aim
-	_wait = 2.0
-	if _remaining > 0:
-		if cycle in [1, 3]:
-			aim = (aim + 1) % 8
-		if not _steel() and (cycle == 2 or (cycle == 3 and _serial % 8 == 0)):
-			spell = (spell + 1) % keys.size()
 
 
 func record_zone(at: Vector2, radius: float, dir: Vector2, cone: float) -> void:
@@ -409,19 +263,6 @@ func _draw() -> void:
 	var hero := get_tree().get_first_node_in_group(&"player") as Kiana
 	if hero and inspect_live:
 		draw_circle(to_local(hero.global_position), 2, Color.GREEN)
-	if hero and not GameMode.is_arena() and hero.state in [hero.State.ATTACK, hero.State.CHARGE_SPIN]:
-		var edge := hero.STEEL.blade(hero.sprite)
-		if edge != Vector4.ZERO:
-			var grip := to_local(hero.global_position + Vector2(edge.x, edge.y))
-			var tip := to_local(hero.global_position + Vector2(edge.z, edge.w))
-			draw_line(grip, tip, Color.WHITE)
-			draw_circle(grip, 2, Color.CYAN)
-			draw_circle(tip, 2, Color.GOLD)
-		var blade := hero._blade
-		if zones and is_instance_valid(blade) and blade.active:
-			for poly: CollisionPolygon2D in blade.active_polygons():
-				var points := (global_transform.affine_inverse() * poly.global_transform) * poly.polygon
-				draw_colored_polygon(points, Color(1, 0.66, 0.1, 0.45))
 	for zone in _zones:
 		var dir: Vector2 = zone.dir
 		var half := PI if dir == Vector2.ZERO else acos(clampf(zone.cone, -1.0, 1.0))
@@ -435,56 +276,42 @@ func _draw() -> void:
 				draw_line(at, at + Vector2.from_angle(a) * zone.radius, color)
 
 
-## What the lab can run in the arena. The list is shorter for her fists, so a mode of the other style moves back into it.
-func arsenal_modes() -> Array:
-	var hero := get_tree().get_first_node_in_group(&"player") as Kiana
-	var names: Array = MARTIAL_MODES if hero and hero.is_martial() else ARSENAL_MODES
-	mode = mini(mode, names.size() - 1)
-	return names
-
-
-func _arsenal_step(hero: Kiana) -> void:
-	if _remaining <= 0 or _wait > 0 or hero.state != hero.State.MOVE or hero.arsenal.phase != "idle":
+## Runs the next spell or blow of the selection once she stands free.
+func _run_step(hero: Kiana) -> void:
+	if _remaining <= 0 or _wait > 0 or hero.state != hero.State.MOVE:
 		return
 	var key: String = keys[spell]
 	var m := hero.elements
-	if mode >= 3 and (key.length() != 1 or (mode == 7 and key != "L")):
-		_last = "Pick Lightning" if mode == 7 else "Pick one element"
-		_remaining = 0
-		return
-	if hero.is_martial() and mode >= 3 and key not in hero.arsenal.ELEMENTS:
+	if mode >= 3 and key not in hero.arts.ELEMENTS:
 		_last = "Pick Fire"
 		_remaining = 0
 		return
-	_face(hero,aim)
-	if mode >= 4 and hero.arsenal.weapon != key:
-		hero.arsenal.conjure(key)
+	_face(hero, aim)
+	if mode >= 4 and hero.arts.element != key:
+		hero.arts.imbue(key)
 		_wait = 0.25
 		return
 	m.stop_spray()
 	m.cancel()
-	m.set_meta(&"lab_aim",hero.facing)
+	m.set_meta(&"lab_aim", hero.facing)
 	if mode >= 4:
-		if hero.is_martial():
-			hero.arsenal.attack(mode == 6, mode - 4)
-		else:
-			hero.arsenal.attack(mode == 8, 0 if mode == 8 else mode-4)
+		hero.arts.begin(BLOWS[mode])
 	else:
-		if mode != 3 and m.cooldown_left(key)>0:
+		if mode != 3 and m.cooldown_left(key) > 0:
 			m.remove_meta(&"lab_aim")
-			_last = "%s ready in %.1f" % [key,m.cooldown_left(key)]
+			_last = "%s ready in %.1f" % [key, m.cooldown_left(key)]
 			return
 		m.queue.assign(ElementSpells.elements_of(key))
 		m.queue_changed.emit()
-		m.release([0,1,3,2][mode])
+		m.release([ElementMagic.Cast.FORWARD, ElementMagic.Cast.AREA, ElementMagic.Cast.SELF, ElementMagic.Cast.IMBUE][mode])
 	m.remove_meta(&"lab_aim")
 	_age = 0
-	_last = "%s %s %s" % [key,arsenal_modes()[mode],DIRECTIONS[aim]]
+	_last = "%s %s %s" % [key, MODES[mode], DIRECTIONS[aim]]
 	_serial += 1
 	_remaining -= 1
 	_wait = 2.0
 	if _remaining > 0:
-		if cycle in [1,3]:
-			aim = (aim+1)%8
-		if mode < 3 and (cycle == 2 or (cycle == 3 and _serial%8 == 0)):
-			spell = (spell+1)%keys.size()
+		if cycle in [1, 3]:
+			aim = (aim + 1) % 8
+		if mode < 3 and (cycle == 2 or (cycle == 3 and _serial % 8 == 0)):
+			spell = (spell + 1) % keys.size()

@@ -7,7 +7,7 @@ extends FuryFoe
 
 enum S { IDLE, HOVER, WINDUP, CAST }
 
-const HEART := preload("res://assets/characters/enemies/fury/bolts/heart_frames.tres")
+const HEART := &"heart-bolt"
 
 @export var keep_min := 110.0
 @export var keep_max := 150.0

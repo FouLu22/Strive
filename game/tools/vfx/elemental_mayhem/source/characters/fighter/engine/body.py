@@ -1,4 +1,4 @@
-"""The mage as a simple 3D figure. Sizes measured on the eight standing views the game has. +X is her left, +Z her front, Y the height over the floor."""
+"""Kiana as a simple 3D figure. Sizes measured on the eight standing views the game has. +X is her left, +Z her front, Y the height over the floor."""
 import math
 
 import numba as nb

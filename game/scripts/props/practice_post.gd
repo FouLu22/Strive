@@ -1,5 +1,5 @@
 extends VillageProp
-## The two straw posts take real sword and spell hits without becoming enemies.
+## The two straw posts take real blows and spells without becoming enemies.
 var hits := 0
 var _wobble: Tween
 

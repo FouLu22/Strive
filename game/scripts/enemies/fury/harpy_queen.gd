@@ -6,7 +6,7 @@ extends FuryBoss
 ##   Call the flock  summons up to 3 harpies.
 ##   Rage (50 %)     shorter cooldowns, faster; double swoop (second lane right after).
 
-const FEATHER := preload("res://assets/characters/enemies/fury/bolts/feather_frames.tres")
+const FEATHER := &"feather"
 const HARPY := "res://scenes/enemies/fury/harpy.tscn"
 
 

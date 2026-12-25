@@ -1,8 +1,8 @@
 extends FuryFoe
 ## Ghost Girl (from fury-survivors): drifts towards Kiana, faded and untouchable.
 ## She turns solid, locks on (red glow, 0.6 s) and rushes straight through the
-## locked spot: the shield cannot stop her, so roll. After the rush she stays solid
-## for 1.1 s: that is the only time a sword can touch her.
+## locked spot: dodge her. After the rush she stays solid
+## for 1.1 s: that is the only time a blow can touch her.
 ##   faded drift -> solid lock-on 0.6 s (red) -> rush 0.45 s (1 heart) -> solid 1.1 s -> fade
 
 enum S { IDLE, DRIFT, WINDUP, RUSH, SOLID }

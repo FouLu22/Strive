@@ -37,8 +37,8 @@ problems, not fix them**. You read the code, run the tests, launch the game and 
 ## Scope
 
 The game is the arena and its combat (AGENTS.md "Arena mode", `docs/arena-mode.md`).
-- Play it yourself with a probe, keyboard and gamepad: direct start, movement in eight directions, weapons and
-  martial arts, magic, each Arena menu tab, the Animation Inspector, Combat Lab,
+- Play it yourself with a probe, keyboard and gamepad: direct start, movement in eight directions, punches
+  and kicks, fire on her fists, magic, each Arena menu tab, the Animation Inspector, Combat Lab,
   spawning and removing groups, death, repeated restarts, pause.
 - Saves: an arena save loads, and nothing is written to `user://saves` or `user://saves_sandbox`.
 - Look for what a suite can't judge: readable attacks, menus that fit and make sense, effects that
@@ -89,9 +89,9 @@ that you could not drive.
 ### 5. Combat
 For every enemy or attack the change touches: a white or red wind-up shows before every hit
 (`fury_test` checks this for known foes; probe new ones the same way), the
-8-frame parry window still parries, the effect hitboxes match the drawn sprites (run with
-`hitboxes` / F3 and look at the capture), no hit is unavoidable (each attack can be dodged,
-parried or outrun), and no enemy gets stuck on a wall or leaves the arena (sample positions
+blows land on the ticks listed in `BLOWS`, the effect hitboxes match the drawn sprites (run with
+`hitboxes` / F3 and look at the capture), no hit is unavoidable (each attack can be
+dodged or outrun), and no enemy gets stuck on a wall or leaves the arena (sample positions
 every frame in a probe and flag any outside the room rect or not moving for 3 s while chasing).
 
 ### 6. Saves
@@ -106,8 +106,8 @@ passes and that any new field in `to_dict()` has a default in `from_dict()`.
 
 ### 7. Visuals
 - Art rule (binding, `game/ART.md`): `game/tools/qa/art_lint.py` checks alpha, palette size and
-  sprite size of every changed image. You judge the rest: the 48×48 character canvas (bosses
-  80 px), 16 px tiles, selective dark navy outlines, and Kiana's proportions and shading. Put each one next to Kiana and existing tiles
+  sprite size of every changed image. You judge the rest: the 48×48 enemy canvas (bosses
+  80 px), 16 px tiles, selective dark navy outlines, proportions and shading. Put each one next to Kiana and existing tiles
   in a side-by-side sheet in your output directory and judge it. Placeholder, off-style or
   higher-resolution art is a blocker.
 - Nothing overlaps or clips: HUD over the play field, menus inside the screen,

@@ -16,6 +16,7 @@ const LAG := Color(1.0, 0.95, 0.85)
 var _root: Control
 var _bar: Control
 var _name: Label
+var _plate: PanelContainer   ## behind the name, as wide and high as its text in any font
 var _ratio: float = 1.0
 var _lag: float = 1.0
 var _lag_wait: float = 0.0
@@ -28,6 +29,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	add_to_group(&"boss_bar")   # the HUD keeps its messages above it
 	_root = Control.new()
 	_root.theme = THEME
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -40,15 +42,19 @@ func _ready() -> void:
 	_name = Label.new()
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.add_theme_color_override(&"font_color", UIStyle.CREAM)
-	_name.anchor_left = 0.5
-	_name.anchor_right = 0.5
-	_name.anchor_top = 1.0
-	_name.anchor_bottom = 1.0
-	_name.offset_left = -120
-	_name.offset_right = 120
-	_name.offset_top = -31
-	_name.offset_bottom = -19
-	_root.add_child(_name)
+	_plate = PanelContainer.new()
+	_plate.add_theme_stylebox_override(&"panel", UIStyle.panel_box(6, 1))
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate.anchor_left = 0.5
+	_plate.anchor_right = 0.5
+	_plate.anchor_top = 1.0
+	_plate.anchor_bottom = 1.0
+	_plate.offset_top = -19
+	_plate.offset_bottom = -19
+	_plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_plate.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_plate.add_child(_name)
+	_root.add_child(_plate)
 	_bar = Control.new()
 	_bar.anchor_left = 0.5
 	_bar.anchor_right = 0.5
@@ -71,6 +77,11 @@ func show_for(title: String, hp: int, max_hp: int) -> void:
 	_root.position.y = 12
 	tw.tween_property(_root, "modulate:a", 1.0, 0.4)
 	tw.parallel().tween_property(_root, "position:y", 0.0, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Where the name plate starts, on the screen.
+func top() -> Vector2:
+	return _plate.get_global_transform_with_canvas().origin
 
 
 func set_health(hp: int, max_hp: int) -> void:

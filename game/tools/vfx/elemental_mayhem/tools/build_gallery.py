@@ -5,7 +5,7 @@ T = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(T); R = os
 import scene
 from dirs import DIRS, Dir
 from export import folder, spec
-ORIG = os.path.join(os.path.dirname(OUT), 'gifs'); OLD = {'forward': 'forward', 'area': 'area', 'sword': 'imbue', 'bow': 'imbue'}; MODES = ['forward', 'area', 'sword', 'bow', 'reaction']
+ORIG = os.path.join(os.path.dirname(OUT), 'gifs'); MODES = ['forward', 'area', 'reaction']
 
 
 def modules():
@@ -50,12 +50,12 @@ def main():
     os.makedirs(os.path.join(OUT, 'previews', 'original'), exist_ok=True); anims, parts, missing = collect()
     print(len(missing), 'animations are not drawn yet and left out') if missing else None
     for a in anims:
-        o = f"T{a['tier']}_{a['id']}_{OLD.get(a['anim'], a['anim'])}.gif"
+        o = f"T{a['tier']}_{a['id']}_{a['anim']}.gif"
         if os.path.exists(os.path.join(ORIG, o)): shutil.copy2(os.path.join(ORIG, o), os.path.join(OUT, 'previews', 'original', o)); a['original'] = o
     used = {c['p'] for a in anims for t in a['tl'].values() for c in t['clips']} | {p for a in anims for t in a['phases'].values() for p in t.values()}; small = {}
     for p in sorted(used):
         m = parts[p]; small[p] = {k: m.get(k) for k in ('phase', 'canvas', 'frame_durations_ms', 'origin', 'anchors', 'anchors_per_frame', 'events', 'ground_footprint', 'collision')}; small[p]['loop'] = m['loop']['enabled']; small[p]['layers'] = [[l['id'], l['order'], l['blend'] == 'additive', l['depth']] for l in m['layers']]
-    K = os.path.join(R, 'kiana'); hero = {a: {b: len(glob.glob(os.path.join(K, a, b, '*.png'))) for b in DIRS} for a in os.listdir(K) if a != 'rotations'}; sp = {}
+    K = os.path.join(R, 'kiana'); hero = {a: {b: len(glob.glob(os.path.join(K, a, b, '*.png'))) for b in DIRS} for a in os.listdir(K)}; sp = {}
     for q in {s['png'] for a in anims for t in a['tl'].values() for s in t['sprites']}: b = Image.open(os.path.join(R, q)).convert('RGBA').getchannel('A').getbbox(); sp[q] = [(b[0] + b[2] - 1) / 2, b[3] - 1]
     D = {'parts': small, 'anims': anims, 'hero': hero, 'rate': scene.RATE, 'once': sorted(scene.ONCE), 'body': {d: Dir(d).body for d in DIRS}, 'vec': DIRS, 'sprites': sp}
     open(os.path.join(OUT, 'previews', 'gallery_data.js'), 'w', encoding='utf8').write('window.EM = ' + json.dumps(D, separators=(',', ':')) + ';\n'); print(len(anims), 'animations,', len(small), 'parts')

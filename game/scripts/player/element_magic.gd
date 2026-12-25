@@ -1,9 +1,9 @@
 class_name ElementMagic
 extends Node
-## Kiana carries her spell queue, cooldowns and imbues in every area.
+## Kiana's spell queue and cooldowns.
 ## Hold `element_hold` (Space / F / RT), tap up to three
 ## elements, release to cast forward. While holding, `element_area` (U / LB) casts around Kiana
-## instead and `element_imbue` (H / LT) puts the combo on her sword and bow. Order never
+## instead (twice: on herself) and `element_imbue` (H / LT) puts one element on her fists. Order never
 ## matters. Opposites cancel (Fire/Ice, Lightning/Earth); Water + Lightning shocks Kiana.
 ## No mana: every combo has its own cooldown. STUDIO.md "Element magic".
 const E := ElementSpells.E
@@ -11,15 +11,13 @@ enum Cast { FORWARD, AREA, IMBUE, SELF }
 var support := preload("res://scripts/player/arena_support.gd").new()
 const ACTIONS := [&"element_fire", &"element_ice", &"element_lightning", &"element_earth", &"element_water"]
 ## Gameplay actions ignored while element buttons are still held after a release.
-const GUARDED: Array[StringName] = [&"attack", &"dash", &"run", &"interact", &"use_item", &"item_cycle", &"shield", &"kick"]
+const GUARDED: Array[StringName] = [&"attack", &"dash", &"run", &"interact", &"kick"]
 const POSE_FRAMES := 6
 
 ## True while the hold button is down (the HUD and item cycling read it).
 static var holding := false
 ## Practice tools (pause menu "Arena" page).
 static var no_cooldowns := false
-## Switches element magic off everywhere (tests of the old Guardian magic in the arena).
-static var disabled := false
 
 signal cast(key: String, mode: int)
 signal queue_changed
@@ -30,27 +28,18 @@ var mode := Cast.FORWARD
 var cooldowns := {}
 ## Combo keys cast at least once (the pause menu marks them).
 static var tried := {}
-var imbue_key := ""
-var imbue_left := 0.0
 var _spray: Node
 var _was_holding := false
 @onready var player := get_parent() as CharacterBody2D
 
 
 func _ready() -> void:
-	if GameMode.is_arena():
-		add_child(support)
-	else:
-		support.free()
+	add_child(support)
 	preload("res://scripts/vfx/magic_sigil.gd").install(self)
-	var aura := preload("res://scripts/vfx/weapon_aura.gd").new()
-	aura.name = "WeaponAura"
-	aura.hero = player
-	add_child(aura)
 
 
 static func world_active(tree: SceneTree) -> bool:
-	return not disabled and tree != null and tree.has_group(&"player")
+	return tree != null and tree.has_group(&"player")
 
 
 static func arena_active(tree: SceneTree) -> bool:
@@ -105,14 +94,10 @@ func _physics_process(delta: float) -> void:
 		cooldowns[k] -= delta
 		if cooldowns[k] <= 0.0 or (no_cooldowns and arena_active(get_tree())):
 			cooldowns.erase(k)
-	if imbue_left > 0.0:
-		imbue_left = maxf(0.0, imbue_left - delta)
-		if imbue_left <= 0.0:
-			imbue_key = ""
 
 
 ## Kiana calls this every frame she can act (MOVE state). Returns true while the hold button
-## is down, so her own actions (sword, dodge, items) are skipped.
+## is down, so her own actions (blows, dodge) are skipped.
 func handle_input() -> bool:
 	if not active():
 		holding = false
@@ -125,7 +110,7 @@ func handle_input() -> bool:
 			if Input.is_action_just_pressed(ACTIONS[i]):
 				add(i)
 		if Input.is_action_just_pressed(&"element_area"):
-			mode = Cast.SELF if GameMode.is_arena() and mode == Cast.AREA else Cast.AREA
+			mode = Cast.SELF if mode == Cast.AREA else Cast.AREA
 			Audio.sfx(&"ui_move", 0.8)
 		elif Input.is_action_just_pressed(&"element_imbue"):
 			mode = Cast.IMBUE
@@ -139,7 +124,7 @@ func handle_input() -> bool:
 		_was_holding = false
 		holding = false
 		GameState.guard_actions(GUARDED)
-		if not queue.is_empty() or (GameMode.is_arena() and mode == Cast.IMBUE):
+		if not queue.is_empty() or mode == Cast.IMBUE:
 			release(mode)
 		mode = Cast.FORWARD
 		return true
@@ -172,8 +157,8 @@ func add(element: int) -> void:
 ## Casts the queued combo. Returns false (queue kept) while it is cooling down.
 func release(how: int) -> bool:
 	var key := queue_key()
-	if GameMode.is_arena() and how == Cast.IMBUE:
-		if not player.arsenal.conjure(key):
+	if how == Cast.IMBUE:
+		if not player.arts.imbue(key):
 			return false
 		queue.clear()
 		queue_changed.emit()
@@ -193,7 +178,7 @@ func release(how: int) -> bool:
 	tried[key] = true
 	var dir: Vector2 = _aim()
 	player.facing = dir
-	var clip := preload("res://scripts/vfx/mayhem_fx.gd").release(player, key, dir, ["forward", "area", "imbue", "area"][how])
+	var clip := preload("res://scripts/vfx/mayhem_fx.gd").release(player, key, dir, "forward" if how == Cast.FORWARD else "area")
 	match how:
 		Cast.SELF:
 			_pose(&"cast_area")
@@ -201,13 +186,6 @@ func release(how: int) -> bool:
 		Cast.AREA:
 			_pose(&"cast_area")
 			ElementCaster.cast_area(key, player, clip.pulses)
-		Cast.IMBUE:
-			var bow := bool(get_meta(&"lab_bow", GameState.equipped_item == &"bow"))
-			_pose(&"imbue_bow" if bow else &"imbue_sword")
-			imbue_key = key
-			imbue_left = ElementSpells.IMBUE_TIME[key.length() - 1]
-			VFX.flash(player.sprite, ElementSpells.COLORS[ElementSpells.dominant(key)], 0.25)
-			Audio.sfx(&"charge_ready", 1.2)
 		_:
 			stop_spray()
 			_pose(&"cast_area" if key.contains("LL") else (&"cast_raise" if key == "EEE" else &"cast_forward"))
@@ -215,7 +193,7 @@ func release(how: int) -> bool:
 			if node is ElementCaster.Spray:
 				_spray = node
 				node.clip = clip
-	if key.length() >= 3 and how != Cast.IMBUE:
+	if key.length() >= 3:
 		player.begin_cast(POSE_FRAMES)
 	player.attacked.emit(&"magic")
 	cast.emit(key, how)
@@ -242,7 +220,7 @@ func explicit_aim() -> Vector2:
 func _self_shock() -> void:
 	queue.clear()
 	queue_changed.emit()
-	VfxPlus.attach(&"zap-hit", player, Vector2(0, -16), 0.45, 0.6)
+	VFX.attach(&"zap-hit", player, Vector2(0, -16))
 	var hb := Hitbox.new()
 	hb.set_meta(&"queue_shock", true)
 	hb.damage = 1
@@ -258,9 +236,3 @@ func _self_shock() -> void:
 func _pose(action: StringName) -> void:
 	if player.has_method(&"cast_pose"):
 		player.cast_pose(action)
-
-
-## Sword swings and arrows carry the imbued combo (Kiana and the bow call this).
-func infuse(weapon: Hitbox) -> void:
-	if imbue_key != "" and imbue_left > 0.0:
-		ElementHit.new(imbue_key, true).apply_to(weapon)

@@ -7,7 +7,7 @@ extends FuryFoe
 
 enum S { IDLE, PACE, FIRE_WINDUP, FIRE, POUNCE_WINDUP, POUNCE, LANDED }
 
-const FOXFIRE := preload("res://assets/characters/enemies/fury/bolts/foxfire_frames.tres")
+const FOXFIRE := &"foxfire"
 const FOLLOW := 0.3   ## she stands for the end of her throw; the next attack comes no later for it
 
 @export var keep := 90.0

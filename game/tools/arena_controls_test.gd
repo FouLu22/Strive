@@ -1,8 +1,7 @@
 extends SceneTree
 ## Every combat control in the arena on a real keyboard, a real gamepad and a real touch screen:
-## the bound events are sent, never the actions. Eight directions, walk, run, dash, three-hit
-## combo, charged release, Tidal Bow, unarmed input, switching, casting forward,
-## area and conjuration, clearing the queue, pause.
+## the bound events are sent, never the actions. Eight directions, walk, run, dash, punches
+## and the kick, fire on her fists, casting forward and around her, clearing the queue, pause.
 ##   xvfb-run godot --path game --fixed-fps 60 --script res://tools/arena_controls_test.gd -- /tmp/controls
 ## Prints "ARENA CONTROLS TEST PASS" / "ARENA CONTROLS TEST FAIL: ...".
 
@@ -152,7 +151,6 @@ func _ready_up(facing := Vector2.RIGHT) -> void:
 	hero.elements.reset_cooldowns()
 	hero.elements.queue.clear()
 	gs.heal(gs.max_health)
-	load("res://scripts/systems/arena_mode.gd").refill_ammo()
 	await _frames(3)
 
 
@@ -173,7 +171,7 @@ func _run() -> void:
 		touch.visible = d == "touch"
 		await _frames(3)
 		await _movement()
-		await _arsenal()
+		await _blows()
 		await _spells()
 		await _pause()
 		for a in InputMap.get_actions():
@@ -226,7 +224,7 @@ func _movement() -> void:
 	await _frames(30)
 
 
-func _conjure(action: StringName) -> void:
+func _imbue(action: StringName) -> void:
 	_send(&"element_hold",true)
 	await _frames(3)
 	if action != &"":
@@ -236,32 +234,26 @@ func _conjure(action: StringName) -> void:
 	await _frames(18)
 
 
-func _arsenal() -> void:
+func _blows() -> void:
 	await _ready_up()
-	_check(hero.arsenal.weapon == "" and gs.equipped_item == &"", "unarmed")
-	await _tap(&"attack")
-	_check(hero.state == hero.State.MOVE,"no legacy attack")
-	await _conjure(&"element_fire")
-	_check(hero.arsenal.weapon == "F","greatsword")
-	var hits: int = hero.arsenal.strikes
-	for i in 3:
-		await _tap(&"attack",3,26)
-		_check(hero.arsenal.stage == i, "combo stage %d" % i)
-	_check(hero.arsenal.strikes == hits+3, "three strikes")
-	await _frames(40)
-	_send(&"attack",true)
+	_check(hero.arts.element == "", "nothing on her fists")
+	var hits: int = hero.arts.strikes
+	for blow in [[&"attack", "jab"], [&"attack", "cross"], [&"kick", "spin_kick"]]:
+		await _tap(blow[0], 3, 11)
+		_check(hero.arts._clip == blow[1], "throws a %s (%s)" % [blow[1], hero.arts._clip])
+	await _frames(60)   # a blow counts once it is under way
+	_check(hero.arts.strikes == hits + 3, "three blows")
+	_send(&"attack", true)
 	await _frames(80)
-	_check(hero.state == hero.State.CHARGE_SPIN and hero._charged, "held attack charges")
-	_send(&"attack",false)
-	await _frames(5)
-	_check(hero.arsenal.phase == "special","charged release")
-	await _frames(56)
-	await _conjure(&"element_water")
-	_check(hero.arsenal.weapon == "W","switch to bow")
-	await _tap(&"attack",3,35)
-	_check(hero.arsenal.strikes == hits+6 and gs.item_count(&"arrows")==0, "bow fires without ammo")
-	await _conjure(&"")
-	_check(hero.arsenal.weapon == "", "dismiss")
+	_send(&"attack", false)
+	_check(hero.arts.strikes == hits + 4 and hero.state == hero.State.MOVE, "a held button is one punch")
+	await _imbue(&"element_fire")
+	_check(hero.arts.element == "F", "sets her fists alight")
+	await _imbue(&"element_water")
+	_check(hero.arts.element == "F", "the other elements wait for their turn")
+	hero.elements.cancel()
+	await _imbue(&"")
+	_check(hero.arts.element == "", "and puts them out")
 
 
 func _spells() -> void:
@@ -297,13 +289,13 @@ func _spells() -> void:
 	await _ready_up()
 	_send(&"element_hold", true)
 	await _frames(3)
-	await _tap(&"element_ice")
+	await _tap(&"element_fire")
 	await _tap(&"element_imbue")
 	_send(&"element_hold", false)
 	await _frames(8)
-	_check(hero.arsenal.weapon == "I" and magic.imbue_left == 0.0, "conjures spear")
+	_check(hero.arts.element == "F" and magic.queue.is_empty(), "imbues in place of a cast")
 	await _frames(40)
-	await _conjure(&"")
+	await _imbue(&"")
 
 
 func _pause() -> void:

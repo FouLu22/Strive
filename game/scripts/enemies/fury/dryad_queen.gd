@@ -6,7 +6,7 @@ extends FuryBoss
 ##   Stride         red lane, then she strides through it with her staff (1.5 hearts).
 ##   Call the grove summons 2 Cat Girls (rage: a Lamia).
 
-const THORN := preload("res://assets/characters/enemies/fury/bolts/thorn_frames.tres")
+const THORN := &"thorn"
 const CAT := "res://scenes/enemies/fury/cat_girl.tscn"
 const LAMIA := "res://scenes/enemies/fury/lamia.tscn"
 

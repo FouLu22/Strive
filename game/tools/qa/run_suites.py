@@ -27,8 +27,6 @@ SUITES = {
     "spell_environment": ("SPELL ENVIRONMENT TEST PASS", True, []),
     "directional_assets": ("DIRECTIONAL ASSETS TEST PASS", False, []),
     "spell_matrix": ("SPELL MATRIX TEST PASS", False, []),
-    "conjured_arsenal": ("CONJURED ARSENAL TEST PASS", True, []),
-    "conjured_flow": ("CONJURED FLOW TEST PASS", False, []),
     "martial_arts": ("MARTIAL ARTS TEST PASS", True, []),
     "arena_elements": ("ARENA ELEMENTS TEST PASS", True, []),
     "arena_mode": ("ARENA MODE TEST PASS", True, []),
@@ -38,9 +36,11 @@ SUITES = {
     "moonwell": ("MOONWELL TEST PASS", False, []),
     "animation_inspector": ("ANIMATION INSPECTOR TEST PASS", True, []),
     "fury": ("FURY TEST PASS", False, []),
+    "scorpion": ("SCORPION TEST PASS", True, []),
     "save": ("SAVE TEST PASS", False, []),
     "scene_load_check": ("SCENE LOAD CHECK PASS", False, []),
 }
+
 NOT_TESTS = {"scene_load_check"}      # scripts named without the _test suffix
 ERROR = re.compile(r"SCRIPT ERROR|^\s*ERROR:|USER ERROR|^\s*WARNING:|USER WARNING|"
                    r"\bLEAKED\b|resources still in use|\bFAIL\b", re.M)

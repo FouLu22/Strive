@@ -6,7 +6,7 @@ from dirs import *
 from sim import rotm, blob, draw as steps_, cloud as cloud_
 from IE import Fuse, shard, hoar, vec, fused, TURN, cool, aim, IC, RIME, WHITE, COLD, MISTC, ROCK, FLASH
 from III import Blade, needle3, puffs, shoot, TONE, COLD as GLOW
-from III_bow import Fly
+from ice_flight import Fly
 from FE import band, face
 from FFE import torn
 from EEE import _flight

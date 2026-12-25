@@ -21,10 +21,8 @@ Everything here is art and data. Nothing in the game project was changed.
 - The ground is seen at an angle: a circle on the ground is an oval, 0.62 as high as it is wide. `ground_footprint` is the real area on the ground, without the height of the picture. `collision` is a suggestion.
 - Reach along the cast is the same number of screen pixels in every direction, as in the game's own code.
 - **Every spell leaves Kiana's hand, never her mouth, and she casts with one hand.** The `emission` anchor in each metadata.json is that hand, per direction.
-- **She must face the cast in all 8 directions.** The game has only four clips per animation, and its `north` and `south` clips really show northwest and southeast. The previews use eight poses made from her own sprites: NW = `north` clip, NE = that clip turned over, SE = `south` clip, SW = that clip turned over, E and W = side clips, straight N and S = the straight rotation stills with one raised hand. The game needs the same eight poses (or new ones), otherwise the spells will not line up with her hand.
-- The game's own `cast_area` clip raises both hands. The previews use a one-handed version.
-- The game's north attack clip shows a second, loose sword in frames 2 and 3. The previews use a cleaned version.
-- All preview poses lie in `source/kiana/<animation>/<direction>/` (68 x 68 px, feet at 34, 56). They can be used as a start for the game's own poses.
+- **She must face the cast in all 8 directions.** The previews use her own sheets from the game.
+- All preview poses lie in `source/kiana/<animation>/<direction>/` (68 x 68 px, feet at 34, 56).
 
 ## Magic circles
 None are baked in. The game's own sigils stay the only ones.
@@ -133,18 +131,8 @@ This code was written to match `source/lib/arc.py` and has not been run in Godot
 
 **Inferno (T3_FFF, forward).** `start` 12, `sustain` 12 loop, `end` 13, `interrupt` 7, `residue` 12 loop, `residue_end` 11, all 50 ms. The fire leaves the hand at 200 ms.
 
-**Inferno sword (T3_FFF, sword).** `infuse`, `aura` (loop), `slash_1`, `slash_2`, `slash_3`, `finisher`, `spin_charge` (loop), `spin`, `expire`.
-- `slash_2` swings back: play the attack animation backwards for it (frame order is in its metadata). The game plays it forward now.
-- Hide `aura` during slashes and spin: those parts carry the fire on the blade themselves.
-- Place `finisher` at the feet of the enemy that was hit, y-sorted, 200 ms into `slash_3`. The 50 px distance is only used in the preview.
-
 **Glacier (T3_III, forward).** The ice front moves by `front_px_per_frame` (in the metadata of `advance`): one row every 2 frames (90 ms).
 - The frost shoots from her hand (anchor `emission`) to the ground in front of her (anchor `strike`); the ice spreads from there and starts about 20 px in front of her feet. The game's first damage row (0 to 26 px) therefore has little or no ice in it.
-
-**Glacier bow (T3_III, bow).** Play `arrow_start` together with `release` for the first 300 ms, then loop `arrow`. It glides from the drawn bow to the game's own flight line (about 8 px apart on diagonals).
-- The game shoots at 200 ms (frame 3 of the bow animation); east and west show the full draw only in frame 5.
-- `impact`: layer `back` goes behind the enemy, layer `front` in front of it.
-- The game's four side shards have no art of their own yet.
 
 **Tidal Wave (T3_WWW, forward).** `start`, `grow`, `travel` (loop), `crash`, `puddles` (loop), `puddles_end`.
 - Spawn `grow` at 300 ms at `next_part_at_px` from the metadata of `start` (N 72, NE and NW 76, others 60 px from her feet); it moves at 200 px/s. The preview travels 600 ms and crashes at 800 ms.
@@ -228,28 +216,6 @@ Timing notes from the area spells (use these times, or the `damage_pulse` events
 Reactions (`reactions/`, 13 effects): each part is direction-independent. Its metadata gives `attach_to` and `attachment_points_px` (where to place it on the enemy), plus `impact_frames` and `damage_frames` for the hit.
 
 
-### Swords (batch 4, all 37 keys plus the Inferno model)
-Every sword has the same parts as the Inferno sword: `infuse`, `aura` (loop), `slash_1`, `slash_2`, `slash_3`, `finisher`, `spin_charge` (loop), `spin`, `expire`. Some tier-2 and tier-3 swords also have `burst`.
-- **Facing N, NE and NW** the finisher and burst are drawn beside her, on her sword-hand side, so they never sit on her head. The anchor (`impact_center`) stays on the foe; the picture's shift is in the part's metadata as `visual_offset_px` and in the slash events. Place the part on the foe's anchor as usual: the offset is already in the art, so do not move it again.
-- Every effect stays at least 10 px from her outline facing N/NE/NW and 6 px in the other directions (the swing crescent itself is allowed to pass in front of her).
-- One-letter keys (F, I, W, E, L) play no sword burst in `mayhem_weapon.gd`; their heavy bite is in the art only.
-- The ice-earth swords' frost may lie on the ground under her; it is drawn on the ground layer, beneath her.
-- Ice Storm sword (T3_ILL) chains like the game's ILL weapon and has no burst radius or field; see its metadata note.
-
-### Bows (batch 5, all 37 keys plus the Glacier model)
-Every bow has `charge` (loop), `release`, `arrow_start`, `arrow` (loop), `impact`, `impact_wall`, `residue` (loop) and `residue_end`. Play them the same way as the Glacier bow above.
-- **Facing S, SE and SW** the release burst sits at the first point clear of her body, and the release, arrow_start and arrow are cut 6 px round her outline (bow and boots included). The arrow can be hidden for the first 1-2 arrow_start frames there, while it is still inside her outline.
-- `impact_wall` leans back the way the arrow came, so each direction differs.
-- Many impacts and residues are drawn once (`any` folder) and shared by all directions; the metadata says so with `direction_independent`.
-- Chain Lightning bow (T2_LL): the jump targets are in `chain_targets_px`.
-- Tidal Wave bow (T3_WWW): impact and residue are drawn per direction (the wave faces the way the arrow flew).
-- Ice Storm bow (T3_ILL): the bolt falls from the `bolt_top` anchor, 86 px above the hit.
-
 ## Known limitations
 - **Area timing.** The area pictures discharge at about 222 ms, but the game's `mayhem_wave` hits at 0.06 s. Start the damage at about 0.22 s, or use the `damage_pulse` events in the metadata.
-- **Bows facing S/SE/SW.** The arrow is hidden for its first 1-2 `arrow_start` frames while it is still inside her outline, and the ground light shows a small cut-out arc round her feet. This keeps every effect pixel 6 px clear of her.
-- **Ice and ice-earth swords.** Their frost and rime spread on the ground under her feet. It is drawn on the ground layers, beneath her, never over her body.
-- **FWW bow wall** keeps the old water-wall look (no lean); it still differs in every direction.
-- **Inferno-Earth sword (T3_FFE)**: one SE/SW `aura` debris frame holds a single 2x2 ember that is the same in both directions.
-- **North attack clip.** The game's north attack clip shows a second, loose sword in frames 2 and 3; the previews use a cleaned copy. Fix the clip in the game, not in these files.
 - **Previews.** GIF previews are for looking only; their colours are reduced to 256. The game files are the PNG sequences.

@@ -1,6 +1,6 @@
 """III - Glacier. Tier 3 advancing front, 158 px in 6 steps of .09 s. Six rows of enormous upright ice crystals tear out of the cracking ground, each row taller than the last, then the glacier calves: the spires break into slabs and come down.
 From the original: the towers (one clear hero blade, darker ones leaning out behind it, low ones at its foot), real 3D glass with clean facets, snow rolling round their feet, the frost sheet with its fern veins, the dark rift with cold light in it.
-The PURE ICE kit (glassy, Blade, Chips, needle3, fall ...) is the one of the approved collection, at true game size. III_bow.py uses it too."""
+The PURE ICE kit (glassy, Blade, Chips, needle3, fall ...) is the one of the approved collection, at true game size. lib/ice_flight.py uses it too."""
 from dirs import *
 from sim import noise as _noise, rotm, tree, Sparks, tidyq, _LIGHT, _gx, _gy
 

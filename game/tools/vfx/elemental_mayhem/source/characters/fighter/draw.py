@@ -1,12 +1,12 @@
 """Draws the martial artist for the arena: python characters/fighter/draw.py [clip ...] [--sheet folder] [--out folder] [--jobs 4]
 
 Each clip becomes one picture in game/assets/rebirth/fighter/, and joints.json says where her hands and foot are: a row for every direction (east first, then clockwise), a column for
-every drawn picture. Her feet stand 44 pixels under the middle of a square cell, as in the other hero sheets, so cells may differ in
+every drawn picture. Her feet stand 44 pixels under the middle of a square cell, so cells may differ in
 size from clip to clip. --sheet writes contact sheets for review instead, with the floor marked."""
 import argparse, json, math, sys
 from multiprocessing import Pool
 from pathlib import Path
-sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parent / 'engine'), str(Path(__file__).parents[1] / 'mage')]
+sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parent / 'engine')]
 import clips
 import numpy as np
 from PIL import Image, ImageDraw

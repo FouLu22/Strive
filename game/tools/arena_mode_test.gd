@@ -185,11 +185,12 @@ func _start() -> void:
 
 func _loadout() -> void:
 	var loadout: Array = Arena.OLD_LOADOUT
-	_check(loadout.all(func(id): return not gs.has_item(id)) and _hero().arsenal.weapon == "", "unarmed")
-	var warm: Array = load("res://scripts/systems/arena_mode.gd").FIRST_HITS.filter(func(id): return not VfxParticles.has_preset(id))
-	_check(warm.all(func(id): return SheetFrames._cache.has(id)) and not main.fade.visible,
+	_check(loadout.all(func(id): return not gs.has_item(id)) and _hero().arts.element == "", "bare hands")
+	var warm: Array = load("res://scripts/systems/arena_mode.gd").FIRST_HITS
+	var fx: Node = root.get_node("VFX")
+	_check(warm.all(fx.has_effect) and fx.PART._pages.has("combat_0") and not main.fade.visible,
 			"common combat effects are loaded before play, and the clear fade is not drawn")
-	_check(gs.health == 16 and gs.max_health == 16 and gs.item_count(&"arrows") == 0, "full hearts, no arrows")
+	_check(gs.health == 16 and gs.max_health == 16, "full hearts")
 	_check(gs.quests.is_empty(), "no quests")
 
 
@@ -274,18 +275,17 @@ func _menus() -> void:
 
 func _character() -> void:
 	gs.damage(5)
-	gs.consume_item(&"arrows", 9)
 	await _use("Character", "Restore health and resources")
-	_check(gs.health == gs.max_health and gs.item_count(&"arrows") == 0, "restore without ammunition")
+	_check(gs.health == gs.max_health, "restores her hearts")
 	await _choose("Character", "Invincible", "On")
 	gs.damage(3)
 	_check(gs.health == gs.max_health, "invincible")
 	await _choose("Character", "Invincible", "Off")
-	for i in range(1,6):
-		await _choose("Character","Conjure",load("res://scenes/ui/arena_menu.gd").NAMES[i])
-		_check(_hero().arsenal.weapon == "FILEW"[i-1], "conjures " + load("res://scenes/ui/arena_menu.gd").NAMES[i])
-	await _choose("Character","Conjure","Unarmed")
-	_check(_hero().arsenal.weapon == "", "dismisses from menu")
+	await _choose("Character", "Element on her fists", "Fire")
+	_check(_hero().arts.element == "F", "sets her fists alight")
+	await _choose("Character", "Element on her fists", "None")
+	_check(_hero().arts.element == "", "and puts them out")
+	_check(_menu().arena_menu.row("Fighting style") == null and _menu().arena_menu.row("Conjure") == null, "there are no weapons to pick")
 	await _choose("Character", "Damage taken", "200%")
 	gs.damage(2)
 	_check(gs.health == gs.max_health - 4, "damage taken doubles")
@@ -293,7 +293,6 @@ func _character() -> void:
 	await _choose("Character", "Maximum hearts", "3")
 	_check(gs.max_health == 6 and gs.health == 6, "three hearts")
 	await _choose("Character", "Maximum hearts", "8")
-	_check(not gs.has_item(&"shield") and not gs.has_item(&"big_quiver"), "retired tools stay unavailable")
 	await _use("Character", "Restore health and resources")
 	await _close()
 
@@ -581,13 +580,13 @@ func _lab_and_tools() -> void:
 
 func _magic_tab() -> void:
 	var magic: Node = _hero().elements
-	await _choose("Character", "Conjure", "Inferno Greatsword")
+	await _choose("Character", "Element on her fists", "Fire")
 	await _close()
 	await _frames(18)
-	_check(_hero().arsenal.weapon == "F" and magic.imbue_left == 0.0, "persistent conjuration")
-	await _shot("07_conjured")
-	await _choose("Character", "Conjure", "Unarmed")
-	_check(_hero().arsenal.weapon == "", "dismissal")
+	_check(_hero().arts.element == "F", "the fire stays on her fists")
+	await _shot("07_fists")
+	await _choose("Character", "Element on her fists", "None")
+	_check(_hero().arts.element == "", "until it is let go")
 	magic.cooldowns["F"] = 9.0
 	await _use("Magic", "Reset all cooldowns")
 	_check(magic.cooldowns.is_empty(), "cooldowns reset")
@@ -645,8 +644,8 @@ func _saves() -> void:
 	_check(not FileAccess.file_exists("user://saves_arena/slot_0.json"), "restarts and fights write nothing")
 	await _choose("Character", "Maximum hearts", "4")
 	await _close()
-	gs.give_item(&"hook")
-	gs.equip_item(&"hook")
+	gs.owned_items.append(&"hook")   # as in a save from before 25 December 2026
+	gs.equipped_item = &"hook"
 	await _key(KEY_ESCAPE)
 	for b in _menu()._pages["main"].find_children("*", "Button", true, false):
 		if b.text == "Save":
@@ -665,7 +664,7 @@ func _saves() -> void:
 		if main and main.player and not main._busy:
 			break
 		await physics_frame
-	_check(gs.equipped_item == &"" and not gs.has_item(&"hook") and not gs.has_item(&"shield") and gs.max_health == 8 and gs.health == 8, "old equipment retired on load, hearts preserved")
+	_check(gs.equipped_item == &"" and not gs.has_item(&"hook") and gs.max_health == 8 and gs.health == 8, "old equipment retired on load, hearts preserved")
 	# A save that points at another spot still lands at the arena's entrance.
 	gs.spawn_point = &"elsewhere"
 	_check(sm.save_game(0) and sm.load_game(0), "a save with an old spawn point loads")

@@ -2,7 +2,7 @@ class_name ArenaMode
 extends RefCounted
 ## The rules of the arena, the only place in the game.
 ##
-##   * The game starts in the training ground unarmed, with access to every element.
+##   * The game starts in the training ground, with access to every element.
 ##   * Main.change_area always lands here, whatever asks for another place.
 ##   * There is no exit, the gate stays shut, the board opens the Arena menu.
 ##   * Falling or restarting reloads the arena and brings the last encounter back.
@@ -17,21 +17,17 @@ const SLOT := 0
 const FLAG := &"arena_run"
 ## Eight hearts, counted in halves.
 const MAX_HEALTH := 16
-## Equipment older arena saves may still hold. She fights unarmed or with conjured weapons now.
+## Equipment older arena saves may still hold. She fights with her hands and feet.
 const OLD_LOADOUT: Array[StringName] = [&"bow", &"sword", &"shield", &"hook", &"bomb", &"arrows",
 		&"fire_rod", &"lantern", &"potion", &"big_quiver", &"big_wallet"]
-const AMMO: Array[StringName] = [&"arrows", &"bomb", &"potion"]
 ## UI scenes Main plugs in.
 const UI_SCENES := ["res://scenes/ui/hud.tscn", "res://scenes/ui/touch_controls.tscn",
 		"res://scenes/ui/pause_menu.tscn"]
 const FADE := 0.1          ## seconds, each way
 ## Effects of an ordinary exchange of blows. Read from disk on first use, each held up the first
-## hit of a session for up to a quarter of a second. The boss-sized explosions (27 to 48 MB) are
-## left out: they still load when a boss or bomber first needs them.
+## hit of a session for up to a quarter of a second.
 const FIRST_HITS: Array[StringName] = [&"hit-spark", &"crit-hit", &"blunt-hit", &"poof", &"parry", &"shield-block",
-		&"collect-burst", &"bomb-explosion", &"dust", &"run-dust"]
-const FIRST_SWINGS: Array[StringName] = [&"kiana-slash", &"spin-hit-kiana", &"sword-wave"]
-const STEEL := preload("res://assets/vfx/shaders/sword_steel.gdshader")   ## the finish on the first two
+		&"collect-burst", &"small-explosion", &"dust", &"run-dust"]
 const FIRST_SHADERS := ["res://assets/vfx/shaders/flash.gdshader",
 		"res://assets/vfx/shaders/directional.gdshader", "res://assets/vfx/shaders/directional_light.gdshader"]
 const DEATH_PAUSE := 0.7   ## long enough to read the fall, short enough to try again
@@ -82,16 +78,7 @@ static func warm_up(kiana: Node2D) -> void:
 	kiana.add_sibling(stage)
 	stage.global_position = kiana.global_position
 	for effect in FIRST_HITS:
-		stage.add_child(VFX.make(effect, false))
-	for effect in FIRST_SWINGS:
-		EffectHitbox.prepare(effect, "res://assets/vfx/kiana/")
-		var swing := AnimatedSprite2D.new()
-		swing.sprite_frames = SheetFrames.get_frames(effect)
-		swing.play(&"default")
-		if effect != &"sword-wave":
-			swing.material = ShaderMaterial.new()
-			swing.material.shader = STEEL
-		stage.add_child(swing)
+		VFX.spawn(effect, kiana.global_position, 0.0, stage)
 	for path: String in FIRST_SHADERS:
 		var patch := Sprite2D.new()
 		patch.texture = preload("res://assets/vfx/particles/puff.png")
@@ -119,18 +106,10 @@ static func unlock_all() -> void:
 	GameState.heal(GameState.max_health)
 
 
-## Full hearts, mana, arrows, bombs and potions.
+## Full hearts and mana.
 static func refill() -> void:
-	refill_ammo()
 	GameState.restore_mana()
 	GameState.heal(GameState.max_health)
-
-
-static func refill_ammo() -> void:
-	for id in AMMO:
-		if GameState.has_item(id):
-			GameState.item_counts[String(id)] = GameState.max_count(id)
-	GameState.items_changed.emit()
 
 
 ## Which arena is drawn: "moonwell" (by code) or "courtyard" (the first one). KIANA_ARENA wins for one run.
@@ -139,21 +118,6 @@ static func look() -> String:
 	if wanted == "":
 		wanted = str(ProjectSettings.get_setting("kiana/arena", "moonwell"))
 	return wanted if wanted in ["moonwell", "courtyard"] else "moonwell"
-
-
-## How she fights: with her own hands and feet, or with conjured weapons. The Arena menu's choice is kept on this
-## device. KIANA_STYLE=martial|weapons wins for one run, and kiana/arena_style is the start.
-static func martial() -> bool:
-	var wanted := OS.get_environment("KIANA_STYLE")
-	if wanted == "":
-		wanted = str(SaveManager.settings.get("arena_style", ProjectSettings.get_setting("kiana/arena_style", "weapons")))
-	return wanted == "martial"
-
-
-## The player's own choice in the Arena menu. It also wins over KIANA_STYLE for the rest of the run.
-static func choose_style(fists: bool) -> void:
-	OS.unset_environment("KIANA_STYLE")
-	SaveManager.set_setting("arena_style", "martial" if fists else "weapons")
 
 
 ## The target dummy that belongs to that arena.
