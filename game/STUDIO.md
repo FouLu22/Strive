@@ -23,8 +23,8 @@ The [Art Lead](ART.md) checks all incoming art against Kiana v2.
 
 ## Folders (all under `game/`)
 
-`assets/` (art; PixelLab layout `rotations/<dir>.png`, `animations/<action>/<dir>/frame_NNN.png`;
-pixelfx sheets untouched with their LICENSE), `scenes/` and `scripts/` by system (core, player,
+`assets/` (art; sprites as `rotations/<dir>.png`, `animations/<action>/<dir>/frame_NNN.png`;
+effects in `vfx/`, see its README), `scenes/` and `scripts/` by system (core, player,
 enemies, props, objects, levels, ui, systems, vfx), `data/` (items; format in
 `data/README.md`), `tools/` (art scripts `make_*.py`, tests `*_test.gd`,
 QA runner in `tools/qa/`). The arena's scene, `scenes/levels/training_ground.tscn`, is edited by hand.
@@ -68,7 +68,7 @@ the HUD, the touch controls and the pause menu.
   touchscreens (setting: Auto/On/Off) and press the same input actions.
 - UI look (minimal, Dec 2026): `scenes/ui/theme/kiana_theme.tres` plus `scenes/ui/ui_style.gd`
   (`UIStyle`: palette, fonts, panel boxes, code drawing helpers). Body text is Kiana Clean 12 at 12 px,
-  titles Kiana Round 16 at 16 px (both PixelLab). Use only these sizes or exact multiples (the title
+  titles Kiana Round 16 at 16 px (both drawn by `tools/make_ui_fonts.py`). Use only these sizes or exact multiples (the title
   logo is Round 16 at 32), never anything in between, or the pixels blur. Panels are flat navy with a
   1 px line (`assets/ui/min/`, `tools/make_minimal_ui_art.py`) and 90% opacity set in the theme, never
   in the art. Text has a 1 px ink shadow instead of an outline. Selected = lighter face with a gold
@@ -169,10 +169,6 @@ enemy contract in `scripts/enemies/enemy.gd`. Test: `tools/combat_test.gd` (COMB
   opaque pixels (alpha >= 0.5) into collision polygons. The drawn effect IS the damage area, frame by frame.
   Frames with no solid pixels deal no damage. Every hitbox hits a given hurtbox once.
 - Kiana's effects live in `assets/vfx/kiana/` (`kiana-slash`, `kiana-spin`, `sword-wave`, `charge-glow`).
-  The charged spin shows `pixelfx/spin-slash-kiana` and hits with `kiana/spin-hit-kiana`, traced from that
-  visual by `tools/make_spin_from_pixelfx.py`: a filled disc from Kiana out to the ring's outer edge, so enemies
-  hugging her are hit too. Test: `xvfb-run godot --path game --script res://tools/spin_run_test.gd -- /tmp/spinrun`
-  (spin at close/mid/edge range vs slime, bat, boar, wolf; running speed, animation and dust).
   Draw them facing **east** with `meta.pixelfx.pivot` at Kiana's feet; code rotates them per direction.
   Change the art and the hitbox changes with it. No code edit needed.
 - Timing: see "Combat" above (3-hit combo, 2nd hit is the backhand, 3rd lunges further).
@@ -228,7 +224,7 @@ shader, meter, spell selection, impacts and spin at native resolution.
 
 Use `tools/magic_test.gd` with an isolated profile. For captures, run with
 a renderer and pass an existing output directory after `--`. Check for
-`MAGIC TEST PASS`. PixelFX sheets are reused under the existing MIT notices.
+`MAGIC TEST PASS`.
 
 ### Element magic
 
@@ -259,7 +255,7 @@ Guardian regression tests set `ElementMagic.disabled = true`. Mana upgrades rema
   cooldowns, damage numbers, spawn any of 19 foes and bosses via `CombatTrials.PRACTICE`,
   clear the arena). Damage numbers: `scripts/vfx/damage_numbers.gd`.
 - Casts are drawn by `scripts/vfx/directional_cast.gd` from `assets/vfx/mayhem/directional/`.
-  PixelFX remains for secondary effects. See ART.md "Element magic effects".
+  Hits, dust, smoke and enemy projectiles are its `combat` parts, played by `VFX`. See ART.md "Element magic effects".
 - New character and enemy animations: `tools/vfx/elemental_mayhem/source/animate.py` (ART.md "New art").
 - New effects: `tools/vfx/elemental_mayhem` draws them and `../scripts/pack_builder.py` packs them into
   `assets/vfx/mayhem/directional/<name>.json` for `DirectionalPart`. See ART.md "New art".
@@ -328,8 +324,7 @@ one shared 48-colour palette per character, no partial alpha), imported by
   whatever it stops on (or an Area2D on the trigger layer). Group `arrow` (braziers ignore it).
 - **Bomb** (`scripts/items/bomb.gd`): 20 x 22 lit bomb with a sparking fuse, 1.7 s fuse; the last 0.6 s it
   flashes, swells and shows its blast ellipse on the ground. Damage 4 in a 45 x 34 px ellipse, calls
-  `bomb_blast(bomb)` on group `bombable` within 56 px. Visual: `bomb-explosion` (pixelfx small-explosion
-  pre-scaled to 0.75; its shock ring matches the damage ellipse). Art: `tools/make_bomb_art.py`.
+  `bomb_blast(bomb)` on group `bombable` within 56 px. Visual: `bomb-explosion`. Art: `tools/make_bomb_art.py`.
 - **Ammo art**: arrows (shop, HUD, drops) are one bundle icon, `assets/ui/icons/arrows.png` from
   `tools/make_ui_art.py`; ground bombs use the HUD bomb icon. Enemies drop 5 arrows
   (`Enemy.arrow_drop_chance`, 15 %) once Kiana has the bow.
@@ -384,7 +379,6 @@ Persistent state goes in `GameState.flags` (door and pickup `flag` exports).
 | Kiana v1 (green; too close to a famous hero, not used) | 4358ee4d-9112-48f2-af1e-3b868d80cb6d |
 | Slime object (+ bounce anim) | f6cf94b8-df4b-4e57-8679-1b78e2c77d3f |
 | Bat object (+ flap anim) | 9c61d1fc-06c5-448e-bbe4-8d2f1b22c29d |
-| Tileset dungeon sandstone floor / tall dark wall (pro, 25 tiles) | 4977a845-97eb-4fc0-82a2-c3b1870c2625 |
 | Kiana anims `shield` / `bow` (+ `bow_south`, `bow_north` retries) | groups 42e41c08…, e9c0add5…, 1a6e705a…, 84257e83… |
 | Items: cracked rock, eye open/shut, bomb, arrows, shield (tag `kiana-items`) | 71adc30e…, d64708cc…, 892f2e5d…, f2853633…, 23948fa1…, 15c68455… |
 | Kiana `item_get_v4` (south, hands raised; the source of `item_get`) | group cfff3965… |

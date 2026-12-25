@@ -194,17 +194,6 @@ static func _arc(key: String, player: Node2D, dir: Vector2, clip: Node2D) -> Nod
 	return null
 
 
-## A chain-lightning bolt stretched from `a` to `b`.
-static func draw_arc(a: Vector2, b: Vector2, parent: Node) -> void:
-	var bolt := VfxPlus.spawn(&"chain-lightning", a, 1.0, 0.6, (b - a).angle(), parent)
-	if bolt == null:
-		return
-	# the sheet's bolt runs about 190 px from its pivot
-	var length := maxf(a.distance_to(b), 16.0)
-	bolt.scale = Vector2(length / 190.0, 0.5)
-	bolt.speed_scale = 1.6
-
-
 # ------------------------------------------------------------------ spray
 static func _spray(key: String, player: Node2D, dir: Vector2) -> Node:
 	var s := Spray.new()
@@ -226,7 +215,6 @@ static func cast_area(key: String, player: Node2D, pulses: Array = []) -> void:
 
 ## A thrown rock or an ice shard.
 class Projectile extends Node2D:
-	const ROCK_REGION := Rect2(35, 67, 25, 20)   # the boulder sheet's first frame: the rock alone
 	var key: String
 	var damage := 1
 	var source: Node2D
@@ -236,8 +224,6 @@ class Projectile extends Node2D:
 	var rock := false
 	var _travel := 0.0
 	var _hit: ElementHit
-	var _sprite: Node2D
-	var _spin := 0.0
 	var _seen := {}
 	var _bounce := false
 	var _fall := 0.54
@@ -260,9 +246,11 @@ class Projectile extends Node2D:
 			var release: float = {"I":0.20, "E":0.24}.get(key, 0.45 if key.length() == 3 else 0.30)
 			_travel_delay = maxf(0, release - _handover / speed)
 		z_index = 3
-		if not fragment:
-			return
-		_fragment_sprite()
+		if fragment:
+			var art := &"ice-lance"
+			if rock:
+				art = &"ember-boulder" if key.contains("F") else &"boulder"
+			VFX.attach(art, self, Vector2.ZERO, direction.angle())
 
 	func _paint(feet: Vector2, phase: String, moving := false) -> void:
 		var aim := direction if base_direction == Vector2.ZERO else base_direction
@@ -285,29 +273,6 @@ class Projectile extends Node2D:
 			rolling_phase = phase
 		if not is_instance_valid(painting):
 			_paint(feet, phase + side, true)
-
-	func _fragment_sprite() -> void:
-		if rock:
-			var s := Sprite2D.new()
-			s.texture = load("res://assets/vfx/pixelfx/boulder/sheet.png")
-			s.region_enabled = true
-			s.region_rect = ROCK_REGION
-			s.scale = Vector2.ONE * [0.75, 1.18, 2.15][key.length() - 1]
-			s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			_sprite = s
-			add_child(s)
-			var tint := ElementSpells.counts(key)
-			if tint[E.FIRE] > 0:
-				VfxPlus.attach(&"burning", self, Vector2(0, 8), 0.45, 0.45)
-			elif tint[E.ICE] > 0:
-				s.modulate = Color(0.75, 1.1, 1.4)
-			elif tint[E.WATER] > 0:
-				s.modulate = Color(0.75, 0.68, 0.6)
-		else:
-			_sprite = VfxPlus.attach(&"ice-lance", self, Vector2.ZERO, 0.45, 0.4)
-			if _sprite:
-				_sprite.rotation = direction.angle()
-				_sprite.z_index = 0
 
 	func _physics_process(delta: float) -> void:
 		if not is_instance_valid(source) or source.state == source.State.DEAD or not ElementMagic.world_active(get_tree()):
@@ -347,9 +312,6 @@ class Projectile extends Node2D:
 			ElementCaster.posts(source, key, feet, 6, _seen)
 		if not fragment and get_tree().has_group(&"mayhem_field"):
 			FIELD.react(self, feet, 3.0, key)
-		if rock and _sprite:
-			_spin += delta * 10.0
-			_sprite.rotation = _spin
 		var rolling := key in ["EE", "EEE", "EEW", "IEE"]
 		for e in ElementCaster.foes(get_tree()):
 			if fragment and _seen.has(e.get_instance_id()):
@@ -374,7 +336,7 @@ class Projectile extends Node2D:
 			if key == "EEW" or key == "IEE":
 				FIELD.place(source, feet, "mud" if key == "EEW" else "ice", 19)
 			else:
-				VfxPlus.spawn(&"dirt-explosion", feet, 0.25, 0, 0, get_parent())
+				VFX.accent(&"dirt-scuff", feet, 0.0, get_parent())
 		if _travel >= max_distance:
 			_impact(feet)
 

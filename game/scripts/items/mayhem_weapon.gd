@@ -5,6 +5,7 @@ const AURA := preload("res://scripts/vfx/weapon_aura.gd")
 const PART := preload("res://scripts/vfx/directional_part.gd")
 const FIELD := preload("res://scripts/items/mayhem_field.gd")
 const FX := preload("res://scripts/vfx/mayhem_fx.gd")
+const REACTION := preload("res://scripts/vfx/directional_reactions.gd")
 const GROUND := {
 	"FF": "fire", "II": "ice", "WW": "water", "FW": "steam", "IW": "ice", "EW": "mud",
 	"FFF": "fire", "III": "ice", "WWW": "water", "FFL": "fire", "IIL": "ice",
@@ -77,14 +78,6 @@ static func wave_launched(wave: EffectHitbox, heavy: bool) -> void:
 			wave.queue_free()
 			return
 	wave.set_meta(&"heavy", heavy)
-	VfxPlus.attach(&"fireball", wave, Vector2.ZERO, 0.32, 0.35)
-
-
-static func _show(parent: Node, effect: StringName, pos: Vector2, scale: float, angle := 0.0) -> void:
-	var sprite := VfxPlus.spawn(effect, pos, scale, 0.2, angle, parent)
-	if sprite:
-		sprite.add_to_group(&"mayhem_effect")
-		sprite.speed_scale = 2.4
 
 
 static func loose(arrow: Arrow) -> void:
@@ -117,7 +110,7 @@ static func loose(arrow: Arrow) -> void:
 				payload.apply_to(shard)
 				shard.add_to_group(&"mayhem_effect")
 				arrow.get_parent().add_child(shard)
-				VfxPlus.attach(&"ice-lance", shard, Vector2.ZERO, 0.27, 0.32)
+				VFX.attach(&"ice-lance", shard, Vector2.ZERO, shard.direction.angle())
 	elif key.contains("EE"):
 		arrow.pierce_left = 4 if key == "EEE" else 1
 	if key.length() == 3:
@@ -192,6 +185,6 @@ static func _chain(source: Node2D, first: Enemy, hit: ElementHit, fork: bool) ->
 			break
 		candidates.erase(nearest)
 		var end := nearest.global_position
-		ElementCaster.draw_arc(at, end, source.get_parent())
+		REACTION.conduct(source.get_parent(), at, end)
 		hit.strike(nearest, 3 if hit.key.length() == 3 else 2, source)
 		at = start if fork else end

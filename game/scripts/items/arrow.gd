@@ -3,7 +3,7 @@ extends Hitbox
 ## Kiana's arrow. Flies straight, hurts the first enemy it meets (damage 2), cuts
 ## bushes, and triggers anything with arrow_hit(arrow) (eye targets, ranged switches).
 ## Trees, rocks and walls stop it; it flies over water.
-## Visual: the pixelfx "arrow" projectile sheet (MIT, see assets/vfx/pixelfx/NOTICE.md).
+## The magic it carries draws it (vfx/weapon_aura.gd).
 
 const SPEED := 260.0
 const RANGE := 230.0
@@ -22,7 +22,6 @@ var _travelled := 0.0
 var _done := false
 var _bounce_from := 0
 var _trail_left := 0.0
-var _sprite: AnimatedSprite2D
 var _release_delta := Vector2.ZERO
 
 
@@ -46,15 +45,6 @@ func _ready() -> void:
 	c.radius = 3.0
 	shape.shape = c
 	add_child(shape)
-	var spr := AnimatedSprite2D.new()
-	_sprite = spr
-	spr.visible = not infusion is ElementHit
-	spr.use_parent_material = material != null
-	spr.sprite_frames = SheetFrames.get_frames(&"arrow")
-	if spr.sprite_frames:
-		spr.offset = SheetFrames.pivot(&"arrow")
-		spr.play(&"default")
-	add_child(spr)
 	landed.connect(_on_landed)
 	body_shape_entered.connect(_on_body_shape)
 	area_entered.connect(_on_area)
@@ -65,7 +55,6 @@ func _ready() -> void:
 func align_release(feet: Vector2) -> void:
 	var index := wrapi(roundi(direction.angle() * 4.0 / PI), 0, 8)
 	_release_delta = feet + RELEASE[index] - global_position
-	_sprite.position = launch_offset().rotated(-rotation)
 
 
 func launch_offset(tip := Vector2.ZERO) -> Vector2:
@@ -90,13 +79,8 @@ func _physics_process(delta: float) -> void:
 		_trail_left -= delta
 		if _trail_left <= 0.0:
 			_trail_left = 0.05
-			var spark := VFX.spawn(&"hit-spark", global_position - direction * 6, rotation + PI)
-			spark.material = material
-			spark.scale = Vector2.ONE * 0.12
-			spark.speed_scale = 3.0
+			VFX.spawn(&"tick", global_position - direction * 6)
 	_travelled += step
-	if _sprite.visible and not _sprite.position.is_zero_approx():
-		_sprite.position = launch_offset().rotated(-rotation)
 	if _travelled >= (110.0 if _bounce_from else RANGE):
 		_stop(false, true)
 
@@ -111,7 +95,7 @@ func bounce(foe: Enemy, target: Enemy) -> void:
 	next.direction = global_position.direction_to(target.hurtbox.global_position)
 	next.collision_mask = 1 | 32
 	get_parent().add_child(next)
-	VFX.spawn(&"parry", global_position).scale *= 0.35
+	VFX.spawn(&"tick", global_position)
 
 
 func can_hit(hurtbox: Area2D) -> bool:

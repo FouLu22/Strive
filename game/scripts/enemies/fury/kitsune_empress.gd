@@ -7,7 +7,7 @@ extends FuryBoss
 ##   Call the vixens  summons up to 2 Fox Girls.
 ##   Rage (40 %)   shorter cooldowns; adds Foxfire ring (12 bolts, white 0.8 s).
 
-const FOXFIRE := preload("res://assets/characters/enemies/fury/bolts/foxfire_frames.tres")
+const FOXFIRE := &"foxfire"
 const FOX := "res://scenes/enemies/fury/fox_girl.tscn"
 
 

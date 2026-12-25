@@ -60,7 +60,7 @@ func _restore(amount: int) -> void:
 	GameState.heal(amount)
 	metrics.healing += GameState.health - before
 	_heal_lock = 0.85
-	VFX.spawn(&"heart-pickup", hero.global_position + Vector2.UP * 14)
+	VFX.attach(&"heal", hero, Vector2.UP * 14)
 
 
 func siphon(foe: Enemy) -> void:
@@ -113,9 +113,7 @@ func _physics_process(delta: float) -> void:
 		hit.secondary = true
 		var reach: float = 25.0 + 6.0 * _rank.F
 		var pos := hero.global_position
-		var ring := VfxPlus.spawn(&"fire-ring", pos, 0.24, 0.1, 0, hero.get_parent())
-		if ring:
-			ring.z_index = -1
+		VFX.accent(&"fire-ring", pos, 0.0, hero.get_parent())
 		for e in ElementCaster.foes(get_tree()):
 			if e.global_position.distance_to(pos) <= reach and FIELD.clear_path(hero, pos, e.global_position):
 				hit.strike(e, 1, hero)

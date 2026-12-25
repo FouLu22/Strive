@@ -1,6 +1,7 @@
 extends Node2D
 ## Short-lived terrain. Reactions are queued as nodes so reset cancels them too.
 const REACTION := preload("res://scripts/vfx/directional_reactions.gd")
+const CUES := {"fire": &"fire-ring", "ice": &"frost-nova", "water": &"splash"}
 const PATCHES := {
 	"lava": ["molten_ground", "form", "cool", 0.96],
 	"charge": ["charged_water", "charge", "end", 0.48],
@@ -224,10 +225,7 @@ func _reaction_cue() -> void:
 	if kind == "steam":
 		REACTION.play(get_parent(), global_position, "steam_explosion", "burst", false, true)
 		return
-	var effect: StringName = {"ice":&"frost-nova", "fire":&"small-explosion", "water":&"splash"}[kind]
-	var fx := VfxPlus.spawn(effect, global_position, clampf(radius / 100, 0.14, 0.38), 0.12, 0, get_parent())
-	if fx:
-		fx.z_index = -1
+	VFX.accent(CUES[kind], global_position, 0.0, get_parent())
 
 
 ## True if `point` is on this pool, give or take `slack` pixels.
@@ -304,10 +302,7 @@ func _physics_process(delta: float) -> void:
 		var phase := "shatter" if burst in ["I", "IL"] else ("surge" if burst == "L" else "burst")
 		REACTION.play(get_parent(), at, _reaction, phase, false, true)
 	elif pulses == 2 and kind in ["fire", "ice", "water"]:
-		var effect: StringName = {"fire": &"fire-ring", "ice": &"ice-spikes", "water": &"splash"}[kind]
-		var accent := VfxPlus.spawn(effect, at, 0.22, 0.08, 0, get_parent())
-		if accent:
-			accent.z_index = -1
+		VFX.accent(CUES[kind], at, 0.0, get_parent())
 	pulses += 1
 	var remaining := 3 if burst == "L" else 6
 	for e in ElementCaster.foes(get_tree()):

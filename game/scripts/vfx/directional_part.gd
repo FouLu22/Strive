@@ -11,7 +11,7 @@ static var _mask_tick := -1
 static var _rays := {}
 var data: Dictionary
 var path: String
-var key: String    ## the recipe, or "reactions"
+var key: String    ## the recipe, "reactions" or "combat"
 var frame := -1
 var elapsed := 0.0
 var manual := false
@@ -50,12 +50,12 @@ static func resolve(key: String, mode: String, dir: Vector2, phase: String) -> S
 	return "any/" + phase if entries.has("any/" + phase) else ""
 
 
-## Practice resets end a cast's lifetime. Keep shared status art warm while
+## Practice resets end a cast's lifetime. Keep shared status and hit art warm while
 ## dropping the cache's references to large, recipe-specific texture pages.
 ## Visible parts still own their textures until their own teardown.
 static func reset_encounter() -> void:
 	for id: String in _pages.keys():
-		if not id.begins_with("reactions_"):
+		if not id.begins_with("reactions_") and not id.begins_with("combat_"):
 			var page: Texture2D = _pages[id]
 			_pixels -= page.get_width() * page.get_height()
 			_pages.erase(id)

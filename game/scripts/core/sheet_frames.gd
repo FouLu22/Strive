@@ -1,13 +1,13 @@
 class_name SheetFrames
 extends RefCounted
-## Turns an Aseprite-style JSON + PNG sheet (pixelfx layout:
-## res://assets/vfx/pixelfx/<name>/sheet.json) into SpriteFrames, cached.
-## The VFX autoload may use its own loader; props use this one for pickups/chests.
+## Turns an Aseprite-style JSON + PNG sheet (layout:
+## res://assets/vfx/kiana/<name>/sheet.json) into SpriteFrames, cached.
+## Only the sword swings use sheets; every other effect is a part (vfx/vfx.gd).
 
 static var _cache: Dictionary = {}
 
 
-static func get_frames(effect: StringName, root := "res://assets/vfx/pixelfx/") -> SpriteFrames:
+static func get_frames(effect: StringName, root := "res://assets/vfx/kiana/") -> SpriteFrames:
 	if _cache.has(effect):
 		return _cache[effect]
 	var base := root + String(effect) + "/"
@@ -34,7 +34,7 @@ static func get_frames(effect: StringName, root := "res://assets/vfx/pixelfx/") 
 
 
 ## Pivot (feet / impact point) in frame pixels, from meta.pixelfx.pivot.
-static func pivot(effect: StringName, root := "res://assets/vfx/pixelfx/") -> Vector2:
+static func pivot(effect: StringName, root := "res://assets/vfx/kiana/") -> Vector2:
 	var f := FileAccess.open(root + String(effect) + "/sheet.json", FileAccess.READ)
 	if f == null:
 		return Vector2.ZERO

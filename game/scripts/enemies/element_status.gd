@@ -184,14 +184,10 @@ func _freeze() -> void:
 		foe.bound_left = FREEZE_TIME * PROFILES[profile].cc
 		immune = foe.bound_left + (FREEZE_IMMUNITY if is_boss(foe) else 1.5)
 	_was_frozen = true
-	# Enemy keeps its original binding for other freeze sources. Only this
-	# status replaces the visual, so the existing thaw logic still owns it.
 	if rapid:
 		_show("rapid_freeze", "freeze")
 	else:
 		_show("freeze_loop", "start")
-	if is_instance_valid(foe._ice):
-		foe._ice.hide()
 
 
 ## Fire on a frozen foe: the ice melts at once.

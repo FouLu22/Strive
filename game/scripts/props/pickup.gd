@@ -1,6 +1,6 @@
 class_name Pickup
 extends Area2D
-## Heart / key / heart container lying on the ground. Visual = a looping pixelfx sheet.
+## Heart / key / heart container lying on the ground. Visual = a looping VFX part.
 
 enum Kind { HEART, SMALL_KEY, HEART_CONTAINER }
 
@@ -17,11 +17,8 @@ func _ready() -> void:
 	if flag != &"" and GameState.get_flag(flag):
 		queue_free()
 		return
-	var spr := get_node_or_null(^"Sprite") as AnimatedSprite2D
-	if spr and spr.sprite_frames == null:
-		spr.sprite_frames = SheetFrames.get_frames(effect)
-		spr.offset = SheetFrames.pivot(effect)
-		spr.play(&"default")
+	if VFX.has_effect(effect):
+		VFX.attach(effect, self)
 
 
 const KEY_ICON := preload("res://assets/ui/item_get/small_key.png")

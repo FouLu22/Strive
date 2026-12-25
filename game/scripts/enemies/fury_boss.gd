@@ -183,24 +183,24 @@ func tell(red: bool, time: float, sound: StringName = &"", gen := -1) -> bool:
 
 
 ## Fan of bolts aimed at Kiana: `count` over `spread` radians.
-func bolt_fan(frames: SpriteFrames, count: int, spread: float, speed: float, dmg: int) -> void:
+func bolt_fan(art: StringName, count: int, spread: float, speed: float, dmg: int) -> void:
 	var d := to_player()
 	if d == Vector2.INF:
 		return
 	_play(&"attack", true)
 	for i in count:
 		var a := 0.0 if count == 1 else -spread / 2.0 + spread * i / (count - 1)
-		var b := EnemyBolt.create(position + Vector2(0, -6) + d.normalized() * 14.0, d.normalized().rotated(a) * speed, frames, dmg)
+		var b := EnemyBolt.create(position + Vector2(0, -6) + d.normalized() * 14.0, d.normalized().rotated(a) * speed, art, dmg)
 		b.life = 4.0
 		get_parent().add_child(b)
 
 
 ## Ring of bolts all round, turned by `offset` radians.
-func bolt_ring(frames: SpriteFrames, count: int, offset: float, speed: float, dmg: int) -> void:
+func bolt_ring(art: StringName, count: int, offset: float, speed: float, dmg: int) -> void:
 	_play(&"attack", true)
 	for i in count:
 		var dir := Vector2.from_angle(offset + TAU * i / count)
-		var b := EnemyBolt.create(position + Vector2(0, -6) + dir * 14.0, dir * speed, frames, dmg)
+		var b := EnemyBolt.create(position + Vector2(0, -6) + dir * 14.0, dir * speed, art, dmg)
 		b.life = 4.0
 		get_parent().add_child(b)
 

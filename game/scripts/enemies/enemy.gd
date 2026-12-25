@@ -36,7 +36,6 @@ var home: Vector2
 var active: bool = true
 var _knock: Vector2 = Vector2.ZERO
 var _stun: float = 0.0
-const ICE_SHEET := preload("res://assets/vfx/pixelfx/ice-spikes/sheet.png")
 var bound_left := 0.0
 var chill_left := 0.0
 var thorn_left := 0.0
@@ -45,7 +44,6 @@ var _ember: Node2D
 var frozen := false
 ## Movement multiplier from element statuses (chilled foes are slower). ElementStatus sets it.
 var speed_mult := 1.0
-var _ice: Sprite2D
 var _before_ice_tint: Color
 var _before_ice_speed: float
 var _before_ice_contact: bool
@@ -289,25 +287,13 @@ func _freeze(crystal_scale: float) -> void:
 	sprite.self_modulate = Color(0.45, 1.5, 2.0)
 	sprite.speed_scale = 0.0
 	contact.active = false
-	_ice = Sprite2D.new()
-	_ice.texture = ICE_SHEET
-	_ice.region_enabled = true
-	_ice.region_rect = Rect2(93, 352, 78, 88)
-	_ice.centered = false
-	_ice.offset = Vector2(-39, -80)
-	_ice.scale = Vector2.ONE * crystal_scale
-	_ice.modulate.a = 0.9
-	_ice.z_index = 1
-	add_child(_ice)
 
 
 func ignite() -> void:
 	if burn_left > 0.0:
 		return
 	burn_left = 0.60
-	_ember = VFX.attach(&"campfire", self, Vector2(0, -5))
-	_ember.scale = Vector2.ONE * 0.38
-	_ember.z_index = 2
+	_ember = VFX.attach(&"burning", self)
 
 
 func _clear_elements() -> void:
@@ -352,8 +338,6 @@ func _clear_binding() -> void:
 	sprite.self_modulate = _before_ice_tint
 	sprite.speed_scale = _before_ice_speed
 	contact.active = false
-	_ice.queue_free()
-	_ice = null
 
 
 func _arena_bonus() -> int:
@@ -375,7 +359,7 @@ func _spell_damage(hb: Hitbox, crystal_scale := 0.45) -> int:
 	# At full health the sword wave can reach a foe before the blade.
 	elif frozen and hb is EffectHitbox and is_instance_valid(hb.source) and hb.source.is_in_group(&"player"):
 		_clear_binding()
-		VFX.spawn(&"crit-hit", global_position + Vector2.UP * 8).modulate = Color.SKY_BLUE
+		VFX.spawn(&"crit-hit", global_position + Vector2.UP * 8)
 		damage += 2
 	if hb.infusion:
 		damage += hb.infusion.on_hit(self, hb, crystal_scale)
@@ -417,18 +401,16 @@ func _on_hurt(hb: Hitbox) -> void:
 	Audio.sfx(&"hit_heavy" if heavy else &"hit")
 	var effect := &"crit-hit" if dmg >= 4 else &"hit-spark"
 	if hb is EffectHitbox and hb.melee_ticks > 0:
-		# Sword impacts rotate about the flash core, not the sheet's floor pivot.
+		# A blade lands on the near side of the body.
 		var at := global_position + Vector2(0, -8)
 		for child in hurtbox.get_children():
 			if child is CollisionShape2D and not child.disabled and child.shape:
 				var bounds: Rect2 = child.shape.get_rect()
 				at = child.to_global(bounds.get_center() - away * bounds.size * 0.35)
 				break
-		var spark := VFX.spawn(effect, at.round(), away.angle() + PI)
-		if spark is AnimatedSprite2D:
-			spark.offset = Vector2(-87, -80) if dmg >= 4 else Vector2(-45, -45)
+		VFX.spawn(effect, at, away.angle())
 	elif not hb.has_meta(&"own_flash"):
-		_fx(effect, global_position + Vector2(0, -8) - away * 6.0, away.angle() + PI)
+		_fx(effect, global_position + Vector2(0, -8) - away * 6.0, away.angle())
 	var echo: bool = not is_instance_valid(hb.source) or (hb.infusion is ElementHit and hb.infusion.secondary)
 	if not echo or Engine.get_physics_frames() >= settle_until:
 		VFX.hitstop(0.1 if heavy else 0.05)

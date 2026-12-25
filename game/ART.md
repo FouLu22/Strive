@@ -35,7 +35,7 @@ The original Kiana v2 reference style, as measured in the repo:
 | --- | --- |
 | Resolution | 480×270 viewport, nearest filtering, integer scaling. No sub-pixel or smoothed art. |
 | Characters | 48×48 transparent canvas; adults about 44 px tall (Kiana's south frame spans rows 1–47, about 28 px wide), feet on row 47. |
-| Tiles | 16×16 grid. The PixelLab tileset in `assets/tiles/pixellab/` is a sheet of 16 px tiles. |
+| Tiles | 16×16 grid. The arena's painted scene lies over them. |
 | Palette | Limited, hand-picked colours: Kiana uses about 40 colours. Fully opaque or fully transparent pixels only, no partial alpha or anti-aliased edges. |
 | Outline | Selective dark outline in near-black navy (around `#00000F` to `#0D0C20`), not pure black and not on every edge. |
 | Shading | Low top-down view, compact shadow shapes, two to four ramp steps per material, small crisp highlights. No gradients, dithering noise or painterly blending. |
@@ -45,20 +45,17 @@ The original Kiana v2 reference style, as measured in the repo:
 
 The arena's casts are the directional set in `assets/vfx/mayhem/directional/`, drawn with the builder.
 The 114 earlier cast sequences were removed on 2026-12-25, when nothing played them any more.
-The older PixelFX exception still applies to secondary effects without replacements.
+Hits, blocks, dust, smoke, stars, hearts and enemy projectiles are the builder's `combat` parts
+([list](assets/vfx/README.md)). They replaced the PixelFX sheets on 2026-12-25, and with them the
+exception of 2026-12-18 that let those sheets break the pixel-only rule.
 
-Lead Designer decision (2026-12-18): the training ground's element magic uses pixelfx effects
-exactly as downloaded, with their soft glow and partial alpha, so the magic looks flashy and
-vibrant. This is an exception to the pixel-only rule above for these effects only.
-`scripts/vfx/vfx_plus.gd` plays them with smooth filtering at a fraction of their size and
-adds an additive glow copy for fire, lightning, ice and water. Do not recolour or redraw them.
-
-The five HUD element icons (`assets/ui/elements/`, PixelLab pixen 16x16) follow the normal rule.
+The five HUD element icons (`assets/ui/elements/`) and the ground of the pools
+(`assets/vfx/mayhem/ground.png`) are drawn by `tools/make_element_art.py`.
 
 ## New art
 
-Lead Designer decision (2026-12-21): PixelLab is no longer used. What it made earlier stays in the
-game as the style reference.
+Lead Designer decision (2026-12-21): PixelLab is no longer used. What it made earlier is being
+replaced (2026-12-25): fonts, icons, pools and effects are done, enemies are being redrawn in 3D.
 
 **Characters and enemies.** The builder's `source/lib/puppet.py` makes new animations from the
 sprites a character already has: it cuts them into parts, turns the parts at the joints, borrows
@@ -69,8 +66,8 @@ show the Lead Designer one still before animating it.
 
 **Effects.** New effects and effect animations are drawn with the Lead
 Designer's own [Elemental Mayhem builder](tools/vfx/elemental_mayhem/README.md), which drew the
-directional spell set, so new work has the same palettes, outlines, light and 1x scale. Don't
-take new ones from pixelfx. Its `source/GUIDE_*.md` files are the
+directional spell set, so new work has the same palettes, outlines, light and 1x scale. Never
+take one from pixelfx or another asset site. Its `source/GUIDE_*.md` files are the
 drawing rules. Soft alpha belongs only in the light, shadow, ground-stain and mist layers, as those guides say.
 The [vfx skill](../.claude/skills/vfx/SKILL.md) has the steps from script to game.
 
@@ -79,8 +76,7 @@ The [vfx skill](../.claude/skills/vfx/SKILL.md) has the steps from script to gam
 These images broke the measurable rules before `art_lint.py` existed (2026-12-18). The lint warns
 instead of failing on them, so a small fix isn't blocked; redraw them to the rule when they're next
 touched and remove them from `KNOWN_DEBT` in the lint. Partial alpha: `ui/icons/lantern.png`, the four `ui/touch_*` images,
-`vfx/kiana/*/sheet.png` and `vfx/particles/*`. Too many colours:
-`tiles/pixellab/dungeon_sandstone.png` (187).
+`vfx/kiana/*/sheet.png` and `vfx/particles/*`.
 
 ## Reference lineup
 

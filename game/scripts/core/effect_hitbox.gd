@@ -2,7 +2,7 @@ class_name EffectHitbox
 extends Hitbox
 ## An attack whose visible effect IS its damage area.
 ##
-## Plays a pixelfx-style sheet (sheet.png + sheet.json with meta.pixelfx pivot) and,
+## Plays a sheet (sheet.png + sheet.json with meta.pixelfx pivot) and,
 ## on every frame, enables collision polygons traced from that frame's opaque
 ## pixels (alpha >= ALPHA_CUT, specks smaller than MIN_AREA ignored). So if the
 ## drawn effect touches a hurtbox, it hits; if it doesn't, it doesn't. Frames with
@@ -18,8 +18,8 @@ const FOOT_CENTER := Vector2(0, -3)
 
 static var _poly_cache: Dictionary = {}   ## key -> Array (per frame) of Array[PackedVector2Array]
 
-@export var effect: StringName = &"sword-slash"
-@export var root: String = "res://assets/vfx/pixelfx/"
+@export var effect: StringName = &"kiana-slash"
+@export var root: String = "res://assets/vfx/kiana/"
 @export var speed: float = 1.0
 @export var flip_v: bool = false
 ## Move forward (local +x) at this speed; for projectiles like the sword wave.
@@ -36,7 +36,7 @@ static var _poly_cache: Dictionary = {}   ## key -> Array (per frame) of Array[P
 ## timing and pivot still come from `effect`; the visual is only what you see.
 ## Same frame size/pivot convention; extra visual frames are ignored.
 @export var visual: StringName = &""
-@export var visual_root: String = "res://assets/vfx/pixelfx/"
+@export var visual_root: String = "res://assets/vfx/kiana/"
 
 var sprite: AnimatedSprite2D
 var visual_sprite: AnimatedSprite2D
@@ -177,7 +177,7 @@ func _on_clang(body: Node2D) -> void:
 		return
 	var from := source.global_position if is_instance_valid(source) else global_position
 	var hit_at := from.lerp(body.global_position, 0.6) + Vector2(0, -8)
-	vfx.spawn(&"blunt-hit" if vfx.has_effect(&"blunt-hit") else &"hit-spark", hit_at)
+	vfx.spawn(&"blunt-hit", hit_at)
 	vfx.hitstop(0.035)
 
 

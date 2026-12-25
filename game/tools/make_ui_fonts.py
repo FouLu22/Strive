@@ -1,72 +1,186 @@
 #!/usr/bin/env python3
-"""Adds the few glyphs the UI needs to the two PixelLab UI fonts.
+"""Draws the two UI fonts from scratch and writes them as TrueType files.
 
-PixelLab's create_font covers A-Z, a-z, 0-9 and .,!?:;'"-+()/%*=_$ only. The UI also
-shows < > ~ and the touch "dash" button's ». This script draws those as pixel bitmaps in
-each font's own stroke and metrics and writes them into the TTF in place (re-running is
-safe: existing glyphs with these names are replaced).
+    python3 game/tools/make_ui_fonts.py            # needs fonttools (pip install fonttools)
+    -> game/assets/fonts/KianaClean12.ttf   text, 12 px, strokes of 1 px: the pixel maps in CLEAN
+    -> game/assets/fonts/KianaRound16.ttf   titles, 16 px, strokes of 2 px: the pen paths in ROUND
 
-    python3 game/tools/make_ui_fonts.py
-
-Needs fonttools (pip install fonttools).
-Fonts: assets/fonts/KianaClean12.ttf (body, 12 px, 1 px strokes) and
-assets/fonts/KianaRound16.ttf (titles, 16 px, 2 px strokes), both made with PixelLab.
+Use them at exactly those sizes or whole multiples, so every font pixel is a screen pixel.
+Their .import files keep antialiasing on: whole multiples stay hard-edged, and in a window
+smaller than 960x540 thin strokes fade a little instead of dropping out.
+Both have the line height, and at most the letter widths, of the fonts they replaced on
+2026-12-25, so no panel had to change.
 """
 import os
-from fontTools.ttLib import TTFont
+from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-FONTS = os.path.join(HERE, "..", "assets", "fonts")
+FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
+UNIT = 64                       # font units per pixel
 
-# Bitmaps: rows top to bottom; the int is the row of the first line counted in pixels
-# above the baseline (so 6 means the top row sits 6 px above the baseline).
-CLEAN12 = {
-    "<": (7, ["...#", "..#.", ".#..", "#...", ".#..", "..#.", "...#"]),
-    ">": (7, ["#...", ".#..", "..#.", "...#", "..#.", ".#..", "#..."]),
-    "~": (5, [".##..#", "#..##."]),
-    "»": (6, ["#..#..", ".#..#.", "..#..#", ".#..#.", "#..#.."]),
+# Pixel maps, rows from the top. Capitals stand 8 high and small letters 6. The rows end on
+# the baseline unless DROP says how many of them hang below it, or LIFT how far they float.
+CLEAN = {
+    "A": "..##.. .#..#. #....# #....# ###### #....# #....# #....#",
+    "B": "#####. #....# #....# #####. #....# #....# #....# #####.",
+    "C": ".####. #....# #..... #..... #..... #..... #....# .####.",
+    "D": "####.. #...#. #....# #....# #....# #....# #...#. ####..",
+    "E": "###### #..... #..... #####. #..... #..... #..... ######",
+    "F": "###### #..... #..... #####. #..... #..... #..... #.....",
+    "G": ".####. #....# #..... #..### #....# #....# #....# .####.",
+    "H": "#....# #....# #....# ###### #....# #....# #....# #....#",
+    "I": "### .#. .#. .#. .#. .#. .#. ###",
+    "J": "..### ....# ....# ....# ....# #...# #...# .###.",
+    "K": "#....# #...#. #..#.. ###... #..#.. #...#. #....# #....#",
+    "L": "#.... #.... #.... #.... #.... #.... #.... #####",
+    "M": "#.....# ##...## #.#.#.# #..#..# #..#..# #.....# #.....# #.....#",
+    "N": "#....# ##...# #.#..# #.#..# #..#.# #..#.# #...## #....#",
+    "O": ".####. #....# #....# #....# #....# #....# #....# .####.",
+    "P": "#####. #....# #....# #....# #####. #..... #..... #.....",
+    "Q": ".####. #....# #....# #....# #....# #..#.# #...#. .###.#",
+    "R": "#####. #....# #....# #....# #####. #..#.. #...#. #....#",
+    "S": ".####. #....# #..... .##... ...##. .....# #....# .####.",
+    "T": "####### ...#... ...#... ...#... ...#... ...#... ...#... ...#...",
+    "U": "#....# #....# #....# #....# #....# #....# #....# .####.",
+    "V": "#....# #....# #....# #....# .#..#. .#..#. ..##.. ..##..",
+    "W": "#.....# #.....# #.....# #..#..# #..#..# #.#.#.# ##...## #.....#",
+    "X": "#....# #....# .#..#. ..##.. ..##.. .#..#. #....# #....#",
+    "Y": "#...# #...# #...# .#.#. ..#.. ..#.. ..#.. ..#..",
+    "Z": "###### .....# ....#. ...#.. ..#... .#.... #..... ######",
+    "a": ".###. ....# .#### #...# #...# .####",
+    "b": "#.... #.... #.##. ##..# #...# #...# #...# ####.",
+    "c": ".###. #...# #.... #.... #...# .###.",
+    "d": "....# ....# .##.# #..## #...# #...# #...# .####",
+    "e": ".###. #...# ##### #.... #...# .###.",
+    "f": "..## .#.. #### .#.. .#.. .#.. .#.. .#..",
+    "g": ".#### #...# #...# #...# #..## .##.# ....# .###.",
+    "h": "#.... #.... #.##. ##..# #...# #...# #...# #...#",
+    "i": "# . # # # # # #",
+    "j": "..# ... ..# ..# ..# ..# ..# ..# #.# .#.",
+    "k": "#... #... #..# #.#. ##.. ##.. #.#. #..#",
+    "l": "#. #. #. #. #. #. #. .#",
+    "m": "######. #..#..# #..#..# #..#..# #..#..# #..#..#",
+    "n": "#.##. ##..# #...# #...# #...# #...#",
+    "o": ".###. #...# #...# #...# #...# .###.",
+    "p": "#.##. ##..# #...# #...# #...# ####. #.... #....",
+    "q": ".##.# #..## #...# #...# #...# .#### ....# ....#",
+    "r": "#.## ##.. #... #... #... #...",
+    "s": ".#### #.... .###. ....# ....# ####.",
+    "t": ".#.. .#.. #### .#.. .#.. .#.. .#.. ..##",
+    "u": "#...# #...# #...# #...# #..## .##.#",
+    "v": "#...# #...# #...# .#.#. .#.#. ..#..",
+    "w": "#..#..# #..#..# #..#..# #..#..# #..#..# .##.##.",
+    "x": "#...# .#.#. ..#.. ..#.. .#.#. #...#",
+    "y": "#...# #...# #...# #...# #..## .##.# ....# .###.",
+    "z": "##### ....# ...#. .##.. #.... #####",
+    "0": ".###. #...# #...# #...# #...# #...# #...# .###.",
+    "1": "..#.. ###.. ..#.. ..#.. ..#.. ..#.. ..#.. #####",
+    "2": ".###. #...# ....# ....# ..##. .#... #.... #####",
+    "3": ".###. #...# ....# ..##. ....# ....# #...# .###.",
+    "4": "...#. ..##. .#.#. .#.#. #..#. ##### ...#. ...#.",
+    "5": "##### #.... #.... ####. ....# ....# #...# .###.",
+    "6": ".###. #...# #.... ####. #...# #...# #...# .###.",
+    "7": "##### ....# ....# ...#. ...#. ..#.. ..#.. ..#..",
+    "8": ".###. #...# #...# .###. #...# #...# #...# .###.",
+    "9": ".###. #...# #...# #...# .#### ....# #...# .###.",
+    ".": "#", ",": ".# #.", "!": "# # # # # # . #", "?": ".###. #...# ....# ...#. ..#.. ..#.. ..... ..#..",
+    ":": "# . . . #", ";": ".# .. .. .. .# #.", "'": "# # #", '"': "#.# #.# #.#", "-": "####",
+    "+": "..#.. ..#.. ##### ..#.. ..#..", "(": "..# .#. #.. #.. #.. #.. #.. #.. .#. ..#", ")": "#.. .#. ..# ..# ..# ..# ..# ..# .#. #..",
+    "/": "...# ...# ..#. ..#. .#.. .#.. #... #...", "%": "##...# ##..#. ...#.. ...#.. ..#... ..#... .#..## #...##",
+    "*": "#.#.# .###. ##### .###. #.#.#", "=": "##### ..... #####", "_": "######", "$": "..#.. .#### #.#.. .###. ..#.# ..#.# ####. ..#..",
+    "<": "...# ..#. .#.. #... .#.. ..#. ...#", ">": "#... .#.. ..#. ...# ..#. .#.. #...", "~": ".##..# #..##.",
+    "»": "#..#.. .#..#. ..#..# .#..#. #..#..", "&": ".##... #..#.. #..#.. .##... #..#.# #...#. #...#. .###.#",
+    "#": ".#.#. .#.#. ##### .#.#. .#.#. ##### .#.#. .#.#.", "[": "### #.. #.. #.. #.. #.. #.. #.. #.. ###", "]": "### ..# ..# ..# ..# ..# ..# ..# ..# ###",
+    "|": "# # # # # # # # # #", "·": "#", "×": "#...# .#.#. ..#.. .#.#. #...#", "–": "#####", "’": "# # #", "…": "#.#.#",
 }
-ROUND16 = {
-    "<": (10, ["....##", "..##..", "##....", "..##..", "....##"]),
-    ">": (10, ["##....", "..##..", "....##", "..##..", "##...."]),
-    "~": (7, [".###..##", "##..###.", "#.......".replace("#", ".")]),
-    "»": (9, ["##..##..", ".##..##.", "..##..##", ".##..##.", "##..##.."]),
+DROP = {**dict.fromkeys("gjpqy", 2), ",": 1, ";": 1, "(": 1, ")": 1, "[": 1, "]": 1, "|": 1, "_": 1}
+LIFT = {":": 1, "'": 5, "’": 5, '"': 5, "-": 3, "–": 3, "+": 1, "*": 2, "=": 2, "~": 3, "»": 1, "<": 0, ">": 0, "·": 3, "×": 1}
+
+# Pen paths for a square nib of 2 px: "x,y x,y ...", several strokes parted by ";". The point is
+# the nib's lower left pixel and y counts up from the baseline. Capitals are 10 high, small letters 7.
+ROUND = {
+    "A": "0,0 0,6 2,8 4,8 6,6 6,0; 0,3 6,3", "B": "0,0 0,8 5,8 6,7 6,5 5,4 0,4; 5,4 6,3 6,1 5,0 0,0", "C": "6,6 6,7 5,8 1,8 0,7 0,1 1,0 5,0 6,1 6,2",
+    "D": "0,0 0,8 4,8 6,6 6,2 4,0 0,0", "E": "6,8 0,8 0,0 6,0; 0,4 5,4", "F": "6,8 0,8 0,0; 0,4 5,4", "G": "6,7 5,8 1,8 0,7 0,1 1,0 5,0 6,1 6,4 4,4",
+    "H": "0,0 0,8; 6,0 6,8; 0,4 6,4", "I": "0,8 4,8; 2,8 2,0; 0,0 4,0", "J": "2,8 6,8; 5,8 5,1 4,0 1,0 0,1 0,2", "K": "0,0 0,8; 6,8 6,7 3,4 1,4; 3,4 6,1 6,0",
+    "L": "0,8 0,0 5,0", "M": "0,0 0,8 1,8 4,5 7,8 8,8 8,0; 4,5 4,3", "N": "0,0 0,8 6,2; 6,0 6,8", "O": "1,0 0,1 0,7 1,8 5,8 6,7 6,1 5,0 1,0",
+    "P": "0,0 0,8 5,8 6,7 6,4 5,3 0,3", "Q": "1,0 0,1 0,7 1,8 5,8 6,7 6,1 5,0 1,0; 4,2 7,-1", "R": "0,0 0,8 5,8 6,7 6,5 5,4 0,4; 3,4 6,1 6,0",
+    "S": "6,7 5,8 1,8 0,7 0,5 1,4 5,4 6,3 6,1 5,0 1,0 0,1", "T": "0,8 6,8; 3,8 3,0", "U": "0,8 0,1 1,0 5,0 6,1 6,8", "V": "0,8 0,3 3,0 6,3 6,8",
+    "W": "0,8 0,1 1,0 4,3 7,0 8,1 8,8; 4,3 4,5", "X": "0,8 0,7 6,1 6,0; 6,8 6,7 0,1 0,0", "Y": "0,8 0,6 2,4 4,4 6,6 6,8; 3,4 3,0", "Z": "0,8 6,8 6,7 0,1 0,0 6,0",
+    "a": "1,5 4,5 5,4 5,0; 5,3 1,3 0,2 0,1 1,0 5,0", "b": "0,8 0,0 4,0 5,1 5,4 4,5 0,5", "c": "5,4 4,5 1,5 0,4 0,1 1,0 4,0 5,1", "d": "5,8 5,0 1,0 0,1 0,4 1,5 5,5",
+    "e": "5,0 1,0 0,1 0,4 1,5 4,5 5,4 5,3 1,3", "f": "4,8 3,8 2,7 2,0; 0,5 4,5", "g": "5,5 1,5 0,4 0,1 1,0 5,0; 5,5 5,-2 4,-3 1,-3", "h": "0,8 0,0; 0,5 4,5 5,4 5,0",
+    "i": "0,5 0,0; 0,8 0,8", "j": "3,5 3,-2 2,-3 0,-3; 3,8 3,8", "k": "0,8 0,0; 5,5 3,3 1,3; 3,3 5,1 5,0", "l": "0,8 0,1 1,0", "m": "0,0 0,5 7,5 8,4 8,0; 4,5 4,0",
+    "n": "0,0 0,5 4,5 5,4 5,0", "o": "1,0 0,1 0,4 1,5 4,5 5,4 5,1 4,0 1,0", "p": "0,-3 0,5 4,5 5,4 5,1 4,0 0,0", "q": "5,-3 5,5 1,5 0,4 0,1 1,0 5,0",
+    "r": "0,0 0,5; 0,3 2,5 4,5", "s": "5,5 1,5 0,4 1,3 4,3 5,2 5,1 4,0 0,0", "t": "2,7 2,1 3,0 4,0; 0,5 4,5", "u": "0,5 0,1 1,0 5,0; 5,5 5,0", "v": "0,5 0,3 2,0 3,0 5,3 5,5",
+    "w": "0,5 0,1 1,0 7,0 8,1 8,5; 4,0 4,4", "x": "0,5 5,0; 5,5 0,0", "y": "0,5 0,1 1,0 5,0; 5,5 5,-2 4,-3 1,-3", "z": "0,5 5,5 0,0 5,0",
+    "0": "1,0 0,1 0,7 1,8 5,8 6,7 6,1 5,0 1,0", "1": "0,6 2,8 2,0; 0,0 4,0", "2": "0,7 1,8 5,8 6,7 6,5 0,1 0,0 6,0", "3": "0,8 5,8 6,7 6,5 5,4 2,4; 5,4 6,3 6,1 5,0 0,0",
+    "4": "5,0 5,8 4,8 0,4 0,3 7,3", "5": "6,8 0,8 0,5 5,5 6,4 6,1 5,0 0,0", "6": "5,8 2,8 0,6 0,1 1,0 5,0 6,1 6,4 5,5 0,5", "7": "0,8 6,8 6,6 3,3 3,0",
+    "8": "1,4 0,5 0,7 1,8 5,8 6,7 6,5 5,4 1,4 0,3 0,1 1,0 5,0 6,1 6,3 5,4", "9": "1,0 4,0 6,2 6,7 5,8 1,8 0,7 0,4 1,3 6,3",
+    ".": "0,0 0,0", ",": "1,0 0,-2", "!": "0,8 0,3; 0,0 0,0", "?": "0,7 1,8 5,8 6,7 6,6 3,4 3,3; 3,0 3,0", ":": "0,0 0,0; 0,5 0,5", ";": "1,0 0,-2; 1,5 1,5", "'": "0,8 0,6", "’": "0,8 0,6",
+    '"': "0,8 0,6; 3,8 3,6", "-": "0,3 4,3", "–": "0,3 6,3", "+": "0,3 6,3; 3,6 3,0", "(": "2,8 0,6 0,1 2,-1", ")": "0,8 2,6 2,1 0,-1", "/": "0,0 0,1 5,7 5,8", "%": "0,8 1,8; 0,7 1,7; 0,0 0,1 6,7 6,8; 5,0 6,0; 5,1 6,1",
+    "*": "0,4 6,4; 3,7 3,1; 1,2 5,6; 1,6 5,2", "=": "0,5 6,5; 0,1 6,1", "_": "0,-1 7,-1", "$": "6,6 5,7 1,7 0,6 0,5 1,4 5,4 6,3 6,2 5,1 1,1 0,2; 3,8 3,0", "<": "4,7 0,3 4,-1", ">": "0,7 4,3 0,-1",
+    "~": "0,3 1,4 2,4 4,3 5,3 6,4", "»": "0,6 3,3 0,0; 4,6 7,3 4,0", "&": "7,0 1,6 1,7 2,8 3,8 4,7 4,6 0,2 0,1 1,0 4,0 7,3", "#": "2,0 2,8; 5,0 5,8; 0,2 7,2; 0,6 7,6",
+    "[": "2,8 0,8 0,-1 2,-1", "]": "0,8 2,8 2,-1 0,-1", "|": "0,8 0,-1", "·": "0,3 0,3", "×": "0,6 6,0; 6,6 0,0", "…": "0,0 0,0; 3,0 3,0; 6,0 6,0",
 }
 
 
-def add_glyphs(path, px, glyphs):
-    font = TTFont(path)
-    unit = font["head"].unitsPerEm / px
-    glyf, hmtx, cmap_tables = font["glyf"], font["hmtx"], font["cmap"].tables
-    order = font.getGlyphOrder()
-    for ch, (top, rows) in glyphs.items():
-        name = "uni%04X" % ord(ch)
-        pen = TTGlyphPen(None)
-        for r, row in enumerate(rows):
-            for c, bit in enumerate(row):
-                if bit != "#":
-                    continue
-                x0, x1 = c * unit, (c + 1) * unit
-                y1 = (top - r) * unit
-                y0 = y1 - unit
-                pen.moveTo((x0, y0)); pen.lineTo((x0, y1)); pen.lineTo((x1, y1)); pen.lineTo((x1, y0))
-                pen.closePath()
-        glyph = pen.glyph()
-        glyf[name] = glyph
-        width = max(len(r) for r in rows)
-        hmtx[name] = (int(round((width + 1) * unit)), 0)
-        if name not in order:
-            order.append(name)
-        for t in cmap_tables:
-            if t.isUnicode():
-                t.cmap[ord(ch)] = name
-    font.setGlyphOrder(order)
-    font["maxp"].numGlyphs = len(order)
-    font.save(path)
-    print("added", "".join(glyphs), "to", os.path.basename(path))
+def clean(ch):
+    """The set of (column, row above the baseline) of one letter of the text font."""
+    rows = CLEAN[ch].split()
+    top = len(rows) - 1 - DROP.get(ch, 0) + LIFT.get(ch, 0)
+    return {(x, top - y) for y, row in enumerate(rows) for x, bit in enumerate(row) if bit == "#"}
+
+
+def pen_path(ch):
+    """The same for the title font: the nib set down on every pixel of its strokes."""
+    out = set()
+    for stroke in ROUND[ch].split(";"):
+        points = [tuple(map(int, p.split(","))) for p in stroke.split()]
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            n = max(abs(x1 - x0), abs(y1 - y0), 1)
+            for i in range(n + 1):
+                x, y = x0 + round((x1 - x0) * i / n), y0 + round((y1 - y0) * i / n)
+                out |= {(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)}
+    return out
+
+
+def outline(pixels):
+    """One box for each run of pixels in a row."""
+    pen = TTGlyphPen(None)
+    for x, y in sorted(pixels):
+        if (x - 1, y) in pixels:
+            continue
+        end = x
+        while (end, y) in pixels:
+            end += 1
+        a, b, c, d = x * UNIT, y * UNIT, end * UNIT, (y + 1) * UNIT
+        pen.moveTo((a, b)); pen.lineTo((a, d)); pen.lineTo((c, d)); pen.lineTo((c, b)); pen.closePath()
+    return pen.glyph()
+
+
+def write(name, px, chars, draw, space, ascent, descent):
+    names = {ch: "uni%04X" % ord(ch) for ch in [" "] + sorted(chars)}
+    glyphs = {".notdef": outline(set()), "uni0020": outline(set())}
+    widths = {".notdef": space, "uni0020": space}
+    for ch in sorted(chars):
+        pixels = draw(ch)
+        glyphs[names[ch]] = outline(pixels)
+        widths[names[ch]] = max(x for x, _ in pixels) + 2
+    font = FontBuilder(px * UNIT, isTTF=True)
+    font.setupGlyphOrder(list(glyphs))
+    font.setupCharacterMap({ord(ch): n for ch, n in names.items()})
+    font.setupGlyf(glyphs)
+    box = font.font["glyf"]
+    font.setupHorizontalMetrics({n: (w * UNIT, getattr(box[n], "xMin", 0)) for n, w in widths.items()})
+    font.setupHorizontalHeader(ascent=ascent * UNIT, descent=-descent * UNIT)
+    font.setupNameTable({"familyName": name, "styleName": "Regular"})
+    font.setupOS2(sTypoAscender=ascent * UNIT, sTypoDescender=-descent * UNIT, usWinAscent=ascent * UNIT, usWinDescent=descent * UNIT)
+    font.setupPost()
+    font.setupHead(unitsPerEm=px * UNIT, created=0, modified=0)
+    font.font.recalcTimestamp = False
+    font.save(os.path.join(FONTS, name + ".ttf"))
+    print(name, len(chars), "glyphs")
 
 
 if __name__ == "__main__":
-    add_glyphs(os.path.join(FONTS, "KianaClean12.ttf"), 12, CLEAN12)
-    add_glyphs(os.path.join(FONTS, "KianaRound16.ttf"), 16, ROUND16)
+    write("KianaClean12", 12, CLEAN, clean, 4, 10, 2)
+    write("KianaRound16", 16, ROUND, pen_path, 5, 13, 3)
