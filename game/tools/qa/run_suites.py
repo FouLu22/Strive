@@ -38,6 +38,7 @@ SUITES = {
     "moonwell": ("MOONWELL TEST PASS", False, []),
     "animation_inspector": ("ANIMATION INSPECTOR TEST PASS", True, []),
     "fury": ("FURY TEST PASS", False, []),
+    "scorpion": ("SCORPION TEST PASS", True, []),
     "save": ("SAVE TEST PASS", False, []),
     "scene_load_check": ("SCENE LOAD CHECK PASS", False, []),
 }
