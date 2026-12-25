@@ -11,6 +11,7 @@ static var _mask_tick := -1
 static var _rays := {}
 var data: Dictionary
 var path: String
+var key: String    ## the recipe, or "reactions"
 var frame := -1
 var elapsed := 0.0
 var manual := false
@@ -85,6 +86,7 @@ static func play(parent: Node, at: Vector2, key: String, mode: String, part_path
 	var piece = new()
 	piece.data = meta
 	piece.path = part_path
+	piece.key = key
 	parent.add_child(piece)
 	piece.global_position = at.round()
 	piece.seek(0)

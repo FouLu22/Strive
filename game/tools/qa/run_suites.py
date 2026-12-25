@@ -51,6 +51,7 @@ SUITES = {
     "arena_controls": ("ARENA CONTROLS TEST PASS", True, []),
     "arena_perf": ("ARENA PERF TEST PASS", False, []),
     "arena_visual_swap": ("ARENA VISUAL SWAP TEST PASS", True, []),
+    "moonwell": ("MOONWELL TEST PASS", False, []),
     "animation_inspector": ("ANIMATION INSPECTOR TEST PASS", True, []),
     "arena_tools": ("ARENA TOOLS TEST PASS", True, []),
     "fury": ("FURY TEST PASS", False, []),
@@ -79,7 +80,7 @@ SANDBOX_SUITES = {"animation_consistency", "guardian_sword", "directional_assets
                   "item_get", "magic", "mayhem", "mayhem_imbue", "sandbox", "save", "save_picker", "spin_run",
                   "trial_rewards", "village", "scene_load_check"}
 # Suites that only make sense in arena mode, whatever the scope.
-ARENA_ONLY = {"conjured_arsenal", "conjured_flow", "arena_elements", "arena_mode", "arena_controls", "arena_perf", "arena_visual_swap", "animation_inspector"}
+ARENA_ONLY = {"conjured_arsenal", "conjured_flow", "arena_elements", "arena_mode", "arena_controls", "arena_perf", "arena_visual_swap", "moonwell", "animation_inspector"}
 # The archived sword, item and story checks still run with --scope full.
 ARENA_PLAYED = {"audio_shutdown", "collision", "directional_assets", "fury", "spell_environment", "spell_matrix"}
 ARENA_SUITES = ARENA_ONLY | ARENA_PLAYED

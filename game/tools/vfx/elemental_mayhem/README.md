@@ -60,9 +60,14 @@ python -X utf8 animate.py wolf_howl install    also copies the frames into the g
 
 Results go to `characters/`, `contact_sheets/` and `previews/`. The two scripts in `source/characters/` are worked examples: a wolf howl (parts turned at the joints) and a victory salute for Kiana (an arm from another action and a hand-drawn blade). `source/lib/puppet.py` explains the parts. It cannot invent a figure that has no sprite.
 
+## Draw an arena
+
+In `source/`, `python arenas/moonwell.py` draws the arena and writes it into the game. It takes about ten seconds.
+`lib/stage.py` holds stone, plants, water and shadows, and `GUIDE_ENVIRONMENT.md` the rules and the steps for a new arena.
+
 ## In this repository
 
-This is the Lead Designer's builder (delivered 2026-12-21). Changed since the delivery: `source/lib/slot.py` also runs on Linux and macOS, `tools/build_gallery.py` prints one line instead of one per undrawn animation, and this file. Added: `source/animate.py`, `source/lib/puppet.py` and `source/characters/`. Everything it draws is ignored by git.
+This is the Lead Designer's builder (delivered 2026-12-21). Changed since the delivery: `source/lib/slot.py` also runs on Linux and macOS, `tools/build_gallery.py` prints one line instead of one per undrawn animation, and this file. Added: `source/animate.py`, `source/lib/puppet.py`, `source/characters/`, `source/lib/stage.py` and `source/arenas/`. Everything it draws is ignored by git.
 
 `source/kiana/` and `source/enemies/` hold sprites from the game. The previews show them, and some scripts use her outline to keep effects off her. They are never drawn into the spell files.
 

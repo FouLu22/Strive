@@ -8,6 +8,9 @@ enum Kind { NONE, CIRCLE, LINE }
 
 const RED := Color(0.95, 0.18, 0.15)
 
+## Painted under the red, for an arena whose floor is too close to it in colour. The arena sets it and clears it.
+static var bed := Color.TRANSPARENT
+
 var kind: Kind = Kind.NONE
 var radius: float = 24.0
 var dir: Vector2 = Vector2.RIGHT
@@ -69,12 +72,16 @@ func _draw() -> void:
 	match kind:
 		Kind.CIRCLE:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.62))
+			if bed.a > 0.0:
+				draw_circle(Vector2.ZERO, radius + 1.0, bed)
 			draw_circle(Vector2.ZERO, radius, Color(RED, 0.16))
 			draw_circle(Vector2.ZERO, radius * k, Color(RED, 0.32))
 			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, edge, 1.0)
 		Kind.LINE:
 			draw_set_transform(Vector2.ZERO, dir.angle(), Vector2.ONE)
 			var h := width * 0.5
+			if bed.a > 0.0:
+				draw_rect(Rect2(0, -h, length, width).grow(1.0), bed)
 			draw_rect(Rect2(0, -h, length, width), Color(RED, 0.12))
 			draw_rect(Rect2(0, -h, length * k, width), Color(RED, 0.22))
 			draw_rect(Rect2(0, -h, length, width), edge, false, 1.0)

@@ -6,6 +6,7 @@ tick for tick. The art rule in [game/ART.md](../game/ART.md) still applies.
 
 | Visual | Files (under `game/`) | Safe to change | Combat depends on |
 | --- | --- | --- | --- |
+| Arena scenery | `assets/rebirth/moonwell/`, drawn by `arenas/moonwell.py` in the builder; lamps and spell light in `scripts/systems/moonwell.gd` | all, as long as nothing solid seems to stand on the floor | Nothing. The tiles below keep the walls. |
 | Arena tiles | `assets/tiles/dungeon_tiles.tres`, shared with the dungeons: duplicate it and point `scenes/levels/training_ground.tscn` at the copy | the whole sheet, same layout | The TileSet's collision shapes and 16 px grid. New tiles need the same solid cells. |
 | Kiana | `assets/characters/kiana/kiana_frames.tres`, `directional/magic_poses.tres` | every frame, same names and size | Clip names, the feet line, and the sword track (next row). Timing comes from `kiana.gd`, not from the clips. |
 | Enemies | `Sprite` in `scenes/enemies/*.tscn` and its frames | every frame, same clip names | Clip names. Body, hurtbox and contact shapes are separate nodes. |

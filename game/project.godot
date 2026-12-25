@@ -18,6 +18,8 @@ config/icon="res://icon.svg"
 ;   "sandbox" = Willowbrook and the training ground, everything unlocked
 ;   "full"    = the original game with its world, quests and saves
 game_mode="arena"
+; Which arena is drawn: "moonwell" (tools/vfx/elemental_mayhem/source/arenas) or "courtyard" (the first one)
+arena="moonwell"
 
 [autoload]
 
