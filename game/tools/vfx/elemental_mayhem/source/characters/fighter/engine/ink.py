@@ -132,8 +132,10 @@ def picture(S, hc, view, pitch=8., yaw=None, off=None, slant=None, lit=None, W=1
         a, d, h2, s2 = (np.roll(t, (dy, dx), (0, 1)) for t in (part, z, hair, softm)); gap = d - z
         strand |= on & hair & h2 & (a != part) & (gap > np.where(group[a] == clump, 3.4, 1.2)) & (gap <= 5.); ink |= on & (a > 0) & (a != part) & (gap > np.where(hair & h2, 5., .9)) & ~s2 & ~(trim & (gap < 4)); own |= on & (a == part) & (gap > 4.5) & ~trim
     lab, _ = ndimage.label(own, np.ones((3, 3))); ink |= own & (np.bincount(lab.ravel())[lab] > 3)      # a fold is a line, a single dark dot is dirt
+    if O.get('soft'):                                                                     # in fur, too, a line needs some length
+        fur = ink & np.isin(mat, [MAT[k] for k in O['soft']]); lab, _ = ndimage.label(fur, np.ones((3, 3))); ink &= ~(fur & (np.bincount(lab.ravel())[lab] <= 3))
     for m, (line, ramp, cut) in LUT.items():
-        g = ink & (mat == m); out[g, :3] = ramp[0] if O.get('hair') and m in (MAT['hair'], MAT['streak']) else line      # light hair gets soft inner lines, no black specks
+        g = ink & (mat == m); out[g, :3] = ramp[0] if O.get('hair') and m in (MAT['hair'], MAT['streak'], *(MAT[k] for k in O.get('soft', ()))) else line      # light hair gets soft inner lines, no black specks
     g = strand & ~ink; out[g, :3] = np.where(idx[g][:, None] > 3, np.array(C['har2']), np.array(C['har1']))          # strands part in a dark blue, only deep gaps go black
     if raw: return out
     if face:

@@ -27,6 +27,7 @@ STILL = {"south": [(40, 10), (56, 10), (56, 37), (40, 37)], "south-east": [(40, 
 
 figure.dress(OUTFIT, LOCKS, FLICK, [], (0, 1.5, -6.2), fox_head.VIEWS, fox_head.KEEP, STILL, fox_head.EYES_SHUT)
 from clips import K, O, TAU, blend, knees, quick, var, walk  # noqa: E402
+from foxfire import light  # noqa: E402,F401
 from solid import rot, unit  # noqa: E402
 
 V = lambda *a: np.array(a, float)
@@ -88,31 +89,6 @@ def parts(scene, hc, p, cloth, body):
     root = scene.joints["hip"] + frame @ V(0, -.5, -5.2)
     for i in range(3):
         tail(scene, i, root, frame, p, cloth)
-
-
-FLAME = [tuple(int(c[k:k + 2], 16) for k in (0, 2, 4)) for c in ("1a2a80", "1f5cd0", "34a4f0", "8ae8ff", "f4ffff")]
-
-
-def light(picture, scene, p, see, t):
-    """Fox fire over her open hand: a drop of light with a flickering tip, in five blues."""
-    size = p.get("fire", 0.)
-    if size < .15:
-        return
-    x, y, _ = see(scene.joints["palm-1"] * 1.4 - scene.joints["hand-1"] * .4 + V(0, 3.5, 0))
-    x, y = round(float(x)), round(float(y))
-    Y, X = np.mgrid[:picture.shape[0], :picture.shape[1]].astype(float)
-    tall = 13.5 * size
-    up = (y - Y) / tall
-    lean = 1.6 * np.sin(TAU * 4 / 3 * t + up * 3.4) * np.clip(up, 0, 1)
-    half = 4.4 * size * np.where(up < .28, np.sqrt(np.clip(1 - ((up - .28) / .36) ** 2, 0, 1)), np.clip(1 - (up - .28) / .74, 0, 1) ** 1.15)
-    half += .7 * np.sin(up * 11 - 2 * TAU * 4 / 3 * t) * (up > .3) * (half > .5)
-    edge = np.abs(X - x - lean) / np.maximum(half, .01)
-    core = 1 - np.hypot((X - x - lean * .5) / (4.4 * size), (up - .24) / .62)
-    on = (edge < 1) & (up > -.10) & (up < 1.02) & (half > .4)
-    step = np.digitize(core, [.02, .30, .55, .76])
-    for i, c in enumerate(FLAME):
-        g = on & (step == i)
-        picture[g, :3], picture[g, 3] = c, 255
 
 
 # -- movement ------------------------------------------------------------------------------------------------------
