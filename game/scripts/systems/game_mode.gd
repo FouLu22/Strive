@@ -1,14 +1,7 @@
 class_name GameMode
 extends RefCounted
-## The game is the arena (scripts/systems/arena_mode.gd). The original world and the combat
-## sandbox were removed on 2026-12-25 (DECISIONS.md); both are in the git history.
-## Code that was shared with them still asks is_arena(). The answer is always yes.
-
-const ARENA := &"arena"
-
-
-static func current() -> StringName:
-	return ARENA
+## The game is the arena (scripts/systems/arena_mode.gd). FuryFoe and the Animation Inspector still
+## ask is_arena(). The answer is always yes: don't ask it in new code.
 
 
 static func is_arena() -> bool:

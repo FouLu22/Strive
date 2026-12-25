@@ -9,8 +9,6 @@ radius = 8.0
 collision_layer = 64
 collision_mask = 2
 script = ExtResource("1")
-kind = 0
-effect = &"heart-pickup"
 
 [node name="Shape" type="CollisionShape2D" parent="."]
 position = Vector2(0, -4)

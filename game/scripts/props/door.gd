@@ -1,24 +1,15 @@
 class_name Door
 extends StaticBody2D
-## Door in a wall gap. kind = LOCKED needs a small key (walk into it or press
-## interact); kind = SHUTTER is opened by a switch / script via open().
-## kind = BIG_KEY opens for Kiana once she owns `big_key` (an item id: each
-## dungeon has its own Big Key, e.g. Sunscar Temple's "sunscar_big_key").
+## The arena's gate: a shutter in a wall gap that a script opens and closes.
 ## Once opened it stays open via `flag` (auto-named if empty).
 
-enum Kind { LOCKED, SHUTTER, BIG_KEY }
-
-@export var kind: Kind = Kind.LOCKED
 @export var flag: StringName = &""
-@export var big_key: StringName = &""
 
 var is_open := false
-var _told := false
 var _opening: Tween
 @onready var sprite: Node2D = get_node_or_null(^"Sprite")
 @onready var _closed_y: float = sprite.position.y if sprite else 0.0
 @onready var shape: CollisionShape2D = $Shape
-@onready var bump: Area2D = get_node_or_null(^"Bump")
 
 
 func _ready() -> void:
@@ -27,28 +18,6 @@ func _ready() -> void:
 		flag = StringName("door_" + str(get_path()).md5_text().left(8))
 	if GameState.get_flag(flag):
 		open(true)
-	if bump:
-		bump.body_entered.connect(func(b): if b.is_in_group(&"player"): interact(b))
-
-
-func interact(_by: Node) -> void:
-	if is_open:
-		return
-	if kind == Kind.BIG_KEY:
-		if big_key != &"" and GameState.has_item(big_key):
-			Audio.sfx(&"key_get")
-			open()
-		elif not _told:
-			_told = true
-			GameState.say("A great sun lock bars the way. It needs this temple's Big Key.")
-			get_tree().create_timer(2.0).timeout.connect(func(): _told = false)
-		return
-	if kind != Kind.LOCKED:
-		return
-	if GameState.use_key():
-		open()
-	else:
-		GameState.say("It's locked. A small key would open it.")
 
 
 func open(silent := false) -> void:
@@ -73,7 +42,7 @@ func open(silent := false) -> void:
 
 
 func close() -> void:
-	if not is_open or kind != Kind.SHUTTER:
+	if not is_open:
 		return
 	is_open = false
 	GameState.set_flag(flag, false)

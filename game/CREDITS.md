@@ -7,7 +7,7 @@
 - Weather and particle textures (`assets/vfx/particles/`), flash shader: made for this project.
 - UI fonts: **Kiana Clean 12** (body) and **Kiana Round 16** (titles), drawn for this project by
   `tools/make_ui_fonts.py`.
-- UI art (hearts, Glimmer, keys, item icons, touch buttons): drawn for this project
+- UI art (touch controls): drawn for this project
   by `tools/make_ui_art.py`. Minimal panels and button states: `tools/make_minimal_ui_art.py`.
 - Music and sound effects: composed and synthesised for this project in code
   (`tools/make_music.py`, `tools/make_sfx.py`, `tools/audio_synth.py`); no samples or third-party

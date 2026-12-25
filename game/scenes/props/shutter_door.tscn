@@ -7,7 +7,6 @@ size = Vector2(32, 16)
 
 [node name="ShutterDoor" type="StaticBody2D"]
 script = ExtResource("1")
-kind = 1
 
 [node name="Sprite" type="Sprite2D" parent="."]
 offset = Vector2(0, -8)

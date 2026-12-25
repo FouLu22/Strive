@@ -134,7 +134,7 @@ static func arm(foe: Enemy) -> void:
 
 static func _detonate(foe: Enemy) -> void:
 	var status := ElementStatus.of(foe)
-	if status.burning > 0.0 and (not GameMode.is_arena() or status.can_spread):
+	if status.burning > 0.0 and status.can_spread:
 		status.can_spread = false
 		_burst(foe, "F")
 

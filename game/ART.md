@@ -75,7 +75,7 @@ The [vfx skill](../.claude/skills/vfx/SKILL.md) has the steps from script to gam
 
 These images broke the measurable rules before `art_lint.py` existed (2026-12-18). The lint warns
 instead of failing on them, so a small fix isn't blocked; redraw them to the rule when they're next
-touched and remove them from `KNOWN_DEBT` in the lint. Partial alpha: `ui/icons/lantern.png`, the four `ui/touch_*` images,
+touched and remove them from `KNOWN_DEBT` in the lint. Partial alpha: the four `ui/touch_*` images,
 and `vfx/particles/*`.
 
 ## Reference

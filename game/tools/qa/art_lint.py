@@ -29,7 +29,7 @@ SPRITE_DIRS = ("game/assets/characters/", "game/assets/items/", "game/assets/pro
 # reported as WARN, not failures, so a small fix to one of them isn't blocked. Remove an entry
 # once the image is redrawn to the rule. Listed in game/ART.md "Known art debt".
 KNOWN_DEBT = {
-    "game/assets/ui/icons/lantern.png", "game/assets/ui/touch_button.png",
+    "game/assets/ui/touch_button.png",
     "game/assets/ui/touch_button_pressed.png", "game/assets/ui/touch_stick_base.png",
     "game/assets/ui/touch_stick_knob.png", "game/assets/vfx/particles/glow3.png",
     "game/assets/vfx/particles/glow5.png", "game/assets/vfx/particles/petal.png",

@@ -245,15 +245,6 @@ def explosion_small():
 
 # ----------------------------------------------------------------------------- world
 
-def bush_cut():
-    n = seconds(0.25)
-    out = np.zeros(n)
-    for at in (0.0, 0.03, 0.07, 0.11):
-        b = bandpass(RNG.uniform(-1, 1, seconds(0.08)), 2000, 7000) * env_exp(seconds(0.08), 0.02)
-        place(out, b * RNG.uniform(0.5, 1.0), at)
-    return fade(mix((out, 0, 1.0), (tone("tri", 500, 300, 0.06, 0.02), 0, 0.3)))
-
-
 def rock_break():
     out = mix((tone("sine", 120, 45, 0.25, 0.08), 0, 1.0))
     for at in (0.0, 0.05, 0.09, 0.16, 0.22, 0.3):
@@ -262,48 +253,9 @@ def rock_break():
     return fade(out)
 
 
-def pickup_glimmer():
-    a = note(midi("E6"), 0.05, "pulse", 0.125, a=0.001, d=0.05, s=0.5, r=0.03)
-    b = note(midi("B6"), 0.14, "pulse", 0.125, a=0.001, d=0.1, s=0.4, r=0.12)
-    return mix((a, 0, 0.6), (b, 0.055, 0.6))
-
-
 def pickup_heart():
     notes = [("C6", 1), ("E6", 1), ("G6", 1), ("C7", 3)]
     return reverb(seq(notes, 0.045, "tri", vel=0.9, r=0.12) + seq(notes, 0.045, "pulse", 0.125, vel=0.25, r=0.1), 0.2, 0.2)
-
-
-def pickup_item():
-    notes = [("G5", 1), ("D6", 1), ("G6", 2)]
-    return seq(notes, 0.05, "pulse", 0.25, vel=0.6, r=0.08)
-
-
-def key_get():
-    notes = [("A5", 1), ("C#6", 1), ("E6", 1), ("A6", 1), ("C#7", 1), ("E7", 3)]
-    shine = metal(3520, 0.7, 0.3) * 0.25
-    return reverb(mix((seq(notes, 0.05, "pulse", 0.125, vel=0.6, r=0.15), 0, 1), (shine, 0.25, 1)), 0.4, 0.25)
-
-
-def chest_open():
-    n = seconds(0.45)
-    t = np.arange(n) / SR
-    creak = bandpass(osc("saw", 90 + 40 * np.sin(2 * np.pi * 2.0 * t)) * (np.sin(2 * np.pi * 30 * t) > 0.2), 300, 2000)
-    creak *= env_adsr(n, 0.03, 0.1, 0.7, 0.1, gate=seconds(0.35))
-    lid = tone("sine", 140, 60, 0.15, 0.05)
-    sparkle = seq([(84, 1), (88, 1), (91, 1), (96, 2)], 0.04, "pulse", 0.125, vel=0.35, r=0.1)
-    return reverb(mix((creak, 0, 0.6), (lid, 0.38, 0.9), (sparkle, 0.42, 0.7)), 0.3, 0.2)
-
-
-def item_fanfare():
-    """Short 'you got something' jingle (original)."""
-    lead = [("D5", 1), ("F#5", 1), ("A5", 1), ("D6", 5)]
-    low = [("A4", 1), ("D5", 1), ("F#5", 1), ("A5", 5)]
-    bass = [("D3", 3), ("D3", 5)]
-    s = 0.09
-    x = mix((seq(lead, s, "pulse", 0.25, vel=0.7, r=0.25, vib=0.008), 0, 1.0),
-            (seq(low, s, "pulse", 0.5, vel=0.35, r=0.2), 0, 1.0),
-            (seq(bass, s, "tri", vel=0.8, r=0.2), 0, 1.0))
-    return reverb(x, 0.4, 0.25)
 
 
 def heart_container():
@@ -337,31 +289,10 @@ def door_slam():
     return mix((thud, 0, 1.0), (crash, 0, 0.8), (rattle, 0.01, 1.0))
 
 
-def switch_press():
-    click = noise_burst(0.02, 6000, 2000, 0.004)
-    clunk = tone("sine", 220, 110, 0.1, 0.04)
-    blip = note(midi("C6"), 0.05, "pulse", 0.25, a=0.001, d=0.05, s=0.3, r=0.05)
-    return mix((click, 0, 0.7), (clunk, 0.005, 0.8), (blip, 0.04, 0.25))
-
-
-def brazier_light():
-    n = seconds(0.7)
-    whoosh = sweep_lowpass(RNG.uniform(-1, 1, n), 600, 3500) * env_adsr(n, 0.08, 0.2, 0.4, 0.3, gate=seconds(0.35))
-    crackle = lowpass((RNG.uniform(0, 1, n) > 0.995) * RNG.uniform(-1, 1, n), 5000) * np.linspace(1, 0.2, n)
-    return fade(mix((whoosh, 0, 0.8), (crackle, 0, 1.2), (tone("sine", 80, 120, 0.3, 0.15), 0, 0.4)))
-
-
 def warp():
     f = sweep(300, 1800, 0.55, 1.4)
     x = osc("pulse", f, duty=0.25) * (0.5 + 0.5 * np.sin(2 * np.pi * 18 * np.arange(len(f)) / SR))
     return reverb(fade(x * env_adsr(len(f), 0.05, 0.2, 0.6, 0.2), 0.02, 0.1), 0.5, 0.3)
-
-
-def stairs():
-    out = np.zeros(seconds(0.6))
-    for i, at in enumerate((0.0, 0.14, 0.28, 0.42)):
-        place(out, mix((tone("sine", 160 - i * 15, 70, 0.08, 0.03), 0, 1.0), (noise_burst(0.05, 2000, 400, 0.01), 0, 0.3)), at)
-    return out
 
 
 def sand_sink():
@@ -515,11 +446,6 @@ def ui_select():
                (note(midi("A6"), 0.07, "pulse", 0.25, a=0.001, d=0.05, s=0.4, r=0.06), 0.045, 0.5))
 
 
-def ui_back():
-    return mix((note(midi("A6"), 0.04, "pulse", 0.25, a=0.001, d=0.03, s=0.5, r=0.03), 0, 0.45),
-               (note(midi("D6"), 0.06, "pulse", 0.25, a=0.001, d=0.05, s=0.4, r=0.05), 0.045, 0.45))
-
-
 def ui_error():
     return mix((note(midi("C4"), 0.07, "pulse", 0.5, a=0.001, d=0.02, s=0.8, r=0.02), 0, 0.4),
                (note(midi("C4"), 0.12, "pulse", 0.5, a=0.001, d=0.02, s=0.8, r=0.04), 0.1, 0.4))
@@ -533,60 +459,15 @@ def pause_close():
     return seq([("C7", 1), ("G6", 1), ("C6", 2)], 0.035, "pulse", 0.125, vel=0.5, r=0.06)
 
 
-def text_blip():
-    return note(midi("G5"), 0.018, "pulse", 0.5, a=0.001, d=0.01, s=0.5, r=0.012) * 0.35
-
-
-def dialogue_next():
-    return note(midi("D6"), 0.03, "tri", a=0.001, d=0.02, s=0.5, r=0.03) * 0.6
-
-
 def save_chime():
     notes = [("G5", 1), ("C6", 1), ("E6", 1), ("G6", 3)]
     return reverb(seq(notes, 0.06, "tri", vel=0.8, r=0.2) + seq(notes, 0.06, "pulse", 0.125, vel=0.15, r=0.2), 0.4, 0.3)
 
 
-def quest_update():
-    notes = [("E5", 1), ("A5", 1), ("B5", 1), ("E6", 3)]
-    return reverb(seq(notes, 0.07, "pulse", 0.25, vel=0.55, r=0.2) +
-                  seq([("C#5", 1), ("E5", 1), ("G#5", 1), ("B5", 3)], 0.07, "pulse", 0.5, vel=0.2, r=0.2), 0.4, 0.25)
-
-
-def buy():
-    coins = mix((pickup_glimmer(), 0, 0.7), (metal(2900, 0.3, 0.08) * 0.3, 0.03, 1.0), (metal(3300, 0.3, 0.08) * 0.25, 0.09, 1.0))
-    return mix((coins, 0, 1.0), (seq([("C6", 1), ("E6", 1), ("G6", 2)], 0.05, "tri", vel=0.6, r=0.1), 0.12, 0.8))
-
-
-def start_game():
-    notes = [("D5", 1), ("A5", 1), ("D6", 1), ("F#6", 1), ("A6", 4)]
-    return reverb(seq(notes, 0.05, "pulse", 0.25, vel=0.6, r=0.3), 0.6, 0.35)
-
-
-# ----------------------------------------------------------------------------- Sunscar Temple
+# ----------------------------------------------------------------------------- sand creatures
 
 def land():
     return mix((tone("sine", 140, 60, 0.1, 0.04), 0, 0.8), (noise_burst(0.08, 1800, 400, 0.03), 0, 0.35))
-
-
-def mirror_turn():
-    """A stone mirror grinds a quarter turn and rings."""
-    n = seconds(0.22)
-    grind = bandpass(RNG.uniform(-1, 1, n), 300, 1600) * env_adsr(n, 0.02, 0.05, 0.7, 0.08)
-    return mix((grind, 0, 0.6), (metal(1250, 0.5, 0.15) * 0.35, 0.15, 1.0))
-
-
-def sun_hum():
-    """A sun crystal wakes up: a warm rising chord."""
-    return reverb(mix((tone("sine", 440, 660, 0.5, 0.3), 0, 0.3), (tone("sine", 660, 990, 0.5, 0.3), 0.04, 0.25),
-                      (metal(2640, 0.6, 0.2) * 0.25, 0.1, 1.0)), 0.5, 0.3)
-
-
-def sand_drain():
-    """A quicksand pool pours away through the floor."""
-    n = seconds(1.2)
-    x = sweep_lowpass(RNG.uniform(-1, 1, n), 3000, 300) * env_adsr(n, 0.1, 0.2, 0.8, 0.5)
-    rumble = tone("sine", 70, 40, 1.0, 0.6)
-    return fade(mix((x, 0, 0.7), (rumble, 0, 0.5)))
 
 
 def scarab_click():

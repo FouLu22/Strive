@@ -19,8 +19,6 @@ signal died(enemy: Enemy)
 @export var max_hp: int = 2                ## a jab takes 1, a cross 2, a kick 3
 @export var contact_damage: int = 1        ## half hearts
 @export var heart_drop_chance: float = 0.15
-## Chance to drop a Glimmer (1, sometimes 5) when no heart dropped.
-@export var glimmer_drop_chance: float = 0.6
 @export var knockback_resist: float = 0.0  ## 0 = full knockback, 1 = none
 @export var death_effect: StringName = &"poof"
 @export var auto_flip: bool = true       ## mirror the sprite when moving left (off for 4/8-direction art)
@@ -71,7 +69,7 @@ static func arena_material() -> ShaderMaterial:
 
 
 func _ready() -> void:
-	if GameMode.is_arena() and not sprite.material:
+	if not sprite.material:
 		sprite.material = arena_material()
 		preload("res://scripts/enemies/arena_beasts.gd").install(sprite)
 	add_to_group(&"enemies")
@@ -304,7 +302,6 @@ func _arena_bonus() -> int:
 
 ## Only called after armour and invulnerability checks.
 func _spell_damage(hb: Hitbox, crystal_scale := 0.45) -> int:
-	GameState.mark_combat()
 	var damage := hb.damage
 	var arena := get_tree().get_first_node_in_group(&"element_arena")
 	if arena:
@@ -329,8 +326,6 @@ func _on_hurt(hb: Hitbox) -> void:
 	var dmg := _spell_damage(hb)
 	hp -= dmg
 	var away := hb.knock_dir(global_position)
-	if is_instance_valid(hb.source) and hb.source.is_in_group(&"player"):
-		GameState.gain_mana(1.0)
 	var heavy := dmg >= 4 or hp <= 0
 	# Poise: big enemies shrug off the first hits, then flinch (and drop their attack).
 	_poise_t = 2.0
@@ -382,8 +377,6 @@ func _die() -> void:
 		var h: Node2D = load(HEART_SCENE).instantiate()
 		h.position = position
 		get_parent().call_deferred(&"add_child", h)
-	elif randf() < glimmer_drop_chance and not GameMode.is_arena():   # no money there
-		GlimmerPickup.drop(get_parent(), position, 5 if randf() < 0.2 else 1)
 	died.emit(self)
 	queue_free()
 

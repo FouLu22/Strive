@@ -1,23 +1,19 @@
 class_name GameArea
 extends Node2D
-## One area (the overworld, a dungeon...): a grid of screen-sized rooms.
+## One area: a grid of screen-sized rooms.
 ##
 ## Layout contract (see STUDIO.md):
 ##   <Area> (this script)
 ##     Ground, Walls, ... : TileMapLayer(s)      - collision comes from the TileSet
 ##     Entities           : Node2D, y_sort_enabled - props, enemies; the player is put here
-##     Spawns             : Marker2D children named like "start", "from_dungeon"
+##     Spawns             : Marker2D children named like "start"
 ## Room (x, y) covers pixels [x*480, (x+1)*480) x [y*272, (y+1)*272).
 ## Anything in group "room_entity" is only active while its room is on screen.
 
-signal room_changed(room: Vector2i)
-
 @export var area_name: String = "Area"
-@export var ambient: Color = Color.WHITE   ## tint (day/night/dungeon); VFX/weather may override
+@export var ambient: Color = Color.WHITE   ## tint of the place
 ## Music track (file name in assets/audio/music). Empty: Audio picks one from the scene's file name.
 @export var music: StringName = &""
-## Per-room music, {Vector2i(room): &"track"}: e.g. a village inside the overworld.
-@export var room_music: Dictionary = {}
 
 var current_room := Vector2i.ZERO
 var player: Node2D
@@ -48,8 +44,6 @@ func begin(p: Node2D, cam: RoomCamera) -> void:
 	current_room = room_of(p.global_position)
 	cam.snap_to(current_room)
 	_apply_room_activity()
-	GameState.visit_room(scene_file_path, current_room)
-	room_changed.emit(current_room)
 
 
 func _physics_process(_delta: float) -> void:
@@ -85,8 +79,6 @@ func _transition(r: Vector2i) -> void:
 	_reset_room(old)
 	_apply_room_activity()
 	_transitioning = false
-	GameState.visit_room(scene_file_path, r)
-	room_changed.emit(r)
 
 
 func _reset_room(r: Vector2i) -> void:

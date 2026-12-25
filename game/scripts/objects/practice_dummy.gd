@@ -10,12 +10,10 @@ func _ready() -> void:
 	var texture: Texture2D = load(ArenaMode.post())
 	frames.add_frame(&"idle", texture)
 	sprite.sprite_frames = frames
-	sprite.position.y = -floorf(texture.get_height() * 0.5)
 	super()
-	if GameMode.is_arena():
-		sprite.scale = Vector2.ONE * 0.5
-		sprite.position.y = -floorf(texture.get_height() * 0.25) + 2.5
-		sprite.material = null
+	sprite.scale = Vector2.ONE * 0.5
+	sprite.position.y = -floorf(texture.get_height() * 0.25) + 2.5
+	sprite.material = null
 
 
 func _physics_process(delta: float) -> void:
