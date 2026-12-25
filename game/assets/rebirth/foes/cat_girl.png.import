@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsr3an44ugiwe"
-path="res://.godot/imported/frame_006.png-9e43616e1a712ab0b0ce66866c3a4b6a.ctex"
+uid="uid://b7nukruf34hnr"
+path="res://.godot/imported/cat_girl.png-19b4e1863c9da397f97c6cb50c309ba9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/enemies/fury/cat_girl/animations/death/west/frame_006.png"
-dest_files=["res://.godot/imported/frame_006.png-9e43616e1a712ab0b0ce66866c3a4b6a.ctex"]
+source_file="res://assets/rebirth/foes/cat_girl.png"
+dest_files=["res://.godot/imported/cat_girl.png-19b4e1863c9da397f97c6cb50c309ba9.ctex"]
 
 [params]
 

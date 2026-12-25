@@ -55,7 +55,7 @@ func _ai(delta: float) -> void:
 					_start_swipe(d, 0.35)
 		S.FEINT:
 			velocity = d.normalized() * lunge_speed * 0.6 if _t > 0.12 else -d.normalized() * lunge_speed * 0.6
-			_play(&"move")
+			_play(&"feint")
 			if _t <= 0.0:
 				state = S.STALK
 				_t = randf_range(0.4, 0.8)
@@ -67,7 +67,7 @@ func _ai(delta: float) -> void:
 				_dir = d.normalized()
 				state = S.SWIPE
 				_t = 0.18
-				_play(&"attack", true)
+				_play(&"attack" if _swipe == 0 else &"attack2", true)
 				strike(true, contact_damage, 150.0)
 		S.SWIPE:
 			velocity = _dir * lunge_speed
@@ -82,14 +82,13 @@ func _ai(delta: float) -> void:
 					_t = 0.3
 		S.HOP:
 			velocity = -d.normalized() * lunge_speed * 0.8
-			face(d)
-			_play(&"move")
+			_play(&"hop")
 			if _t <= 0.0:
 				state = S.REST
 				_t = 0.6
 		S.REST:
 			velocity = velocity.move_toward(Vector2.ZERO, 800.0 * delta)
-			_play(&"idle")
+			_play(&"rest")
 			if _t <= 0.0:
 				state = S.STALK
 				_t = randf_range(0.6, 1.2)
@@ -99,4 +98,4 @@ func _start_swipe(d: Vector2, time: float) -> void:
 	state = S.WINDUP
 	_t = time
 	velocity = Vector2.ZERO
-	begin_windup(d, false, time, &"fury_claw")
+	begin_windup(d, false, time, &"fury_claw", &"windup" if _swipe == 0 else &"windup2")

@@ -18,7 +18,7 @@ import figure  # noqa: E402
 
 GAME = Path(__file__).resolve().parents[6]
 PAGES = GAME / "assets/rebirth/foes"
-FOES = {"fox_girl": "fury/fox_girl"}         # file here -> folder in assets/characters/enemies
+FOES = {"fox_girl": "fury/fox_girl", "cat_girl": "fury/cat_girl"}         # file here -> folder in assets/characters/enemies
 WIDE = 2048
 
 

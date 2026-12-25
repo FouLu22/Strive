@@ -29,7 +29,7 @@ FOES = {
 
 # Drawn by tools/vfx/elemental_mayhem/source/characters/foes with twice the game's pixels.
 # name: sprite height, half of what the feet stand below the middle of the picture
-FINE = {"fox_girl": -25}
+FINE = {"fox_girl": -25, "cat_girl": -25}
 
 TEMPLATE = """[gd_scene format=3]
 
