@@ -2,7 +2,7 @@ extends SceneTree
 ## The Animation Inspector (scenes/ui/animation_inspector.gd): opened from the Arena menu with the
 ## pad, then every clip of Kiana and of every enemy in all eight directions, frame stepping,
 ## playback speeds, transitions and the weapon guide.
-##   KIANA_MODE=arena xvfb-run godot --path game --fixed-fps 60 --script res://tools/animation_inspector_test.gd -- /tmp/inspector
+##   xvfb-run godot --path game --fixed-fps 60 --script res://tools/animation_inspector_test.gd -- /tmp/inspector
 ## Prints "ANIMATION INSPECTOR TEST PASS" / "ANIMATION INSPECTOR TEST FAIL: ...".
 
 ## Everything the fight can play. A clip that loses its art shows up here.

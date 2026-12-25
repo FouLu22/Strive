@@ -1,8 +1,8 @@
 extends SceneTree
 ## Arena-only mode (scripts/systems/arena_mode.gd), played through real key and pad events:
 ## direct start, empty loadout, no way out, no world UI, the five-tab menu, encounters, restart,
-## death, saves and their isolation, and the other modes staying available.
-##   KIANA_MODE=arena xvfb-run godot --path game --fixed-fps 60 --script res://tools/arena_mode_test.gd -- /tmp/arena
+## death and saves.
+##   xvfb-run godot --path game --fixed-fps 60 --script res://tools/arena_mode_test.gd -- /tmp/arena
 ## Prints "ARENA MODE TEST PASS" / "ARENA MODE TEST FAIL: ...".
 
 const ARENA := "res://scenes/levels/training_ground.tscn"
@@ -147,7 +147,7 @@ func _run() -> void:
 	Arena = load("res://scripts/systems/arena_mode.gd")
 	Diagnostics = load("res://scenes/ui/arena_diagnostics.gd")
 	Foe = load("res://scripts/enemies/enemy.gd")
-	_check(Mode.is_arena(), "arena mode is on (KIANA_MODE=arena)")
+	_check(Mode.is_arena(), "the game is the arena")
 	await _start()
 	await _loadout()
 	await _no_way_out()
@@ -160,8 +160,6 @@ func _run() -> void:
 	await _magic_tab()
 	await _diagnostics()
 	await _saves()
-	if OS.get_environment("STRIVE_SCOPE") == "full":
-		await _other_modes()
 	if _fails.is_empty():
 		print("ARENA MODE TEST PASS")
 	else:
@@ -181,22 +179,12 @@ func _start() -> void:
 		quit(1)
 	await _frames(20)
 	await _shot("01_start")
-	# Nothing of the world is in memory.
-	var world: Array[String] = []
-	for dir in ["res://scenes/levels", "res://scenes/npcs", "res://assets/ui/map"]:
-		for file in DirAccess.get_files_at(dir):
-			var path: String = dir.path_join(file.trim_suffix(".import").trim_suffix(".remap"))
-			if path != ARENA and ResourceLoader.has_cached(path):
-				world.append(path)
-	for path in ["res://scenes/ui/title_screen.tscn", "res://scenes/ui/dialogue.tscn", "res://scenes/ui/shop.tscn",
-			"res://scenes/ui/world_map.tscn", "res://scenes/vfx/weather.tscn", "res://scenes/vfx/day_night.tscn"]:
-		if ResourceLoader.has_cached(path):
-			world.append(path)
-	_check(world.is_empty(), "no other level, NPC, map or world screen is loaded %s" % [world])
+	var levels: Array = Array(DirAccess.get_files_at("res://scenes/levels")).map(func(f): return f.trim_suffix(".remap"))
+	_check(levels == [ARENA.get_file()], "the arena is the only level %s" % [levels])
 
 
 func _loadout() -> void:
-	var loadout: Array = load("res://scripts/systems/sandbox.gd").LOADOUT
+	var loadout: Array = Arena.OLD_LOADOUT
 	_check(loadout.all(func(id): return not gs.has_item(id)) and _hero().arsenal.weapon == "", "unarmed")
 	var warm: Array = load("res://scripts/systems/arena_mode.gd").FIRST_HITS.filter(func(id): return not VfxParticles.has_preset(id))
 	_check(warm.all(func(id): return SheetFrames._cache.has(id)) and not main.fade.visible,
@@ -214,9 +202,9 @@ func _no_way_out() -> void:
 		Input.action_release(&"move_down")
 		_check(_hero().global_position.y < 246.0, "the gate is solid (x %d, stopped at %d)" % [x, _hero().global_position.y])
 	var old := _hero()
-	main.change_area("res://scenes/levels/village.tscn", &"start")
+	main.change_area("res://scenes/levels/elsewhere.tscn", &"start")
 	await _frames(40)
-	_check(main.area.scene_file_path == ARENA and _hero() == old, "asking for Willowbrook gives the arena")
+	_check(main.area.scene_file_path == ARENA and _hero() == old, "asking for another place gives the arena")
 	# The board and the tablet would open dialogue: they open menu pages instead.
 	for spot in [[Vector2(272, 238), "arena"], [Vector2(192, 238), "controls"]]:
 		_hero().global_position = spot[0]
@@ -678,33 +666,10 @@ func _saves() -> void:
 			break
 		await physics_frame
 	_check(gs.equipped_item == &"" and not gs.has_item(&"hook") and not gs.has_item(&"shield") and gs.max_health == 8 and gs.health == 8, "old equipment retired on load, hearts preserved")
-	# A save that points elsewhere still lands in the arena.
-	gs.spawn_area = "res://scenes/levels/dungeon.tscn"
-	sm.save_game(0)
-	sm.load_game(0)
+	# A save that points at another spot still lands at the arena's entrance.
+	gs.spawn_point = &"elsewhere"
+	_check(sm.save_game(0) and sm.load_game(0), "a save with an old spawn point loads")
 	var old := _hero()
 	main.restart_arena()
 	await _wait_restart(old)
-	_check(main.area.scene_file_path == ARENA, "a save from another place loads in the arena")
-
-
-func _other_modes() -> void:
-	# The one setting gives the original game back.
-	for mode in [[&"full", "title_screen"], [&"sandbox", "title_screen"]]:
-		Mode.set_mode(mode[0])
-		change_scene_to_file("res://scenes/core/boot.tscn")
-		await _frames(20)
-		_check(current_scene.scene_file_path.contains(mode[1]), "%s mode opens the title screen" % mode[0])
-	Mode.set_mode(&"full")
-	sm.new_game(1)
-	_check(gs.spawn_area.ends_with("kiana_home.tscn") and gs.owned_items.is_empty() and gs.max_health == 6, "full mode: the original New Game")
-	change_scene_to_file("res://scenes/core/main.tscn")
-	await _frames(60)
-	main = get_first_node_in_group(&"main")
-	_check(main.area.scene_file_path.ends_with("kiana_home.tscn"), "full mode: Kiana's home loads")
-	_check(get_first_node_in_group(&"world_map") != null, "full mode: the world map is there")
-	var texts := []
-	for b in _menu()._pages["main"].find_children("*", "Button", true, false):
-		texts.append(b.text)
-	_check("Quests" in texts and "Title Screen" in texts and "Restart Encounter" not in texts, "full mode: the original pause menu")
-	Mode.set_mode(&"arena")
+	_check(main.area.scene_file_path == ARENA, "a save from another spot loads in the arena")

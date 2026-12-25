@@ -34,36 +34,28 @@ problems, not fix them**. You read the code, run the tests, launch the game and 
    GitHub releases; it prints the `GODOT` and `QA_HOME` to use). `xvfb-run` gives a display for
    screenshots; Playwright and Chromium run the web build.
 
-## Arena scope (check this first)
+## Scope
 
-If `game/project.godot` has `game_mode="arena"` under `[kiana]`, the game is Arena-only
-(AGENTS.md "Arena mode", `docs/arena-mode.md`). Then test **only the arena and combat**:
-- The runner picks the arena suites by itself and prints what it skipped. Do not run the skipped ones
-  or report them as failures, unless the change touches code the original game shares or you were asked
-  to: then run `--scope full` too. List them once under "Not checked (arena scope)".
-- Skip the scripted full playthrough and every check of the world: levels, dungeons, dialogue,
-  quests, map, secrets, progression.
-- Play it yourself with a probe, keyboard and gamepad: direct start, movement in eight directions, sword,
-  shield, bow, magic, infusions, each Arena menu tab, the Animation Inspector, the Spell Laboratory,
+The game is the arena and its combat (AGENTS.md "Arena mode", `docs/arena-mode.md`).
+- Play it yourself with a probe, keyboard and gamepad: direct start, movement in eight directions, weapons and
+  martial arts, magic, each Arena menu tab, the Animation Inspector, Combat Lab,
   spawning and removing groups, death, repeated restarts, pause.
 - Saves: an arena save loads, and nothing is written to `user://saves` or `user://saves_sandbox`.
 - Look for what a suite can't judge: readable attacks, menus that fit and make sense, effects that
   hide the fight, animation glitches between clips.
-- Web: `web_check.js` recognises an arena build by itself.
-With `game_mode="sandbox"` test only Willowbrook and the arena. With `"full"` ignore this section.
 
 ## The checks
 
 CI runs `scripts/check.sh` and the web checks on every pull request, so your value is in what
-a script can't judge: playing the change, controls, visuals and world logic. Scale to the diff (inside the arena scope above, which wins where they differ):
+a script can't judge: playing the change, controls, visuals and encounters. Scale to the diff:
 any change under `game/` gets at least checks 1, 3, 4 and 7; run the others when the diff
-touches their area (saves, combat, levels, web or performance). For a change outside `game/`
+touches their area (saves, combat, web or performance). For a change outside `game/`
 (docs, tooling), check 1 alone is enough. List what you skipped and why under "Not checked".
 
 ### 1. Tests
 `bash scripts/check.sh` runs the art lint, the design-rule check and then
-`python3 game/tools/qa/run_suites.py --godot "$GODOT" --out <out>/suites`, which runs the import, every `game/tools/*_test.gd` suite, `scene_load_check` and the scripted
-playthrough, each in its own empty profile under xvfb. A suite fails on a non-zero exit, a
+`python3 game/tools/qa/run_suites.py --godot "$GODOT" --out <out>/suites`, which runs the import, every `game/tools/*_test.gd` suite and `scene_load_check`,
+each in its own empty profile under xvfb. A suite fails on a non-zero exit, a
 missing `... TEST PASS` line, or any `SCRIPT ERROR`, `ERROR:`, `WARNING:` or leak line. For every
 failure quote the failing lines from `<out>/suites/<suite>/test.log` (through check.sh:
 `$QA_OUT/<suite>/test.log`, default `/tmp/kiana-qa/check`). If the runner reports
@@ -75,48 +67,42 @@ failure quote the failing lines from `<out>/suites/<suite>/test.log` (through ch
 - Web: export both presets with the isolated HOME that has the templates:
   `HOME=$QA_HOME "$GODOT" --headless --path game --export-release Web <out>/web_rel/index.html`
   and `--export-debug Web <out>/web_dbg/index.html`. Then
-  `node game/tools/qa/web_check.js <out>/web_rel <out>/web` (startup, New Game, walking, console)
+  `node game/tools/qa/web_check.js <out>/web_rel <out>/web` (startup, restart, Arena menu, walking, console)
   and `node game/tools/qa/web_check.js <out>/web_dbg <out>/web_fight --fight`.
   Any console error or warning from the game is an issue.
 
 ### 3. Playthrough
-`game/tools/qa_playthrough.gd` (run by the runner as `qa_playthrough`) drives the game with real
-key and gamepad events: title, New Game, Kiana's home, Willowbrook, screen changes, dialogue,
-Pip's shop, every pause page, the world map, a sword fight with keyboard and pad, dodge, spin,
-shield, bow, bombs, Sunhook, magic, item cycling, Save, Title, Continue and a save/load compare.
-Screenshots are in `<out>/suites/qa_playthrough/shots/`, numbered by step. Look at them.
-Then cover what the change touched that this route misses: write a throwaway probe in your
-output directory modelled on the closest existing test (`interiors_test.gd` for walking routes,
-`combat_test.gd` for fights, `temple_test.gd` for puzzles), drive the changed rooms with
-`Input.parse_input_event` key and pad events, take a screenshot at each step, and check the
-return trip and a save and reload in the middle.
+Write a throwaway probe in your output directory modelled on the closest existing test
+(`arena_mode_test.gd` for menus, encounters and restarts, `arena_controls_test.gd` for every control,
+`fury_test.gd` for monsters), drive what the change touched with `Input.parse_input_event` key and pad
+events, take a screenshot at each step, and save, restart and load in the middle.
 
 ### 4. Controls
-Keyboard and gamepad must both work everywhere: menus (title, file picker, pause and its pages,
-shop, dialogue choices, world map), gameplay and every item. In every menu A (`ui_accept`)
-confirms and B (`ui_cancel`) goes back one level. M or the pad's Back opens and closes the map.
-After any menu, dialogue or item-get closes, no action may stay held, and the button that closed
+Keyboard and gamepad must both work everywhere: menus (pause and its pages, the Arena
+menu) and gameplay. In every menu A (`ui_accept`)
+confirms and B (`ui_cancel`) goes back one level. M or the pad's Back opens and closes the Arena menu.
+After any menu closes, no action may stay held, and the button that closed
 it must not swing, dodge or sprint (`GameState.guard_menu_input`). Read every new menu or input
 path in the diff for a missing pad binding or a missing `ui_cancel` handler. List each binding
 that you could not drive.
 
 ### 5. Combat
 For every enemy or attack the change touches: a white or red wind-up shows before every hit
-(`fury_test` and `combat_test` check this for known foes; probe new ones the same way), the
+(`fury_test` checks this for known foes; probe new ones the same way), the
 8-frame parry window still parries, the effect hitboxes match the drawn sprites (run with
 `hitboxes` / F3 and look at the capture), no hit is unavoidable (each attack can be dodged,
-parried or outrun), and no enemy gets stuck on a wall or leaves its room (sample positions
+parried or outrun), and no enemy gets stuck on a wall or leaves the arena (sample positions
 every frame in a probe and flag any outside the room rect or not moving for 3 s while chasing).
 
 ### 6. Saves
 Old saves must still load with nothing lost or duplicated. Make a save on the base revision
 and load it on the change: `git worktree add /tmp/kiana-qa/base origin/main` (a separate
-checkout, not your working tree), run `qa_playthrough.gd` there to write File 1 into an empty
-HOME, copy that HOME's `saves/` folder into a second empty HOME, and load it on the change with a
+checkout, not your working tree), save from the pause menu there into an empty
+HOME, copy that HOME's `saves_arena/` folder into a second empty HOME, and load it on the change with a
 probe that calls `SaveManager.load_game(0)` and compares `GameState.to_dict()` before and after
-(items, counts, flags, heart pieces, glimmers, quests, visited rooms, spawn). Remove the worktree
-when done (`git worktree remove --force /tmp/kiana-qa/base`). Also check that `save_test` and
-`save_picker_test` pass and that any new field in `to_dict()` has a default in `from_dict()`.
+(maximum hearts, flags, items, spawn). Remove the worktree
+when done (`git worktree remove --force /tmp/kiana-qa/base`). Also check that `save_test`
+passes and that any new field in `to_dict()` has a default in `from_dict()`.
 
 ### 7. Visuals
 - Art rule (binding, `game/ART.md`): `game/tools/qa/art_lint.py` checks alpha, palette size and
@@ -124,19 +110,14 @@ when done (`git worktree remove --force /tmp/kiana-qa/base`). Also check that `s
   80 px), 16 px tiles, selective dark navy outlines, and Kiana's proportions and shading. Put each one next to Kiana and existing tiles
   in a side-by-side sheet in your output directory and judge it. Placeholder, off-style or
   higher-resolution art is a blocker.
-- Nothing overlaps or clips: HUD over the play field, dialogue and menus inside the screen,
+- Nothing overlaps or clips: HUD over the play field, menus inside the screen,
   sprites not cut by tiles or y-sorted wrongly.
-- Text is readable at 640×360 and 1280×720: the playthrough saves `_640x360` and `_1280x720`
-  versions of the key screens (integer scaling, letterboxed, exactly as the player sees them).
-  Look at both for text that is cut off, overflows its box, overlaps or is too small to read.
+- Text is readable at 640×360 and 1280×720: capture the key screens at both
+  sizes and look for text that is cut off, overflows its box, overlaps or is too small to read.
 
-### 8. World
-No soft-locks (every room the change touches can be entered and left with the items the
-player has at that point, and puzzles can be reset), no unreachable areas, no gaps in
-collision (walk the edges in a probe; nothing walks through walls or off the map), and no NPC,
-enemy or prop standing inside a wall (probe: for every entity in each changed level check
-that its feet are on a tile with no collision and not inside another body). For puzzle and
-route logic, also ask the `world-logic` reviewer if it is available.
+### 8. The arena
+Nothing walks through walls or out of the arena (walk the edges in a probe), and no enemy or prop
+stands inside a wall. For layouts and encounters, also ask the `world-logic` reviewer if it is available.
 
 ### 9. Performance
 No frame drops in busy fights in the web build: `web_check.js --fight` reports average FPS,

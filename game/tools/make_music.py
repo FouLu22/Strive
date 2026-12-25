@@ -446,63 +446,6 @@ TRACKS["boss"] = Track(
     drum_gain=0.55, reverb=0.15,
 )
 
-# Village (Thistledown, between the forest and Dunegate Pass): cosy F major waltz, 16 bars.
-TRACKS["village"] = Track(
-    "village", bpm=138, beats=3, scale=T(C_MAJ, 5),
-    chords="F | C | Dm | Bb | F | C | Bb C | F | Bb | F | Gm | C | F | Dm | Gm C | F",
-    parts=[Part(
-        "C5 . F5 . A5 . | G5 . . . E5 . | F5 . A5 . D6 . | C6 . . . Bb5 A5 |"
-        "A5 . G5 . F5 . | E5 . G5 . C6 . | D6 . . C6 . Bb5 | A5 . . . . _ |"
-        "D5 . F5 . Bb5 . | A5 . . . F5 . | G5 . Bb5 . D6 . | C6 . . . G5 . |"
-        "A5 . C6 . F6 . | F6 . E6 . D6 . | Bb5 . A5 G5 . . | F5 . . . . _",
-        Voice("pulse", 0.5, a=0.02, d=0.15, s=0.5, r=0.15, vib=0.012, cutoff=2600),
-        gain=0.42, pan=-0.05, echo=0.2),
-        Part(
-        "_ _ _ _ _ _ |" * 8 +
-        "D5 . F5 . Bb5 . | A5 . . . F5 . | G5 . Bb5 . D6 . | C6 . . . G5 . |"
-        "A5 . C6 . F6 . | F6 . E6 . D6 . | Bb5 . A5 G5 . . | F5 . . . . _",
-        Voice("tri", a=0.01, d=0.1, s=0.6, r=0.1), gain=0.3, harmony=True, harmony_only=True,
-        harmony_gain=1.0, pan=0.0)],
-    bass="waltz", bass_gain=0.8,
-    drums={"k": ["k..........."], "x": ["....x...x...", "....x...x.x."]},
-    drum_gain=0.45, reverb=0.25,
-)
-
-# Dunegate Pass and the desert: E phrygian dominant, hand drums, 16 bars.
-TRACKS["desert"] = Track(
-    "desert", bpm=100, beats=4, scale=T([0, 1, 4, 5, 7, 8, 10], 4),
-    chords="E | E | F | E | Dm | Dm | F E | E | Am | Am | G | F | E | F | G F | E",
-    parts=[Part(
-        "E5 . F5 . G#5 . . . | A5 . G#5 . F5 . E5 . | F5 . . . A5 . C6 . | B5 . . . G#5 . . . |"
-        "A5 . . . F5 . D5 . | E5 . F5 . D5 . . . | C5 . D5 . E5 . . . | E5 . . . . . _ _ |"
-        "A5 . . . C6 . B5 . | A5 . G#5 . A5 . E5 . | D6 . . . C6 . B5 . | C6 . A5 . F5 . . . |"
-        "G#5 . . . B5 . . . | A5 . G#5 . F5 . . . | G5 . F5 . E5 . D5 . | E5 . . . . . _ _",
-        Voice("pulse", 0.25, a=0.01, d=0.12, s=0.6, r=0.12, vib=0.02, vib_rate=6.5, cutoff=4200, slide=0.04),
-        gain=0.4, pan=0.0, echo=0.3)],
-    bass="drone", bass_gain=0.65,
-    arp="broken", arp_gain=0.08, arp_octave=4, arp_bars=tuple(range(8, 16)),
-    pad=True, pad_gain=0.05,
-    drums={"d": ["d.....d...d....."], "e": ["...e.e....e.e.ee", "...e.e....e..e.e"], "x": ["x.x.x.x.x.x.x.x."]},
-    drum_gain=0.55, reverb=0.25,
-)
-
-# Title screen: heroic D major, 16 bars.
-TRACKS["title"] = Track(
-    "title", bpm=92, beats=4, scale=T(C_MAJ, 2),
-    chords="D | A | Bm | G | D | G | Em | A | G | A | F#m | Bm | G | A | Bm G | A",
-    parts=[Part(
-        "D5 . . . A5 . . . | A5 . G5 F#5 E5 . . . | F#5 . . . B5 . . . | B5 . A5 G5 A5 . . . |"
-        "D5 . . . A5 . D6 . | D6 . . C#6 B5 . G5 . | E5 . F#5 . G5 . B5 . | A5 . . . . . _ _ |"
-        "B5 . . . G5 . B5 . | C#6 . . . A5 . C#6 . | D6 . . . C#6 . A5 . | F#5 . . . . . F#5 G5 |"
-        "A5 . . . B5 . A5 G5 | F#5 . . . E5 . D5 E5 | F#5 . . . G5 . . . | A5 . . . . . _ _",
-        lead(), gain=0.42, pan=-0.1, echo=0.3, harmony=True, harmony_gain=0.4)],
-    bass="march", bass_gain=0.75,
-    arp="up", arp_gain=0.12,
-    drums={"k": ["k.......k......."], "s": ["....s.......s.s.", "....s.......ssss"], "h": ["..h...h...h...h."]},
-    drum_fills={0: {"c": "c..............."}, 8: {"c": "c..............."}},
-    drum_gain=0.45, reverb=0.3,
-)
-
 
 def main(names: list[str]) -> None:
     os.makedirs(OUT, exist_ok=True)

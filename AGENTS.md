@@ -10,7 +10,7 @@ Ask when a choice would change that vision, and decide the rest yourself. When y
 something, give one recommendation with its tradeoff.
 
 Approved direction and what it implies: [DECISIONS.md](DECISIONS.md). The brief:
-[DESIGN.md](DESIGN.md). What exists in the world: [WORLD.md](WORLD.md). The current goal and
+[DESIGN.md](DESIGN.md). The current goal and
 next playtest: the top of [PRODUCTION.md](PRODUCTION.md). Contracts the code relies on
 (combat frame data, physics layers, room maths, autoloads, art inventory):
 [game/STUDIO.md](game/STUDIO.md). Record new design decisions in DECISIONS.md with their scope
@@ -23,29 +23,22 @@ instructions.
 
 ## Done means
 
-- `bash scripts/check.sh` passes: art lint, design rules, import, startup, every Godot suite
-  and the scripted playthrough. CI runs the same on every pull request.
+- `bash scripts/check.sh` passes: art lint, design rules, import, startup and every Godot
+  suite. CI runs the same on every pull request.
 - You played the changed area the way the [verify skill](.claude/skills/verify/SKILL.md)
   describes and kept the screenshots.
 - The QA tester found no blocker (below).
 - If the current goal changed, the handoff at the top of PRODUCTION.md says so.
 
-## Arena mode (Lead Designer, binding while it is on)
+## Arena mode (Lead Designer, binding)
 
-The game is Arena-only: `kiana/game_mode="arena"` in [game/project.godot](game/project.godot).
-It starts in the training ground with everything unlocked, and nothing else can be reached. How it
-works, its tools and how to restore the original game (`game_mode="full"`):
-[docs/arena-mode.md](docs/arena-mode.md).
+The game is the arena. It starts there with everything unlocked, and there is no other place. How it
+works and its tools: [docs/arena-mode.md](docs/arena-mode.md). The Lead Designer had the original
+world removed on 2026-12-25; it is in the git history up to commit `31c6e6b`.
 
-While it is on:
 - Work covers Kiana, weapons, enemies, the arena, combat effects, combat UI and the development tools.
-  World development is suspended until the Lead Designer reopens it: do not build, review or test
-  Willowbrook or any other area, quests, dialogue, exploration or story.
-- Keep everything out of scope in the project. `game_mode="full"` must give back the original
-  game, its progression and its saves exactly.
+  Do not build other areas, quests, dialogue, exploration or story until the Lead Designer asks for them.
 - The arena stays immediately playable after every change.
-- `scripts/check.sh` runs the arena scope by itself and lists what it skipped. Run
-  `python3 game/tools/qa/run_suites.py --scope full` when a change touches code the original game shares.
 
 What we put first:
 - Combat quality over content quantity.
@@ -66,13 +59,13 @@ Who does what (Claude and Codex roles alike):
 
 ## Art style rule (Lead Designer, binding)
 
-In Arena mode the approved [Version C standard](docs/visual-rebirth.md) supersedes Kiana v2.
+The approved [Version C standard](docs/visual-rebirth.md) supersedes Kiana v2.
 Compare every asset beside the female mage in the running courtyard at 960×540.
 Engineering owns scaling, sockets and input. Art reviews all eight directions. World
 checks menus and encounters. World Logic checks sight lines and collision. QA checks
-restorability, browser and native combat, including touch.
+browser and native combat, including touch.
 
-In original modes new art must match Kiana and the existing tiles in pixel resolution, sprite size, palette,
+Art that is still drawn in the earlier Kiana v2 style must match its neighbours in pixel resolution, sprite size, palette,
 outlines, shading and proportions, and is drawn from the existing sprites. Mixed fidelity is the most visible flaw a pixel-art game can have, so nothing
 placeholder, higher-resolution or off-style ships. The measured reference, the review steps and
 the only approved exception (element magic effects) are in

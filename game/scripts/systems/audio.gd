@@ -21,10 +21,7 @@ const FADE := 0.8
 
 ## Music per area scene file name (substring match). An area's own `music` export wins.
 const AREA_MUSIC := {
-	"overworld": &"forest", "forest": &"forest", "sandbox": &"forest",
-	"dungeon": &"shrine", "shrine": &"shrine", "temple": &"shrine",
-	"village": &"village", "town": &"village",
-	"desert": &"desert", "dune": &"desert",
+	"training_ground": &"shrine",
 }
 
 ## Mix per sound: db (volume), pitch (random spread, +/-), gap (seconds before the same sound can play again).
@@ -138,8 +135,6 @@ func _ready() -> void:
 		gs.keys_changed.connect(_on_keys)
 		if gs.has_signal(&"glimmers_changed"):
 			gs.glimmers_changed.connect(_on_glimmers)
-		if gs.has_signal(&"quest_updated"):
-			gs.quest_updated.connect(_on_quest)
 		gs.player_died.connect(_on_player_died)
 	var sm := get_node_or_null(^"/root/SaveManager")
 	if sm and sm.has_method(&"apply_settings"):
@@ -396,11 +391,6 @@ func _on_glimmers(amount: int) -> void:
 		sfx(&"pickup_glimmer")
 	elif amount < was:
 		sfx(&"buy")
-
-
-func _on_quest(_id: StringName, _stage: int, _completed: bool) -> void:
-	if not is_quiet() and _in_game():
-		sfx(&"quest_update")
 
 
 func _on_player_died() -> void:

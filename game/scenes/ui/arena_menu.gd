@@ -111,7 +111,7 @@ func _character_again() -> void:
 func _character() -> void:
 	var arena := _arena()
 	_do("Restore health and resources", func():
-		Sandbox.refill()
+		ArenaMode.refill()
 		_say("Everything is full"))
 	_add(OptionRow.toggle("Invincible", func(): return arena.infinite_player, func(v): arena.infinite_player = v))
 	_add(OptionRow.choice("Fighting style", ["Conjured weapons", "Martial arts"], [false, true], func(): return _hero().is_martial(),
@@ -127,7 +127,7 @@ func _character() -> void:
 				func(key): _hero().arsenal.conjure(key)))
 	_add(OptionRow.choice("Damage dealt", PERCENT, SCALE, func(): return arena.damage_dealt, func(v): arena.damage_dealt = v))
 	_add(OptionRow.choice("Damage taken", PERCENT, SCALE, func(): return arena.damage_taken, func(v): arena.damage_taken = v))
-	var hearts := range(3, Sandbox.MAX_HEALTH / 2 + 1)
+	var hearts := range(3, ArenaMode.MAX_HEALTH / 2 + 1)
 	_add(OptionRow.choice("Maximum hearts", hearts, hearts, func(): return GameState.max_health / 2, func(v):
 		GameState.max_health = v * 2
 		GameState.heal(GameState.max_health)))

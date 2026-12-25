@@ -1,13 +1,12 @@
 class_name ArenaMode
 extends RefCounted
-## Arena-only play (GameMode "arena"): everything that differs from the original game.
+## The rules of the arena, the only place in the game.
 ##
 ##   * The game starts in the training ground unarmed, with access to every element.
 ##   * Main.change_area always lands here, whatever asks for another place.
-##   * The exit is gone, the gate stays shut, the board opens the Arena menu.
+##   * There is no exit, the gate stays shut, the board opens the Arena menu.
 ##   * Falling or restarting reloads the arena and brings the last encounter back.
 ##   * Saves live in SAVE_DIR.
-## No scene file changes and nothing here runs in the other modes.
 
 const AREA := "res://scenes/levels/training_ground.tscn"
 const DISPLAY_SIZE := Vector2i(960, 540)
@@ -16,10 +15,16 @@ const SPAWN := &"start"
 const SAVE_DIR := "user://saves_arena"
 const SLOT := 0
 const FLAG := &"arena_run"
-## UI scenes Main plugs in. Dialogue, shop and world map stay on disk.
+## Eight hearts, counted in halves.
+const MAX_HEALTH := 16
+## Equipment older arena saves may still hold. She fights unarmed or with conjured weapons now.
+const OLD_LOADOUT: Array[StringName] = [&"bow", &"sword", &"shield", &"hook", &"bomb", &"arrows",
+		&"fire_rod", &"lantern", &"potion", &"big_quiver", &"big_wallet"]
+const AMMO: Array[StringName] = [&"arrows", &"bomb", &"potion"]
+## UI scenes Main plugs in.
 const UI_SCENES := ["res://scenes/ui/hud.tscn", "res://scenes/ui/touch_controls.tscn",
 		"res://scenes/ui/pause_menu.tscn"]
-const FADE := 0.1          ## seconds, each way (the full game uses 0.3)
+const FADE := 0.1          ## seconds, each way
 ## Effects of an ordinary exchange of blows. Read from disk on first use, each held up the first
 ## hit of a session for up to a quarter of a second. The boss-sized explosions (27 to 48 MB) are
 ## left out: they still load when a boss or bomber first needs them.
@@ -104,14 +109,28 @@ static func unlock_all() -> void:
 	GameState.set_flag(&"arena_gate_open", false)
 	GameState.spawn_area = AREA
 	GameState.spawn_point = SPAWN
-	# Retire old Arena loadouts on reload, leaving the full-game profile intact.
-	for id in Sandbox.LOADOUT:
+	# Retire old Arena loadouts on reload.
+	for id in OLD_LOADOUT:
 		GameState.owned_items.erase(id)
 		GameState.item_counts.erase(String(id))
 	GameState.equipped_item = &""
-	GameState.max_health = Sandbox.MAX_HEALTH
+	GameState.max_health = MAX_HEALTH
 	GameState.restore_mana()
 	GameState.heal(GameState.max_health)
+
+
+## Full hearts, mana, arrows, bombs and potions.
+static func refill() -> void:
+	refill_ammo()
+	GameState.restore_mana()
+	GameState.heal(GameState.max_health)
+
+
+static func refill_ammo() -> void:
+	for id in AMMO:
+		if GameState.has_item(id):
+			GameState.item_counts[String(id)] = GameState.max_count(id)
+	GameState.items_changed.emit()
 
 
 ## Which arena is drawn: "moonwell" (by code) or "courtyard" (the first one). KIANA_ARENA wins for one run.
@@ -145,9 +164,6 @@ static func post() -> String:
 ## Called by Main on the arena before it enters the tree.
 static func prepare_area(area: Node) -> void:
 	area.add_child(load("res://scripts/systems/%s.gd" % look()).new())
-	for warp in Sandbox._warps(area):
-		warp.get_parent().remove_child(warp)
-		warp.free()
 	var trials := area.get_node_or_null(^"Trials") as CombatTrials
 	if trials:
 		trials.gate = NodePath()   # nothing opens it, so it stays shut
