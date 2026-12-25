@@ -125,6 +125,11 @@ func conjure(key: String) -> bool:
 	return true
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:   # blows pressed before a menu are forgotten
+		_next.clear()
+
+
 ## A calm walk between blows. The run keeps its speed.
 func walk_pace() -> float:
 	return 0.85
@@ -283,17 +288,20 @@ func _drive(move: Dictionary, delta: float) -> void:
 	_carry *= exp(-16.0 * delta)
 	var from: float = move.hits[0] * 0.3
 	var ends: float = move.hits[0] - from
-	var u := (_elapsed() - 0.5 - from) / ends
+	var u := minf((_elapsed() - from) / ends, 1.0)
+	var before := maxf(u - 1.0 / ends, 0.0)
 	hero.velocity = _carry
-	if u > 0.0 and u < 1.0:
+	if u > 0.0 and before < 1.0:
 		if is_instance_valid(_target) and u < 0.85:   # it follows an enemy that moves, a little to either side
 			var gap := _target.global_position - global_position
 			aim = aim.rotated(clampf(aim.angle_to(gap), -0.06, 0.06))
 			_step = clampf(_moved + gap.length() - move.stop - _girth(_target), -BACK, _leap)
 		# what is still to go, spread over the rest of the lunge: quick in the middle, soft at both ends
-		var left := (1.0 - u) * (1.0 - u) * (1.0 + 2.0 * u)
-		var speed := (_step - _moved) * 6.0 * u * (1.0 - u) / left / (ends / 60.0)
-		hero.velocity = aim * clampf(speed, -400.0, 400.0)
+		var share := (smoothstep(0.0, 1.0, u) - smoothstep(0.0, 1.0, before)) / (1.0 - smoothstep(0.0, 1.0, before))
+		var rest := _step - _moved
+		if _moved > 0.0:   # an enemy that comes to meet her stops the lunge, but never turns it around
+			rest = maxf(rest, 0.0)
+		hero.velocity = aim * clampf(rest * share / delta, -400.0, 400.0)
 		_moved += hero.velocity.dot(aim) * delta
 
 
@@ -336,7 +344,7 @@ func _land(foe: Enemy, move: Dictionary) -> void:
 	foe._poise_hits += BREAKS[stage] - 1
 	if foe.poise <= TOUGH and not foe.attacking():
 		foe._poise_hits = foe.poise
-	var flies := REEL.clip(foe, aim) != &""
+	var flies := foe is not FuryFoe and REEL.clip(foe, aim) != &""   # monster folk fall in their own way
 	if flies:
 		foe.set_meta(&"own_death", true)   # reel.gd lets it fly before it bursts
 	VFX.stops_muted = true   # this blow sets its own short stop, and a crowd shares one

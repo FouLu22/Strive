@@ -123,6 +123,7 @@ func _run() -> void:
 	pad = false
 	await _caught()
 	await _frames(60)
+	await _tidy()
 	await _directions()
 	await _reach()
 	await _lab()
@@ -206,6 +207,60 @@ func _combo() -> void:
 	await _until(func() -> bool: return hero.state == hero.State.MOVE)
 	await _frames(4)
 	_check(String(hero.sprite.animation).begins_with("ready"), "near an enemy she keeps her guard up")
+
+
+## Things a playtest found: enemies left hanging in the air, two bodies, a lunge that twitches back, blows after a menu.
+func _tidy() -> void:
+	for kind in [0, 1, 2, 3]:
+		await _reset()
+		var foe: Node2D = arena.spawn_practice(kind, arena.to_local(HOME + Vector2(40, 0)), false)
+		foe.hp = 100
+		await _frames(2)
+		var stands: float = foe.sprite.position.y
+		var name: String = foe.scene_file_path.get_file().get_basename()
+		var body: GDScript = load("res://scripts/enemies/reel.gd")
+		body.catch_on(foe, Vector2.RIGHT, 0.8, 11.0)
+		await _frames(8)
+		_check(foe.sprite.position.y < stands - 4.0, "%s: a kick lifts it" % name)
+		body.catch_on(foe, Vector2.RIGHT, 0.8, 11.0 if kind % 2 else 0.0)
+		await _frames(30)
+		_check(is_equal_approx(foe.sprite.position.y, stands), "%s: hit again in the air, it still lands (%.1f)" % [name, foe.sprite.position.y - stands])
+	await _reset()
+	var folk := -1
+	for i in arena.PRACTICE.size():
+		if arena.PRACTICE[i][0] == "Cat Girl":
+			folk = i
+	var cat: Node2D = arena.spawn_practice(folk, arena.to_local(HOME + Vector2(40, 0)), false)
+	await _frames(2)
+	cat.global_position = HOME + Vector2(40, 0)
+	cat.hp = 1
+	var floor_node := cat.get_parent()
+	await _tap(&"attack")
+	await _frames(14)
+	var bodies := floor_node.get_children().filter(func(n: Node) -> bool: return n is Sprite2D or n is AnimatedSprite2D)
+	_check(bodies.size() == 1, "monster folk leave one body (%d)" % bodies.size())
+	for blow: StringName in [&"attack", &"attack", &"kick"]:
+		await _reset()
+		_foe(Vector2(52, 0))
+		await _frames(5)
+		_tap(blow)
+		var least := 0.0
+		for i in 26:
+			var x := hero.global_position.x
+			await physics_frame
+			least = minf(least, hero.global_position.x - x)
+		_check(least > -0.05, "the lunge never twitches back (%.2f)" % least)
+	await _reset()
+	await _frames(60)
+	await _tap(&"attack")
+	await _frames(3)
+	await _tap(&"attack")
+	paused = true
+	await _frames(5)
+	paused = false
+	await _until(func() -> bool: return hero.state == hero.State.MOVE)
+	await _frames(20)
+	_check(hero.arsenal.stage == 0 and hero.state == hero.State.MOVE, "a menu forgets the next blow")
 
 
 ## A whole combo pressed at once lands on one enemy that tries to live: it is caught from the first hit to the last.

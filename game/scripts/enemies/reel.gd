@@ -11,7 +11,8 @@ var _after := &""
 var _time := 0.0
 var _whole := 0.0
 var _high := 0.0
-var _lift := 0.0             ## how much of the sprite's height is this script's
+var _air := FALL             ## how long it has been in the air
+var _ground := 0.0           ## where its sprite sits when it stands
 var _way := Vector2.RIGHT
 var _rest := Vector2.INF     ## a practice post: where its sprite stands
 
@@ -42,7 +43,14 @@ func _begin(way: Vector2, seconds: float, high: float) -> void:
 	_way = way
 	_time = 0.0
 	_whole = seconds
-	_high = high
+	if high > 0.0:
+		var lift := 0.0
+		if _high > 0.0:   # kicked again before it landed: it goes on from where it is
+			lift = clampf(_ground - foe.sprite.position.y, 0.0, high)
+		else:
+			_ground = _stands()
+		_high = high
+		_air = FALL * (1.0 - sqrt(1.0 - lift / high)) * 0.5
 	if not foe.frozen:
 		foe._stun = maxf(foe._stun, seconds)
 	if foe.sprite.animation != _pose:
@@ -53,11 +61,19 @@ func _begin(way: Vector2, seconds: float, high: float) -> void:
 			(foe as Beast).face(-way)
 		foe.sprite.play(_pose)
 		foe.sprite.pause()
-		if _pose == &"hit_south" and foe is not Beast:
-			foe.sprite.flip_h = way.x > 0.0
+		if foe is not Beast:
+			foe.sprite.flip_h = _pose == &"hit_south" and way.x > 0.0
 	elif foe.knockback_resist >= 1.0 and _rest == Vector2.INF:
 		_rest = foe.sprite.position
 	set_physics_process(true)
+
+
+## Some enemies hop, dive or duck. They know where they stand; the others never leave the ground by themselves.
+func _stands() -> float:
+	for own: StringName in [&"_base_y", &"_sprite_y"]:
+		if own in foe:
+			return foe.get(own)
+	return foe.sprite.position.y
 
 
 func _physics_process(delta: float) -> void:
@@ -67,10 +83,9 @@ func _physics_process(delta: float) -> void:
 		_sway()
 		return
 	if _high > 0.0:
-		var t := minf(_time / FALL, 1.0)
-		var lift := 4.0 * _high * t * (1.0 - t)
-		foe.sprite.position.y -= lift - _lift
-		_lift = lift
+		_air += delta
+		var t := minf(_air / FALL, 1.0)
+		foe.sprite.position.y = _ground - 4.0 * _high * t * (1.0 - t)
 		if t >= 1.0:
 			_high = 0.0
 			VFX.spawn(&"dust", foe.global_position)

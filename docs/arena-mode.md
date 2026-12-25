@@ -96,7 +96,7 @@ What a hit does, after the Lead Designer's first playtest ("no noticeable impact
 - The picture freezes for 0.07, 0.1 and 0.16 seconds (jab, cross, kick), longer when an enemy falls and longest for the last one.
   The white flash fades during the freeze, so the struck pose shows. Each blow has its own sound.
 - A boar that is attacking shrugs off a jab, but not the cross after it, nor a kick. Bosses need a whole combo
-  before they flinch, and scarabs never do.
+  before they flinch. A scarab's shell stops both punches, and the kick that ends a combo turns it over.
 - She walks at 85 % of the old pace with a longer stride. Her run is unchanged.
 
 Code: `scripts/player/martial_arts.gd` (blows, timing, reach), `scripts/player/fist_flame.gd` (trails, flashes and
