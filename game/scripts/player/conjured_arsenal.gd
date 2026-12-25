@@ -179,6 +179,11 @@ func walk_length() -> float:
 	return 36.0
 
 
+## Her walking speed against the usual one.
+func walk_pace() -> float:
+	return 1.0
+
+
 func run_length() -> float:
 	return 48.0
 

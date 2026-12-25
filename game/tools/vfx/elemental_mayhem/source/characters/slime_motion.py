@@ -23,7 +23,10 @@ JELLY = dict(
          (.68, .05, .04, 0, 'shut', 1.4), (.86, .02, .02, 0, 'calm', 1.4), (1.1, 0, -.03, 0, 'calm', 1.8), (.96, 0, .01, 0, 'calm', 2), (1.0, 0, 0, 0, 'calm', 2)],
     windup=[(.88, .01, .02, 0, 'calm', 1), (.74, .04, .03, 0, 'angry', 1.3), (.63, .06, .03, 0, 'angry', 1.6), (.57, .07, .03, 0, 'angry', 1.4), (.62, .06, .03, 0, 'angry', 1), (.56, .07, .03, 0, 'angry', 1), (.61, .06, .03, 0, 'angry', 1), (.55, .07, .03, 0, 'angry', 3)],
     pounce=[(1.38, -.06, .02, 5, 'angry', 1), (1.22, -.02, -.08, 4, 'angry', 1.6), (1.04, .06, -.06, 2, 'angry', 1.8), (1.14, .02, -.06, -2, 'angry', 1.6)],
-    stuck=[(.5, .06, .08, 0, 'shut', 1.6), (.57, .06, .06, 0, 'shut', 1.4), (.92, 0, .02, 0, 'shut', 1.3), (1.16, -.02, -.04, 0, 'shut', 1.5), (1.0, 0, 0, 0, 'shut', 1.2), (.86, .02, .02, 0, 'shut', 1.6), (.98, 0, 0, 0, 'shut', 1.3), (1.05, 0, -.02, 0, 'calm', 1.6), (1.0, 0, 0, 0, 'calm', 2)])
+    stuck=[(.5, .06, .08, 0, 'shut', 1.6), (.57, .06, .06, 0, 'shut', 1.4), (.92, 0, .02, 0, 'shut', 1.3), (1.16, -.02, -.04, 0, 'shut', 1.5), (1.0, 0, 0, 0, 'shut', 1.2), (.86, .02, .02, 0, 'shut', 1.6), (.98, 0, 0, 0, 'shut', 1.3), (1.05, 0, -.02, 0, 'calm', 1.6), (1.0, 0, 0, 0, 'calm', 2)],
+    # struck: the blow drives in low and the top is flung over; held while it is caught (reel.gd), then it wobbles back
+    hit=[(.80, .04, .06, 11, 'shut', 1), (.92, .02, .03, 7, 'shut', 1), (1.12, -.02, -.03, -4, 'shut', 1), (.95, .02, .02, 2, 'shut', 1)])
+FRONT = [(.60, .10, .02, 0, 'shut', 1), (.74, .06, .02, 0, 'shut', 1), (1.16, -.03, -.03, 0, 'shut', 1), (.94, .02, .02, 0, 'shut', 1)]      # struck straight from the front or behind it can only go flat
 
 
 def cut(page, slots, name): x, y, w, h = slots[SLOT(name)]; return np.asarray(page.crop((x, y, x+w, y+h)))[::2, ::2]
@@ -62,8 +65,8 @@ def drawn():
     """Every frame as (clip, number, picture, how long)."""
     slots = json.loads((ROOT/'slime.json').read_text()); jelly = body(Image.open(ROOT/'slime.png').convert('RGBA'), slots)
     for clip, frames in JELLY.items():
-        for lean, ways in ((1, 'east'), (-1, 'west'), (0, 'south')) if clip == 'pounce' else ((0, ''),):
-            for f, (tall, top, foot, l, eyes, stay) in enumerate(frames): yield clip+('_'+ways if ways else ''), f, bend(jelly, tall, top, foot, l*lean, eyes).repeat(2, 0).repeat(2, 1), stay
+        for lean, ways in ((1, 'east'), (-1, 'west'), (0, 'south')) if clip in ('pounce', 'hit') else ((0, ''),):
+            for f, (tall, top, foot, l, eyes, stay) in enumerate(FRONT if clip == 'hit' and not lean else frames): yield clip+('_'+ways if ways else ''), f, bend(jelly, tall, top, foot, l*lean, eyes).repeat(2, 0).repeat(2, 1), stay
 
 
 def install():

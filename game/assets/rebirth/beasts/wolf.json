@@ -406,5 +406,117 @@
     1536,
     144,
     144
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_east/frame_000.png": [
+    0,
+    1696,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_west/frame_000.png": [
+    160,
+    1696,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_south/frame_000.png": [
+    320,
+    1696,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_north/frame_000.png": [
+    480,
+    1696,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_east/frame_001.png": [
+    640,
+    1696,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_west/frame_001.png": [
+    800,
+    1696,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_south/frame_001.png": [
+    960,
+    1696,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_north/frame_001.png": [
+    1120,
+    1696,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_east/frame_002.png": [
+    0,
+    1856,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_west/frame_002.png": [
+    160,
+    1856,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_south/frame_002.png": [
+    320,
+    1856,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_north/frame_002.png": [
+    480,
+    1856,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_east/frame_003.png": [
+    640,
+    1856,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_west/frame_003.png": [
+    800,
+    1856,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_south/frame_003.png": [
+    960,
+    1856,
+    160,
+    160,
+    1
+  ],
+  "res://assets/characters/enemies/wolf/added/hit_north/frame_003.png": [
+    1120,
+    1856,
+    160,
+    160,
+    1
   ]
 }

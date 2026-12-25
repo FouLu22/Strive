@@ -188,6 +188,9 @@ func duration(effect: StringName) -> float:
 
 # ---------------------------------------------------------------- game feel
 
+## While true, a flash fades in real time: a hit that freezes the game then shows the struck pose instead of a white shape.
+var flash_through_stops := false
+
 ## White (or any colour) flash on a sprite, e.g. when something takes damage.
 func flash(target: CanvasItem, color := Color.WHITE, time := 0.12) -> void:
 	if not is_instance_valid(target):
@@ -207,6 +210,7 @@ func flash(target: CanvasItem, color := Color.WHITE, time := 0.12) -> void:
 	var tw := target.create_tween()
 	if own:
 		target.set_meta(&"vfx_flash", tw)
+	tw.set_ignore_time_scale(flash_through_stops)
 	tw.tween_method(func(v: float): mat.set_shader_parameter(&"flash_amount", v), 1.0, 0.0, time)
 	tw.tween_callback(func():
 		if not own and is_instance_valid(target) and target.material == mat:
@@ -240,14 +244,14 @@ func shake(strength := 3.0, time := 0.2) -> void:
 
 
 ## Rattles a sprite sideways after a blow. Its body and hurtbox stay put.
-func jolt(sprite: Node2D, strength := 1.0, time := 0.13) -> void:
+func jolt(sprite: Node2D, strength := 1.0, time := 0.13, real_time := false) -> void:
 	if not is_instance_valid(sprite) or not "offset" in sprite:
 		return
 	if not sprite.has_meta(&"jolt_rest"):
 		sprite.set_meta(&"jolt_rest", sprite.offset)
 	var rest: Vector2 = sprite.get_meta(&"jolt_rest")
 	var reach := strength / maxf(absf(sprite.global_scale.x), 0.01)
-	var tw := sprite.create_tween()
+	var tw := sprite.create_tween().set_ignore_time_scale(real_time)
 	tw.tween_method(func(t: float): sprite.offset = rest + Vector2(roundf(cos(t*TAU*2.5)*(1.0-t)*reach*2.0)*0.5, 0), 0.0, 1.0, time)
 	tw.tween_callback(func(): sprite.offset = rest)
 

@@ -229,5 +229,33 @@
     104,
     104,
     2
+  ],
+  "res://assets/characters/enemies/bat/added/hit_south/frame_000.png": [
+    104,
+    416,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/added/hit_south/frame_001.png": [
+    208,
+    416,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/added/hit_south/frame_002.png": [
+    312,
+    416,
+    104,
+    104,
+    1
+  ],
+  "res://assets/characters/enemies/bat/added/hit_south/frame_003.png": [
+    416,
+    416,
+    104,
+    104,
+    1
   ]
 }

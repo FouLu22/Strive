@@ -37,7 +37,7 @@ class Gait:
 
 
 RUN = Gait(19., -26., .3, 54, [(.36, -22.6, 17., 76.), (.43, -23.6, 19.4, 82.), (.50, -18.8, 20., 84.), (.58, -8., 19.6, 76.), (.66, 4.6, 18.4, 50.), (.75, 15.4, 16., 14.), (.83, 20.8, 13.2, -12.), (.92, 22., 9.2, -14.)])
-WALK = Gait(17., -23., .58, 46, [(.66, -21., 14., 58.), (.74, -9., 14.5, 48.), (.83, 6., 11., 16.), (.92, 16., 8.5, -10.)])
+WALK = Gait(22., -28., .57, 48, [(.65, -26.5, 14.5, 60.), (.73, -13., 15., 50.), (.82, 5., 11.5, 18.), (.91, 20., 9., -10.)])
 # hair and sash go to one side each when she runs toward or away from the viewer: straight back they would be hidden or a lump
 AIM = {0: (1., .12, -.8), 45: (.1, .16, -1), 315: (-.1, .16, -1), 180: (.22, -.6, -1), 135: (0, -.22, -1), 225: (0, -.22, -1)}
 VEIL = {0: (-1., .15, -.8), 180: (-.5, -.3, -1), 135: (.2, .1, -1), 225: (-.2, .1, -1)}
@@ -66,7 +66,7 @@ def walk(f, yaw):
     b = math.cos(2 * TAU * (f - .10)); s, late = math.cos(TAU * (f - .02)), math.cos(TAU * (f - .10)); an = {}
     for e, o in ((-1, 0.), (1, .5)): x, y, t = WALK(f + o); an[e] = (e * 4.2, y, x, t, 7 * e)
     swing = {e: (e * (4.6 - .8 * e * late), -18.5 - 1.2 * e * late, 4 + e * 8.5 * late) for e in (1, -1)}
-    return pose(hip=(-1.1 * math.cos(TAU * (f - .18)), 34.6 - 1.1 * b, 0), pel=(5, 7 * s, 2.5 * s), chest=(9 + .8 * b, -8 * late, -1.5 * s), ank=an, knee={1: 3, -1: -3}, reach=swing, pole={e: (e * .5, -.6, -.8) for e in (1, -1)}, grip={1: .6, -1: .6}, head=(0, -.4 * b, 1.), phase=f, gust=.6, **streaming(yaw, .28))
+    return pose(hip=(-1.2 * math.cos(TAU * (f - .18)), 33.6 - 1.4 * b, 0), pel=(5, 9 * s, 2.8 * s), chest=(8 + .8 * b, -10 * late, -1.6 * s), ank=an, knee={1: 3, -1: -3}, reach=swing, pole={e: (e * .5, -.6, -.8) for e in (1, -1)}, grip={1: .6, -1: .6}, head=(0, -.4 * b, 1.), phase=f, gust=.6, **streaming(yaw, .1))
 
 
 # ---- everything that is drawn from key poses -----------------------------------------------------------------------
@@ -85,9 +85,9 @@ guard = K((-1, 34.6), 5, (-12, O, 6, 0, 32), (11, O, 5), (6, -10, 1), (15, -4, -
 guardb = var(guard, hip=(-1.4, 33.7, 0), chest=(6.4, -27, 0), aL=(14.4, -5, -1), aR=(6, -10.8, -1))
 
 load = K((-6, 32.5), -5, (-12, O, 6, 0, 32), (11, O, 5), (4, -11, 2), (4, -7, 0), twist=20, gL=0, gR=0)
-jab = K((6, 32.4), 20, (-12, O + 1.5, 6, 22, 32), (17, O, 5), (-10, -12, 5), (22.2, -1.5, -3), twist=-46, gL=0., gR=0, head=(2, 0, 0))
+jab = K((11, 30.4), 25, (-14, O + 3.5, 6, 38, 24), (25, O, 5), (-10, -12, 5), (22.4, -1.5, -3), twist=-50, gL=0., gR=0, head=(2, 0, 0))
 coil = K((0, 31.4), 8, (-12, O + .5, 6, 8, 32), (15, O, 5), (-3, -10, 4), (11, -6, 0), twist=-54, gR=0, gL=0)
-cross = K((9, 31.2), 27, (-12, O + 3.5, 6, 38, 22), (18, O, 5), (22.2, -1.8, 4), (-4, -11, 4), twist=50, gR=0, gL=1., head=(3, 0, 0))
+cross = K((16, 28), 35, (-15, O + 6, 6, 52, 16), (30, O, 5), (22.4, -1., 4), (-6, -11, 5), twist=56, gR=0, gL=1., head=(3, 0, 0))
 # the turn: she stands on the ball of her left foot and comes round on it; first her back, then the heel
 B = (4.5, 11.)
 def spin(turn, hip, lean, R, aR, aL, roll=0., twist=0., up=0., **k): return K(hip, lean, R, (0, O + .05 * up, 0, up, 0), aR, aL, twist=twist, roll=roll, turn=turn, base=B, **k)
@@ -101,9 +101,11 @@ back = spin(-360, (-1, 35, -1), -6, (11, 24, 6, -5, 0), (-6, -13, 5), (13, -5, 1
 guard360 = var(guard, turn=(-360.,))
 
 READY = quick(.6, (0, guard), (16, guardb), (32, guard))
-JAB = quick(.45, (0, blend(guard, load, .55)), (2, load), (4.4, jab), (9, var(jab, hip=(6.8, 32.1, 0), chest=(22, -48, 0))), (14, blend(jab, guard, .7)), (19, guard))
-CROSS = quick(.45, (0, blend(guard, coil, .6)), (2.6, coil), (5.4, cross), (10, var(cross, hip=(9.8, 31, 0), chest=(29, 53, 0))), (16, blend(cross, guard, .65, R=(-9, 9, -6, 20, -30))), (23, guard))
-KICK = quick(.5, (0, turn0), (3.5, turn1), (7, turn2), (10.5, turn3), (14, kick), (19.5, kick2), (25, back), (33, guard360), (37, guard360))
+# Each blow winds up where it can be seen, snaps out in three pictures and then stays out: that held picture is the hit.
+jabout = var(jab, hip=(12, 29.9, 0), chest=(27, -52, 0))
+JAB = quick(.4, (0, blend(guard, load, .55)), (3.6, load), (6.8, jab), (14, jabout), (20, blend(jab, guard, .7)), (27, guard))
+CROSS = quick(.4, (0, blend(jab, coil, .5)), (4.5, coil), (5.6, coil), (8.8, cross), (17, var(cross, hip=(17, 27.6, 0), chest=(37, 59, 0))), (24, blend(cross, guard, .65, R=(-9, 9, -6, 20, -30))), (31, guard))
+KICK = quick(.45, (0, turn0), (5.5, turn1), (10.5, turn2), (15, turn3), (18.8, kick), (28, kick2), (35, back), (43, guard360), (47, guard360))
 
 low = K((2, 24), 40, (-14, O + 3, 5, 45, 10), (15, O, 5), (-10, -16, 6), (-10, -16, 6), gR=1., gL=1., head=(3, -2, 0))
 dive = K((12, 25), 58, (-26, O + 9, 5, 70, 6), (25, O + 5, 5, 12, 4), (-19, -9, 7), (-19, -9, 7), gR=1., gL=1., head=(5, -4, 0))
@@ -173,7 +175,7 @@ CLIPS = {
     'turn': dict(n=5, f=change(brace(.45), lambda i, yaw: walk(.02 + i * .05, yaw), [0, .16, .45, .78, 1]), way=0.), 'run_turn': dict(n=5, f=change(brace(.8), lambda i, yaw: run(.03 + i * .055, yaw, .66), [0, .16, .45, .78, 1]), way=0.),
     'stop': dict(n=5, f=change(brace(.4), stood, [0, .2, .5, .8, .95]), way=0., came=WALKS), 'run_stop': dict(n=5, f=change(brace(.8), stood, [0, .1, .4, .75, .95]), way=0., came=RUNS),
     'dash': dict(n=20, f=track(DASH), way=9., slow=12), 'dash_end': dict(n=8, f=lambda i, yaw: track(DASH)(20 + i * 1.6, yaw), way=0., came=3.),
-    'jab': dict(n=20, f=track(JAB)), 'cross': dict(n=24, f=track(CROSS)), 'spin_kick': dict(n=38, f=track(KICK)),
+    'jab': dict(n=28, f=track(JAB)), 'cross': dict(n=32, f=track(CROSS)), 'spin_kick': dict(n=48, f=track(KICK)),
     'hurt': dict(n=8, f=track(HURT), step=2), 'death': dict(n=16, f=track(DEATH), step=3), 'respawn': dict(n=10, f=track(RISE), step=2.7), 'self_shock': dict(n=8, f=track(SHOCK), step=2),
     'cast_forward': dict(n=12, f=track(FORWARD), step=1.8), 'cast_area': dict(n=14, f=track(AREA), step=1.8), 'cast_raise': dict(n=6, f=track(RAISE), step=2), 'cast_queue': dict(n=8, f=track(QUEUE), step=1.6),
     'cast_charge': dict(n=16, f=track(CHARGE), step=3, loop=True), 'cast_hold': dict(n=2, f=track(HOLD), step=4, loop=True),

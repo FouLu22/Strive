@@ -7,7 +7,7 @@ extends SceneTree
 const DIRS := ["east", "south_east", "south", "south_west", "west", "north_west", "north", "north_east"]
 const HOME := Vector2(240, 160)
 const PICTURES := {"idle": 24, "ready": 16, "walk": 24, "run": 16, "sprint": 16, "start": 4, "run_start": 4, "turn": 5,
-	"run_turn": 5, "stop": 5, "run_stop": 5, "dash": 20, "dash_end": 8, "jab": 20, "cross": 24, "spin_kick": 38, "hurt": 8,
+	"run_turn": 5, "stop": 5, "run_stop": 5, "dash": 20, "dash_end": 8, "jab": 28, "cross": 32, "spin_kick": 48, "hurt": 8,
 	"death": 16, "respawn": 10, "self_shock": 8, "cast_forward": 12, "cast_area": 14, "cast_raise": 6, "cast_queue": 8,
 	"cast_charge": 16, "cast_hold": 2}
 var out_dir := ""
@@ -121,6 +121,9 @@ func _run() -> void:
 		await _dodges()
 		await _fire()
 	pad = false
+	await _caught()
+	await _frames(60)
+	await _tidy()
 	await _directions()
 	await _reach()
 	await _lab()
@@ -204,6 +207,101 @@ func _combo() -> void:
 	await _until(func() -> bool: return hero.state == hero.State.MOVE)
 	await _frames(4)
 	_check(String(hero.sprite.animation).begins_with("ready"), "near an enemy she keeps her guard up")
+
+
+## Things a playtest found: enemies left hanging in the air, two bodies, a lunge that twitches back, blows after a menu.
+func _tidy() -> void:
+	for kind in [0, 1, 2, 3]:
+		await _reset()
+		var foe: Node2D = arena.spawn_practice(kind, arena.to_local(HOME + Vector2(40, 0)), false)
+		foe.hp = 100
+		await _frames(2)
+		var stands: float = foe.sprite.position.y
+		var name: String = foe.scene_file_path.get_file().get_basename()
+		var body: GDScript = load("res://scripts/enemies/reel.gd")
+		body.catch_on(foe, Vector2.RIGHT, 0.8, 11.0)
+		await _frames(8)
+		_check(foe.sprite.position.y < stands - 4.0, "%s: a kick lifts it" % name)
+		body.catch_on(foe, Vector2.RIGHT, 0.8, 11.0 if kind % 2 else 0.0)
+		await _frames(30)
+		_check(is_equal_approx(foe.sprite.position.y, stands), "%s: hit again in the air, it still lands (%.1f)" % [name, foe.sprite.position.y - stands])
+	await _reset()
+	var folk := -1
+	for i in arena.PRACTICE.size():
+		if arena.PRACTICE[i][0] == "Cat Girl":
+			folk = i
+	var cat: Node2D = arena.spawn_practice(folk, arena.to_local(HOME + Vector2(40, 0)), false)
+	await _frames(2)
+	cat.global_position = HOME + Vector2(40, 0)
+	cat.hp = 1
+	var floor_node := cat.get_parent()
+	await _tap(&"attack")
+	await _frames(14)
+	var bodies := floor_node.get_children().filter(func(n: Node) -> bool: return n is Sprite2D or n is AnimatedSprite2D)
+	_check(bodies.size() == 1, "monster folk leave one body (%d)" % bodies.size())
+	for blow: StringName in [&"attack", &"attack", &"kick"]:
+		await _reset()
+		_foe(Vector2(52, 0))
+		await _frames(5)
+		_tap(blow)
+		var least := 0.0
+		for i in 26:
+			var x := hero.global_position.x
+			await physics_frame
+			least = minf(least, hero.global_position.x - x)
+		_check(least > -0.05, "the lunge never twitches back (%.2f)" % least)
+	await _reset()
+	await _frames(60)
+	await _tap(&"attack")
+	await _frames(3)
+	await _tap(&"attack")
+	paused = true
+	await _frames(5)
+	paused = false
+	await _until(func() -> bool: return hero.state == hero.State.MOVE)
+	await _frames(20)
+	_check(hero.arsenal.stage == 0 and hero.state == hero.State.MOVE, "a menu forgets the next blow")
+
+
+## A whole combo pressed at once lands on one enemy that tries to live: it is caught from the first hit to the last.
+func _caught() -> void:
+	for kind in [0, 2, 3]:
+		await _frames(60)   # the last combo is over
+		await _reset()
+		var foe: Node2D = arena.spawn_practice(kind, arena.to_local(HOME + Vector2(60, 0)), false)
+		await _frames(2)
+		foe.global_position = HOME + Vector2(60, 0)
+		foe.hp = 100
+		var name: String = foe.scene_file_path.get_file().get_basename()
+		await _tap(&"attack")
+		await _until(func() -> bool: return foe.hp == 99)
+		_check(foe.hp == 99, "%s: a jab reaches it 60 away" % name)
+		_check("hit_" in foe.sprite.animation or (foe.poise > 0 and foe.attacking()), "%s: it is drawn struck (%s)" % [name, foe.sprite.animation])
+		await _tap(&"attack")
+		await _tap(&"kick")
+		var free := 0
+		for i in 80:
+			if foe.hp <= 92:
+				break
+			if foe._stun <= 0.0 and (foe.poise == 0 or foe.hp <= 97):   # an attacking boar shrugs off the jab alone
+				free += 1
+			await physics_frame
+		_check(foe.hp == 92 and free == 0, "%s: caught until the kick lands (hp %d, free %d)" % [name, foe.hp, free])
+		var from: float = foe.global_position.x
+		await _frames(30)
+		_check(foe.global_position.x - from > 25.0, "%s: the kick throws it back (%d)" % [name, foe.global_position.x - from])
+		await _until(func() -> bool: return foe._stun <= 0.0, 60)
+		await _frames(4)
+		_check(not "hit_" in foe.sprite.animation and absf(foe.sprite.position.y) < 30.0, "%s: and it gets up again" % name)
+		foe.hp = 1
+		hero.global_position = foe.global_position - Vector2(40, 0)
+		hero.facing = Vector2.RIGHT
+		await _tap(&"attack")
+		for i in 40:
+			if not is_instance_valid(foe):
+				break
+			await physics_frame
+		_check(not is_instance_valid(foe), "%s: the last blow ends it" % name)
 
 
 func _dodges() -> void:
