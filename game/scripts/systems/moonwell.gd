@@ -23,6 +23,7 @@ const DARK := ["smoke", "scorch", "residue", "crater", "cloud", "mark"]   ## par
 
 var clock := 0.0
 var _due := 0.0
+var _skip := 0        ## frames to leave the scenery as it is, whatever the clock says
 var _last := 0        ## real time of the last frame, and the running average between frames, in ms
 var _pace := 16.0
 var _rest := 1.0      ## how much longer than STEP a picture stays: 3 without a graphics card, 2 on one that cannot keep up
@@ -153,10 +154,13 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	_pace = lerpf(_pace, minf(now - _last, 200.0), 0.05)
 	_last = now
-	if _due <= 0.0:
+	_skip -= 1
+	if _due <= 0.0 and _skip <= 0:
 		# Back to full only well below the limit, so that the shafts of light never blink.
 		_rest = 1.0 if _card == 0.0 else maxf(_card, 2.0 if _pace > (22.0 if _rest > 1.0 else 30.0) else 1.0)
 		_due = maxf(_due + STEP * _rest, 0.0)
+		# Below 30 frames a second the clock alone would ask for a new picture every frame.
+		_skip = 1 if _rest == 1.0 else 6 if _pace > 60.0 else 3
 		for shaft in _rays:
 			shaft.visible = _rest == 1.0
 		_paint()
