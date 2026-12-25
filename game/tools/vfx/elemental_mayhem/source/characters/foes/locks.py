@@ -65,11 +65,11 @@ class Head:
         if rim:                                                           # the shaded edge parts it from the lock below
             pad = np.pad(on, 1)
             low = on & (~pad[2:, 1:-1] | ~pad[1:-1, 2:]) & (np.roll(self.pixels[..., 3], (-1, 0), (0, 1)) > 0)
-            self.light[low] -= .14
+            self.light[low] -= .24
             self.pixels[low, :3] = colours[np.clip((self.light[low] * n).astype(int), 0, n - 1)]
         return on
 
-    def lock(self, points, widths, ramp, line, tone=0., sheen=.34, shine=.13, strands=2., only=None, tip=None):
+    def lock(self, points, widths, ramp, line, tone=0., sheen=.34, shine=.14, only=None, tip=None):
         """One lock: light runs round it and along it, brightest at `sheen` of its length."""
         path, u = curve(points)
         w = np.interp(u, np.linspace(0, 1, len(widths)), widths) / 2
@@ -89,8 +89,12 @@ class Head:
             nx, ny, nz = side[k, 0] * v, side[k, 1] * v, np.sqrt(np.clip(1 - v * v, 0, 1))
             lit = .40 * (nx * LIGHT[0] + ny * LIGHT[1]) + .16 * (nz - .7)
             s = u[k]
-            value[ys, xs] = (.50 + tone + lit + .36 * np.maximum(self.ball(), -.20)[ys, xs] + shine * np.exp(-((s - sheen - .05 * v) / .15) ** 2) * 1.5
-                             - .20 * np.clip((s - .62) / .38, 0, 1) - .10 * np.exp(-(s / .10) ** 2) + .02 * np.cos(v * math.pi * strands + 6 * s))
+            toward = nx * LIGHT[0] + ny * LIGHT[1]                                       # one light plane, one middle, one shaded, and nothing in between
+            plane = .15 * np.tanh(4.5 * (toward + .12)) - .10 * np.tanh(6 * np.clip(-toward - .30, 0, 1))
+            glow = np.exp(-((s - sheen - .10 * v) / .15) ** 2) * (toward > -.35)
+            crease = np.exp(-((v - .15) * w[k] / .42) ** 2) * (w[k] > 2.7) * np.clip((s - .38) / .15, 0, 1)      # a broad lock splits once, towards its tip
+            value[ys, xs] = (.46 + tone + plane + .30 * np.maximum(self.ball()[ys, xs], -.16) + shine * 1.5 * glow - .20 * crease
+                             - .10 * np.clip((s - .60) / .40, 0, 1) - .14 * np.exp(-(s / .10) ** 2))
         on = self.layer(mask, value, ramp, line, only=only)
         return on
 
@@ -114,6 +118,12 @@ class Head:
                 self.pixels[y + j, x + i, :3] = rgb(key[c])[0]
                 self.pixels[y + j, x + i, 3] = 255
                 self.owner[y + j, x + i] = 0
+
+    def shade_brow(self, skin, tone):
+        """The fringe throws a thin shadow on the skin right under it."""
+        lit = (self.pixels[..., None, :3] == np.array([rgb(c)[0] for c in skin])).all(-1).any(-1) & (self.owner == 0)
+        under = lit & (np.roll(self.owner, 1, 0) > 0)
+        self.pixels[under, :3] = rgb(tone)[0]
 
     def finish(self, down=H):
         """A dark line round everything, in the darkest tone of what it encloses. Below row `down` the tips stay open and run into the long hair."""

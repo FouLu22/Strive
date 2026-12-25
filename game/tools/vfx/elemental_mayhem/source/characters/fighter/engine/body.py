@@ -225,7 +225,7 @@ def build(p, sim=None):
             e = q1 - q0; u = np.clip((G - q0) @ e / (e @ e), 0, 1)[..., None]; m = G - (q0 + e * u); D = np.linalg.norm(m, axis=-1, keepdims=True); R = rad + 1.1; o = unit(m + nn[None] * 1.5 + V(0, 0, -.8) * wind); G[1:] = np.where(D < R, G + o * (R - D), G)[1:]
         K2 = np.pad(G, ((0, 0), (1, 1), (0, 0)), 'edge'); G2 = (K2[:, :-2] + 2 * K2[:, 1:-1] + K2[:, 2:]) / 4; G2[1:-1] = (G2[:-2] + 2 * G2[1:-1] + G2[2:]) / 4; G[2:] = G2[2:]
     low_ = np.maximum(0, .8 - G[..., 1:2]); G = G + low_ * (V(0, 1, 0) + nn[None] * .5)      # on the floor it spreads instead of sinking in
-    fold = np.array([[O.get('folds', .24) * max(-1., 1.5 * math.sin(a * .19 + .9 * i / rows + .5 * math.sin(ph))) * min(1, .35 + i / rows) - .04 for a in th] for i in range(rows)])
+    fold = np.array([[O.get('folds', .24) * max(-1., 1.5 * math.sin(a * O.get('pleats', .19) + .9 * i / rows + .5 * math.sin(ph))) * min(1, .35 + i / rows) - .04 for a in th] for i in range(rows)])
     mark = lambda r, c: 3 <= r <= 5 and abs(c - (cols - 6) + (r - 3) * 2.2) < 1.35      # the small golden stroke on her hip
     edge = lambda r, c: 'gold' if r >= rows - 2 or c in (0, 1, cols - 3, cols - 2) and r > 1 or mark(r, c) else 'coat'
     if kind != 'coat':
